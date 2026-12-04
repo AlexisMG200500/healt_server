@@ -1,0 +1,14 @@
+services:
+  laravel-health:
+    build: ./app
+    container_name: health-laravel-web
+    restart: unless-stopped
+    volumes:
+      - ./app/.env:/var/www/html/.env
+    networks:
+      - edge-net
+
+networks:
+  edge-net:
+    external: true
+    name: servidor-web_edge-net
