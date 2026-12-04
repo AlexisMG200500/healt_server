@@ -1,14 +1,14 @@
 services:
   laravel-health:
-    build: ./app
+    build: .
     container_name: health-laravel-web
     restart: unless-stopped
-    volumes:
-      - ./app/.env:/var/www/html/.env
+    env_file:
+      - .env
     networks:
-      - edge-net
+      - tunnel-net
 
 networks:
-  edge-net:
+  tunnel-net:
     external: true
-    name: servidor-web_edge-net
+    name: servidor-web_homelab-net
