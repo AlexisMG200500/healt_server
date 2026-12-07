@@ -6,13 +6,9 @@ services:
     env_file:
       - .env
     networks:
-      - homelab-net
-      - homelab-db-net
+      - tunnel-net
 
 networks:
   tunnel-net:
     external: true
-    name: homelab-net
-  db-net:
-    external: true
-    name: homelab-db-net
+    name: servidor-web_homelab-net
