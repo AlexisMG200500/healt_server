@@ -74,7 +74,7 @@
                     <div class="dropdown-menu" aria-labelledby="#">
                         <a class="dropdown-item" href="#"><span class="item-text">Médico</span></a>
                         <div class="dropdown-items-divide-hr"></div>
-                        <a class="dropdown-item" href="#"><span class="item-text">Paciente</span></a>
+                        <a class="dropdown-item" href="{{route('vistalogin')}}"><span class="item-text">Paciente</span></a>
                     </div>
                 </li>
                 <!-- end of dropdown menu -->
@@ -124,7 +124,7 @@
                         <p>Health server es un sistema diseñado en tiempos de pandemia y su principal función es el cuidar la salud de nuestros pacientes
                             sin la necesidad de salir de su hogar.</p>
                         <p class="testimonial-text">"TU SALUD ES LO MAS IMPORTANTE PARA NOSOTROS."</p>
-                        <div class="testimonial-author">Alexis Morales Bonifacio  - IDGS</div>
+                        <div class="testimonial-author">Alexis Morales Gómez  - IDGS</div>
                     </div> <!-- end of text-container -->
                 </div> <!-- end of col -->
                 <div class="col-lg-7">

@@ -9,3 +9,4 @@ use App\Http\Controllers\LoginController;
  */
 
 Route::get('/',[LoginController::class,'pagina'])->name('/');
+Route::get('vistalogin',[LoginController::class,'vistalogin'])->name('vistalogin');
