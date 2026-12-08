@@ -12,8 +12,33 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('medicos', function (Blueprint $table) {
-            $table->id();
+            $table->increments('id');
+            $table->string('nombre');
+            $table->string('apellido_paterno');
+            $table->string('apellido_materno');
+            $table->string('sexo',1);
+            $table->integer('edad');
+            $table->string('telefono',10);
+            $table->string('email');
+            $table->string('password');
+            $table->string('calle');
+            $table->string('numero_exterior');
+            $table->string('numero_interior');
+
+            $table->integer('id_municipio')->unsigned();
+            $table->foreign('id_municipio')->references('id')->on('municipios');
+
+            $table->string('colonia');
+
+            $table->integer('id_especialidad')->unsigned();
+            $table->foreign('id_especialidad')->references('id')->on('especialidades');
+
+            $table->time('hora_entrada');
+            $table->time('hora_salida');
+
+            $table->rememberToken();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
