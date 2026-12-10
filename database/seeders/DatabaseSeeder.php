@@ -26,7 +26,6 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-
         // El orden importa por las llaves foráneas
         $this->call([
             MunicipioSeeder::class,
