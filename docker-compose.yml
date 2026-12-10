@@ -15,8 +15,4 @@ networks:
     name: servidor-web_homelab-net
   homelab-db-net:
     external: true
-<<<<<<< HEAD
     name: homelab-db-net
-=======
-    name: homelab-db-net
->>>>>>> 5b428f361a8fd8b7c686a3ecba2c8410137d63bc
