@@ -7,8 +7,12 @@ services:
       - .env
     networks:
       - tunnel-net
+      - homelab-db-net
 
 networks:
   tunnel-net:
     external: true
     name: servidor-web_homelab-net
+  homelab-db-net:
+    external: true
+    name: homelab-db-net
