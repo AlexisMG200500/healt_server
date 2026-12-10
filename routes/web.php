@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginController;
+use App\Http\Controllers\LoginMedicosController;
 
 /* Route::get('/', function () {
     return view('welcome');
@@ -10,3 +11,8 @@ use App\Http\Controllers\LoginController;
 
 Route::get('/',[LoginController::class,'pagina'])->name('/');
 Route::get('vistalogin',[LoginController::class,'vistalogin'])->name('vistalogin');
+Route::get('plantilla',[LoginController::class,'plantilla'])->name('plantilla');
+
+Route::get('loginmedicos',[LoginMedicosController::class,'loginmedicos'])->name('loginmedicos');
+Route::post('valida_medico',[LoginMedicosController::class,'valida_medico'])->name('valida_medico');
+Route::get('perfil',[LoginMedicosController::class,'perfil'])->name('perfil');

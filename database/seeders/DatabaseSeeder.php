@@ -15,11 +15,29 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        for ($i = 1; $i <= 10; $i++) {
+            User::factory()->create([
+                'name' => "Usuario {$i}",
+                'email' => "user{$i}@health.com",
+                'password' => DatosDemo::PASSWORD,
+            ]);
+        }
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        // El orden importa por las llaves foráneas
+        $this->call([
+            MunicipioSeeder::class,
+            EspecialidadSeeder::class,
+            StatusSeeder::class,
+            UsuarioSeeder::class,
+            MedicoSeeder::class,
+            MedicoActualSeeder::class,
+            MedicoLoginSeeder::class,
+            PacienteSeeder::class,
+            ConsultaSeeder::class,
+            CuponSeeder::class,
+            RecetaSeeder::class,
+            EventoSeeder::class,
+            PruebaSeeder::class,
         ]);
     }
 }

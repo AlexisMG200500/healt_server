@@ -12,7 +12,7 @@ class MedicoActual extends Model
 
     protected $table = 'medicos_actuales';
     protected $primaryKey = 'id';
-    protected $fillable = ['nombre', 'appaterno', 'apmaterno', 'localidad', 'telefono', 'sexo', 'idesp', 'cedula', 'horainicio', 'horafin', 'foto', 'email', 'password'];
+    protected $fillable = ['nombre', 'appaterno', 'apmaterno', 'localidad', 'telefono', 'sexo', 'id_especialidad', 'cedula', 'horainicio', 'horafin', 'foto', 'email', 'password'];
 
     protected $hidden = ['password', 'remember_token'];
 }
