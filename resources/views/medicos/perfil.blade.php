@@ -52,7 +52,7 @@
                     </h4>
                 </div>
                 <div class="card-body">
-                    {{-- @foreach($res as $c) }}
+                    @foreach($consulta as $c) 
 
                     <div id="team" class="team-box">
             <div class="container">
@@ -61,19 +61,19 @@
                     <div class="col-md-4 col-sm-6">
                         <div class="our-team">
                             <div class="pic">
-                            {{-- <img src="{{ asset('archivos/'. $c->img)}}"  height="350" witd="150"> --}}
+                            <img src="{{ asset('archivos/'. $c->foto)}}"  height="350" witd="150"> 
                             </div>
                         </div>
                         </div>
-                    {{-- <div class="col-md-6 col-sm-6">                    
+                    <div class="col-md-6 col-sm-6">                    
                         <div class="informacion">
                         Nombre: <input type="text" name="nombre" value="{{$c->nombre}}" class="form-control" readonly> 
-                        Apellido paterno: <input type="text" name="nombre" value="{{$c->appaterno}}"  class="form-control" readonly> 
-                        Apellido materno: <input type="text" name="nombre" value="{{$c->apmaterno}}"  class="form-control" readonly> 
+                        Apellido paterno: <input type="text" name="nombre" value="{{$c->apellido_paterno}}"  class="form-control" readonly> 
+                        Apellido materno: <input type="text" name="nombre" value="{{$c->apellido_materno}}"  class="form-control" readonly> 
                         Telefono: <input type="text" name="nombre" value="{{$c->telefono}}"  class="form-control" readonly> 
                         Correo electronico: <input type="text" name="nombre" value="{{$c->email}}"  class="form-control" readonly> 
                         Especialidad: <input type="text" name="nombre" value="{{$c->especialidad}}"  class="form-control" readonly> 
-                    </div> --}}
+                    </div> 
                     </div>
                     
                 </col-sm-6>
@@ -90,7 +90,7 @@
 
                 </div>
             </div>
-            {{-- @endforeach --}}
+            @endforeach 
         </div>
     </div>
 </div>

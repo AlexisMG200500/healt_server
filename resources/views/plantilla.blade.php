@@ -1,3 +1,8 @@
+
+<?php
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -132,9 +137,9 @@
                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdownProfile">
                  
                   <!--<a class="dropdown-item" href="#">Ser nuevo Paciente</a> -->
-                  <div class="dropdown-divider">                    
+                  <div class="dropdown-divider">                                
                   </div>
-                  <a class="dropdown-item" href="{{ route('/') }}">Cerrar Sesión</a>
+                  <a class="dropdown-item" href="{{route('cerrar_sesion')}}">Cerrar Sesión</a>
                 </div>
               </li>
             </ul>
@@ -145,13 +150,7 @@
       <!-- Contenido -->
       <div class="content">
         @yield('contenido')
-        <?php 
         
-        $sessionusuario = session('sessionusuario');
-        $sessiontipou = session('sessiontipo');
-        $sessionidusuario = session('sessionidusuario');
-        $sessiontipom = session('sessiontipom');
-        ?>
 
 
       </div>

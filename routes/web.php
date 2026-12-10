@@ -16,3 +16,4 @@ Route::get('plantilla',[LoginController::class,'plantilla'])->name('plantilla');
 Route::get('loginmedicos',[LoginMedicosController::class,'loginmedicos'])->name('loginmedicos');
 Route::post('valida_medico',[LoginMedicosController::class,'valida_medico'])->name('valida_medico');
 Route::get('perfil',[LoginMedicosController::class,'perfil'])->name('perfil');
+Route::get('cerrar_sesion',[LoginMedicosController::class,'cerrar_sesion'])->name('cerrar_sesion');
