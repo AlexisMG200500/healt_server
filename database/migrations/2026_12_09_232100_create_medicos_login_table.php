@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('medicos_login', function (Blueprint $table) {
             $table->increments('id');
             $table->string('nombre', 50);
-            $table->string('appaterno', 50);
-            $table->string('apmaterno', 50);
+            $table->string('apellido_paterno', 50);
+            $table->string('apellido_materno', 50);
             $table->string('localidad', 50);
             $table->string('telefono', 10);
             $table->string('sexo', 20);

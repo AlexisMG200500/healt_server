@@ -15,8 +15,8 @@ class MedicoActualSeeder extends Seeder
         for ($i = 0; $i < 10; $i++) {
             MedicoActual::create([
                 'nombre' => DatosDemo::NOMBRES[$i],
-                'appaterno' => DatosDemo::APELLIDOS_PATERNOS[$i],
-                'apmaterno' => DatosDemo::APELLIDOS_MATERNOS[$i],
+                'apellido_paterno' => DatosDemo::APELLIDOS_PATERNOS[$i],
+                'apellido_materno' => DatosDemo::APELLIDOS_MATERNOS[$i],
                 'localidad' => $localidades[$i],
                 'telefono' => DatosDemo::telefono($i),
                 'sexo' => DatosDemo::SEXOS[$i] === 'M' ? 'Masculino' : 'Femenino',

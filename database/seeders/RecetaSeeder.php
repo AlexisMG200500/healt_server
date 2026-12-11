@@ -31,7 +31,7 @@ class RecetaSeeder extends Seeder
                 'fecha' => now()->subDays($i),
                 'id_paciente' => $i + 1,
                 'id_medico' => $i + 1,
-                'tipomedicamento' => $tipo,
+                'tipo_medicamento' => $tipo,
                 'medicamento' => $medicamento,
                 'informacion' => $informacion,
                 'dosis' => $dosis,

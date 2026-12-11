@@ -12,5 +12,5 @@ class Consulta extends Model
 
     protected $table = 'consultas';
     protected $primaryKey = 'id';
-    protected $fillable = ['id_medico', 'id_especialidad', 'fecha', 'peso', 'observaciones', 'id_status'];
+    protected $fillable = ['id', 'id_medico', 'id_especialidad', 'fecha', 'peso', 'observaciones', 'id_status', 'remember_token', 'created_at', 'updated_at', 'deleted_at'];
 }

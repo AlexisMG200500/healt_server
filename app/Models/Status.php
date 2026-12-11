@@ -12,5 +12,5 @@ class Status extends Model
 
     protected $table = 'status';
     protected $primaryKey = 'id';
-    protected $fillable = ['status'];
+    protected $fillable = ['id', 'status', 'remember_token', 'created_at', 'updated_at', 'deleted_at'];
 }

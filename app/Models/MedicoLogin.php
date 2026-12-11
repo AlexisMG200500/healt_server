@@ -12,7 +12,5 @@ class MedicoLogin extends Model
 
     protected $table = 'medicos_login';
     protected $primaryKey = 'id';
-    protected $fillable = ['nombre', 'appaterno', 'apmaterno', 'localidad', 'telefono', 'sexo', 'id_especialidad', 'cedula', 'horainicio', 'horafin', 'foto', 'email', 'password'];
-
-    protected $hidden = ['password', 'remember_token'];
+    protected $fillable = ['id', 'nombre', 'apellido_paterno', 'apellido_materno', 'localidad', 'telefono', 'sexo', 'id_especialidad', 'cedula', 'horainicio', 'horafin', 'foto', 'email', 'password', 'remember_token', 'created_at', 'updated_at', 'deleted_at'];
 }

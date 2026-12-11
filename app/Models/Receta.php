@@ -12,5 +12,5 @@ class Receta extends Model
 
     protected $table = 'recetas';
     protected $primaryKey = 'id';
-    protected $fillable = ['fecha', 'id_paciente', 'id_medico', 'tipomedicamento', 'medicamento', 'informacion', 'dosis', 'periodo', 'observacion', 'preciocon', 'costoadicional', 'preciomed', 'totalpagar'];
+    protected $fillable = ['id', 'fecha', 'id_paciente', 'id_medico', 'tipo_medicamento', 'medicamento', 'informacion', 'dosis', 'periodo', 'observacion', 'preciocon', 'costoadicional', 'preciomed', 'totalpagar', 'created_at', 'updated_at', 'deleted_at'];
 }

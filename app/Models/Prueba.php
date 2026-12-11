@@ -11,7 +11,5 @@ class Prueba extends Model
 
     protected $table = 'prueba';
     protected $primaryKey = 'id';
-    protected $fillable = ['email', 'password'];
-
-    protected $hidden = ['password'];
+    protected $fillable = ['id', 'email', 'password', 'created_at', 'updated_at'];
 }

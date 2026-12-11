@@ -33,7 +33,7 @@ class LoginMedicosController extends Controller
       Session::flash('error', 'El usuario no existe o la contraseña no es correcta');
       return redirect()->route('loginmedicos');
     }else{
-      Session::put('sessionmedico', $consulta[0]->nombre . ' ' .$consulta[0]->appaterno . ' ' .$consulta[0]->apmaterno);
+      Session::put('sessionmedico', $consulta[0]->nombre . ' ' .$consulta[0]->apellido_paterno . ' ' .$consulta[0]->apellido_materno);
       Session::put('sessionnombre', $consulta[0]->nombre);
       Session::put('sessiontipom', $consulta[0]->tipo);
       Session::put('sessionemail',$consulta[0]->email);

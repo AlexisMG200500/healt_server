@@ -21,7 +21,7 @@ return new class extends Migration
             $table->integer('id_medico')->unsigned();
             $table->foreign('id_medico')->references('id')->on('medicos');
 
-            $table->string('tipomedicamento',50);
+            $table->string('tipo_medicamento',50);
             $table->string('medicamento',100);
             $table->string('informacion',50);
             $table->string('dosis',100);
