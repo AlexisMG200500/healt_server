@@ -16,6 +16,9 @@ return new class extends Migration
             $table->string('nombre');
             $table->string('apellido_paterno');
             $table->string('apellido_materno');
+
+            $table->string('localidad', 50)->nullable();
+
             $table->string('sexo',1);
             $table->integer('edad');
             $table->string('telefono',10);
@@ -33,8 +36,16 @@ return new class extends Migration
             $table->integer('id_especialidad')->unsigned();
             $table->foreign('id_especialidad')->references('id')->on('especialidades');
 
+            $table->string('cedula', 20)->nullable();
+            $table->string('horainicio', 30)->nullable();
+            $table->string('horafin', 30)->nullable();
+
             $table->time('hora_entrada');
             $table->time('hora_salida');
+
+            $table->string('img', 150)->nullable()->default('sinfoto.jpg');
+            $table->string('tipo', 20)->default('medico')->comment('Se guarda en la sesión sessiontipom');
+            $table->string('direccionclinica', 150)->nullable();
 
             $table->rememberToken();
             $table->timestamps();

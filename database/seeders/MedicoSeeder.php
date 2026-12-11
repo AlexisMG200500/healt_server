@@ -30,6 +30,7 @@ class MedicoSeeder extends Seeder
                 'id_especialidad' => $i + 1,
                 'hora_entrada' => $i < 5 ? '08:00:00' : '14:00:00',
                 'hora_salida' => $i < 5 ? '14:00:00' : '20:00:00',
+                'foto'=>'sinfoto.jpg'
             ]);
         }
     }

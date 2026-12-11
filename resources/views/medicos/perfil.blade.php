@@ -155,37 +155,37 @@
                                 <th>Operaciones</th>
                             </thead>
 
-                            {{-- <tbody class="buscar">
-                                @foreach($resu as $u)
+                             <tbody class="buscar">
+                                @foreach($usuarios as $u)
 
                                 <tr>
-                                    <td>{{$u->idusuario}}</td>
-                                    <td>{{$u->apellidop}} {{$u->apellidom}} {{$u->nombre}}</td>
+                                    <td>{{$u->id}}</td>
+                                    <td>{{$u->apellidos}} {{$u->nombre}}</td>
                                     <td>{{$u->edad}}</td>
                                     <td>{{$u->sexo}}</td>
-                                    <td>{{$u->tiposangre}}</td>
+                                    <td>{{$u->tipo_sangre}}</td>
                                     <td>{{$u->telefono}}</td>
                                     <td>{{$u->email}}</td>
 
                                     <td>
-                                        <a href="{{route('modificausuarios',['idusuario'=>$u->idusuario])}}">
+                                        <a href="#">
                                             <button type="button" class="btn btn-info btn-sm">Modificar</button>
                                         </a>
                                         @if($u->deleted_at)
-                                        <a href="{{route('activausuario',['idusuario'=>$u->idusuario])}}">
+                                        <a href="#">
                                             <button type="button" class="btn btn-success btn-sm">Activar</button>
                                         </a>
-                                        <a href="{{route('borrarusuario',['idusuario'=>$u->idusuario])}}">
+                                        <a href="#">
                                             <button type="button" class="btn btn-danger btn-sm">Eliminar</button>
                                         </a>
                                         @else
-                                        <a href="{{route('desactivausuario',['idusuario'=>$u->idusuario])}}">
+                                        <a href="#">
                                             <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
                                         </a>
                                         @endif
                                 </tr>
                                 @endforeach
-                            </tbody> --}}
+                            </tbody> 
                         </table>
                     </div>
                 </div>

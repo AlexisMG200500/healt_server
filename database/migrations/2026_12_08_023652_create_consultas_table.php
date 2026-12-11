@@ -27,6 +27,8 @@ return new class extends Migration
 
             $table->integer('id_status')->unsigned();
             $table->foreign('id_status')->references('id')->on('status');
+
+             $table->string('paciente', 150)->nullable();
             $table->rememberToken();
             $table->timestamps();
             $table->softDeletes();

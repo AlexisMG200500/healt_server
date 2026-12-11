@@ -29,6 +29,8 @@ return new class extends Migration
           $table->string('foto',100);
           $table->string('email',50);
           $table->string('password',30);
+              $table->string('usuario', 80)->nullable()->comment('fillable del modelo Medicosactual');
+            $table->string('contrasena', 255)->nullable()->comment('fillable del modelo Medicosactual');
 
           $table->rememberToken();
             $table->timestamps();

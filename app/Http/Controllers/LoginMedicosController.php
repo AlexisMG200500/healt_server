@@ -8,6 +8,7 @@ use Mail;
 use Illuminate\Support\Facades\Hash;
 use App\Models\Medico;
 use App\Models\Especialidad;
+use App\Models\Usuario;
 
 class LoginMedicosController extends Controller
 {
@@ -33,7 +34,7 @@ class LoginMedicosController extends Controller
       Session::flash('error', 'El usuario no existe o la contraseña no es correcta');
       return redirect()->route('loginmedicos');
     }else{
-      Session::put('sessionmedico', $consulta[0]->nombre . ' ' .$consulta[0]->apellido_paterno . ' ' .$consulta[0]->apellido_materno);
+      Session::put('sessionmedico', $consulta[0]->nombre . ' ' .$consulta[0]->appaterno . ' ' .$consulta[0]->apmaterno);
       Session::put('sessionnombre', $consulta[0]->nombre);
       Session::put('sessiontipom', $consulta[0]->tipo);
       Session::put('sessionemail',$consulta[0]->email);
@@ -56,9 +57,13 @@ class LoginMedicosController extends Controller
     ->join('especialidades','especialidades.id','=','medicos.id_especialidad')
     ->get();
 
-    // return $consulta;
+    $usuarios = Usuario::orderBy('apellido_paterno','asc')->get();
 
-    return view ("medicos/perfil")->with('consulta',$consulta);
+
+    // return $consulta;
+    // return $usuarios;
+
+    return view ("medicos/perfil")->with('consulta',$consulta)->with('usuarios',$usuarios);
   }
 
   public function cerrar_sesion(){

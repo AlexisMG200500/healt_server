@@ -12,5 +12,5 @@ class Medico extends Model
 
     protected $table = 'medicos';
     protected $primaryKey = 'id';
-    protected $fillable = ['id', 'nombre', 'apellido_paterno', 'apellido_materno', 'sexo', 'edad', 'telefono', 'email', 'password', 'calle', 'numero_exterior', 'numero_interior', 'id_municipio', 'colonia', 'id_especialidad', 'hora_entrada', 'hora_salida', 'remember_token', 'created_at', 'updated_at', 'deleted_at', 'foto'];
+    protected $fillable = ['id', 'nombre', 'apellido_paterno', 'apellido_materno', 'localidad', 'sexo', 'edad', 'telefono', 'email', 'password', 'calle', 'numero_exterior', 'numero_interior', 'id_municipio', 'colonia', 'id_especialidad', 'cedula', 'horainicio', 'horafin', 'hora_entrada', 'hora_salida', 'img', 'tipo', 'direccionclinica', 'remember_token', 'created_at', 'updated_at', 'deleted_at', 'foto'];
 }
