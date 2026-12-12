@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\Medico;
 use App\Models\Especialidad;
 use App\Models\Usuario;
+use App\Models\Municipio;
 
 class LoginMedicosController extends Controller
 {
@@ -41,8 +42,6 @@ class LoginMedicosController extends Controller
       // return $consulta;
       return redirect('perfil');
     }
-    
-
   }
   
   public function perfil(){
@@ -74,6 +73,49 @@ class LoginMedicosController extends Controller
     Session::flush();
     Session::flash('error','Sesión cerrada correctamente');
     return redirect()->route('/');
+  }
+
+  public function modificar_usuario($id){
+    $usuario = Usuario::select('usuarios.*','municipios.id as id_municipio','municipios.municipio')
+    ->join('municipios','municipios.id','=','usuarios.id_municipio')
+    ->where('usuarios.id','=',$id)->first();
+    $municipios = Municipio::all();
+    // return $usuario;
+    return view('pacientes.modifica_pacientes')->with('usuario',$usuario)->with('municipios',$municipios);
+  }
+
+  public function usuario_modificado(Request $request){
+  $request->validate([
+    'nombre'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
+    'apellido_paterno'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
+    'apellido_materno'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
+    'email'=>'required|email',
+    'edad'=>'required',
+    'telefono'=>'required|regex:/^[0-9{10}]+$/',
+    'tipo_sangre'=>'required',
+    'password'=>'required',
+    'id_municipio'=>'required'
+  ]); 
+
+   
+    $usuario = Usuario::find($request->id);
+    $usuario->nombre = $request->nombre;
+    $usuario->apellido_paterno = $request->apellido_paterno;
+    $usuario->apellido_materno = $request->apellido_materno;
+    $usuario->fecha_nacimiento = $request->fecha_nacimiento;
+    $usuario->edad = $request->edad;
+    $usuario->sexo = $request->sexo;
+    $usuario->telefono = $request->telefono;
+    $usuario->tipo_sangre = $request->tipo_sangre;
+    $usuario->id_municipio = $request->id_municipio;
+    $usuario->email = $request->email;
+    $usuario->password = $request->password;
+    $usuario->save();
+
+    Session::flash('mensaje','Usuario Modificado');
+
+    return redirect()->route('perfil');
+
   }
 
 }

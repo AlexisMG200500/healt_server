@@ -120,7 +120,7 @@
                     </div>
                 </div>                
                 <!--Sesiones Flash -->
-                <!-- <div class="mensaje" name="mensaje" id="mensaje">
+                <div class="mensaje" name="mensaje" id="mensaje">
                     @if(Session::has('mensaje'))
                     <div class="alert alert-success">{{Session::get('mensaje')}}</div>
                     @endif
@@ -139,7 +139,7 @@
                     @if(Session::has('mensajeerror'))
                     <div class="alert alert-danger">{{Session::get('mensajeerror')}}</div>
                     @endif
-                </div> -->
+                </div>
     
                 <div class="card-body">
                     <div class="table-responsive">
@@ -160,7 +160,7 @@
 
                                 <tr>
                                     <td>{{$u->id}}</td>
-                                    <td>{{$u->apellidos}} {{$u->nombre}}</td>
+                                    <td>{{$u->apellido_paterno}} {{$u->apellido_materno}} {{$u->nombre}}</td>
                                     <td>{{$u->edad}}</td>
                                     <td>{{$u->sexo}}</td>
                                     <td>{{$u->tipo_sangre}}</td>
@@ -168,7 +168,7 @@
                                     <td>{{$u->email}}</td>
 
                                     <td>
-                                        <a href="#">
+                                        <a href="{{route('modificar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-info btn-sm">Modificar</button>
                                         </a>
                                         @if($u->deleted_at)

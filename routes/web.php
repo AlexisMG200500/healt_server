@@ -17,3 +17,6 @@ Route::get('loginmedicos',[LoginMedicosController::class,'loginmedicos'])->name(
 Route::post('valida_medico',[LoginMedicosController::class,'valida_medico'])->name('valida_medico');
 Route::get('perfil',[LoginMedicosController::class,'perfil'])->name('perfil');
 Route::get('cerrar_sesion',[LoginMedicosController::class,'cerrar_sesion'])->name('cerrar_sesion');
+
+Route::get('modificar_usuario/{id}',[LoginMedicosController::class,'modificar_usuario'])->name('modificar_usuario');
+Route::put('usuario_modificado',[LoginMedicosController::class,'usuario_modificado'])->name('usuario_modificado');
