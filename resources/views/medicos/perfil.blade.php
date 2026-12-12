@@ -179,7 +179,7 @@
                                             <button type="button" class="btn btn-danger btn-sm">Eliminar</button>
                                         </a>
                                         @else
-                                        <a href="#">
+                                        <a href="{{route('desactivar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
                                         </a>
                                         @endif

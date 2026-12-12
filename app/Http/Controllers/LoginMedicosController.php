@@ -56,7 +56,9 @@ class LoginMedicosController extends Controller
     ->join('especialidades','especialidades.id','=','medicos.id_especialidad')
     ->get();
 
-    $usuarios = Usuario::orderBy('apellido_paterno','asc')->get();
+    $usuarios = Usuario::orderBy('apellido_paterno','asc')
+    ->withTrashed()
+    ->get();
 
 
     // return $consulta;
@@ -85,19 +87,18 @@ class LoginMedicosController extends Controller
   }
 
   public function usuario_modificado(Request $request){
-  $request->validate([
-    'nombre'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
-    'apellido_paterno'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
-    'apellido_materno'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
-    'email'=>'required|email',
-    'edad'=>'required',
-    'telefono'=>'required|regex:/^[0-9{10}]+$/',
-    'tipo_sangre'=>'required',
-    'password'=>'required',
-    'id_municipio'=>'required'
-  ]); 
+    $request->validate([
+      'nombre'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
+      'apellido_paterno'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
+      'apellido_materno'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
+      'email'=>'required|email',
+      'edad'=>'required',
+      'telefono'=>'required|regex:/^[0-9{10}]+$/',
+      'tipo_sangre'=>'required',
+      'password'=>'required',
+      'id_municipio'=>'required'
+    ]); 
 
-   
     $usuario = Usuario::find($request->id);
     $usuario->nombre = $request->nombre;
     $usuario->apellido_paterno = $request->apellido_paterno;
@@ -116,6 +117,13 @@ class LoginMedicosController extends Controller
 
     return redirect()->route('perfil');
 
+  }
+
+  public function desactivar_usuario($id){
+    $usuario = Usuario::find($id);
+    $usuario->delete();
+    Session::flash('mensajedesactiva','El paciente ha sido desactivado');
+    return redirect()->back();
   }
 
 }

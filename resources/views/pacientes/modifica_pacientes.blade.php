@@ -155,7 +155,7 @@
 
             <button type="submit" class="btn btn-primary pull-right">Guardar paciente</button>
            
-            <a href="#"
+            <a href="{{route('perfil')}}"
               <button type="submit" class="btn btn-primary pull-right">Salir</button>
             </a>
             <div class="clearfix"></div>
