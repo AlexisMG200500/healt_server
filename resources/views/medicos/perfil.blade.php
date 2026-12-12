@@ -172,10 +172,10 @@
                                             <button type="button" class="btn btn-info btn-sm">Modificar</button>
                                         </a>
                                         @if($u->deleted_at)
-                                        <a href="#">
+                                        <a href="{{route('activar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-success btn-sm">Activar</button>
                                         </a>
-                                        <a href="#">
+                                        <a href="{{route('eliminar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-danger btn-sm">Eliminar</button>
                                         </a>
                                         @else

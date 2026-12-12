@@ -21,3 +21,5 @@ Route::get('cerrar_sesion',[LoginMedicosController::class,'cerrar_sesion'])->nam
 Route::get('modificar_usuario/{id}',[LoginMedicosController::class,'modificar_usuario'])->name('modificar_usuario');
 Route::put('usuario_modificado',[LoginMedicosController::class,'usuario_modificado'])->name('usuario_modificado');
 Route::get('desactivar_usuario/{id}',[LoginMedicosController::class,'desactivar_usuario'])->name('desactivar_usuario');
+Route::get('activar_usuario/{id}',[LoginMedicosController::class,'activar_usuario'])->name('activar_usuario');
+Route::get('eliminar_usuario/{id}',[LoginMedicosController::class,'eliminar_usuario'])->name('eliminar_usuario');

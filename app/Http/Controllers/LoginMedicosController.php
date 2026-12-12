@@ -126,4 +126,17 @@ class LoginMedicosController extends Controller
     return redirect()->back();
   }
 
+  public function activar_usuario($id){
+    $usuario = Usuario::withTrashed()->where('id', $id)->restore();
+    Session::flash('mensaje','El paciente ha sido activado');
+    return redirect()->back();    
+  }
+  
+  public function eliminar_usuario($id){
+    $usuario = Usuario::withTrashed()->where('id', $id);
+    $usuario->forceDelete();
+    Session::flash('mensajeerror','El paciente ha sido activado');
+    return redirect()->back();    
+  }
+
 }
