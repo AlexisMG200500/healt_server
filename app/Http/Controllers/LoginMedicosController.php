@@ -10,6 +10,10 @@ use App\Models\Medico;
 use App\Models\Especialidad;
 use App\Models\Usuario;
 use App\Models\Municipio;
+use Maatwebsite\Excel\Excel;
+use PDF;
+use App\Exports\UsuariosExport;
+
 
 class LoginMedicosController extends Controller
 {
@@ -139,4 +143,14 @@ class LoginMedicosController extends Controller
     return redirect()->back();    
   }
 
+  private $excel;
+  public function __construct(Excel $excel){
+    $this->excel = $excel;      
+  }
+
+  public function pacientes_export(){
+    return $this->excel->download(new UsuariosExport, 'usuarios.xlsx');      
+  }
+
 }
+

@@ -103,7 +103,7 @@
                     <h4 class="card-title ">Reporte pacientes</h4>
                 </div>
                 <div>
-                    <a href="#">
+                    <a href="{{route('pacientes_export')}}">
                         <img src="{{ asset('excel.png') }}" width="55" height="55" style="float: right" />
                     </a>
                     <a href="#">
