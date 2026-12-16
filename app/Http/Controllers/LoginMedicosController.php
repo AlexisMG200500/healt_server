@@ -13,6 +13,7 @@ use App\Models\Municipio;
 use Maatwebsite\Excel\Excel;
 use PDF;
 use App\Exports\UsuariosExport;
+use App\Models\Paciente;
 
 
 class LoginMedicosController extends Controller
@@ -150,6 +151,15 @@ class LoginMedicosController extends Controller
 
   public function pacientes_export(){
     return $this->excel->download(new UsuariosExport, 'usuarios.xlsx');      
+  }
+
+  public function pacientes_pdf(){
+    $pacientes = Paciente::withTrashed()
+    ->select('pacientes.id','pacientes.nombre','pacientes.apellido_paterno','pacientes.apellido_materno','pacientes.sexo','pacientes.tipo_sangre','pacientes.telefono','pacientes.email')->get();
+    
+    $pdf = PDF::loadView('pacientes.pacientes_pdf',compact('pacientes'));
+    return $pdf->stream('pdf_pacientes.pdf');
+
   }
 
 }

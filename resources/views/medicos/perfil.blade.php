@@ -106,7 +106,7 @@
                     <a href="{{route('pacientes_export')}}">
                         <img src="{{ asset('excel.png') }}" width="55" height="55" style="float: right" />
                     </a>
-                    <a href="#">
+                    <a href="{{route('pacientes_pdf')}}">
                         <img src="{{ asset('pdf.png') }}" width="55" height="55" style="float: right" />
                     </a>
                     <a href="#">
