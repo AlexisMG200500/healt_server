@@ -13,6 +13,7 @@ use App\Models\Municipio;
 use Maatwebsite\Excel\Excel;
 use PDF;
 use App\Exports\UsuariosExport;
+use App\Exports\MedicosExport;
 use App\Models\Paciente;
 use Carbon\Carbon;
 
@@ -222,9 +223,9 @@ class LoginMedicosController extends Controller
     return $pdf->stream('pdf_medicos.pdf');    
   }
 
-
-
-
+  public function medicos_export(){
+    return $this->excel->download(new MedicosExport, 'Medicos.xlsx');
+  }
+  
 
 }
-
