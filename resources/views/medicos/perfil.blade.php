@@ -103,10 +103,10 @@
                     <h4 class="card-title ">Reporte pacientes</h4>
                 </div>
                 <div>
-                    <a href="#">
+                    <a href="{{route('pacientes_export')}}">
                         <img src="{{ asset('excel.png') }}" width="55" height="55" style="float: right" />
                     </a>
-                    <a href="#">
+                    <a href="{{route('pacientes_pdf')}}">
                         <img src="{{ asset('pdf.png') }}" width="55" height="55" style="float: right" />
                     </a>
                     <a href="#">
@@ -120,7 +120,7 @@
                     </div>
                 </div>                
                 <!--Sesiones Flash -->
-                <!-- <div class="mensaje" name="mensaje" id="mensaje">
+                <div class="mensaje" name="mensaje" id="mensaje">
                     @if(Session::has('mensaje'))
                     <div class="alert alert-success">{{Session::get('mensaje')}}</div>
                     @endif
@@ -139,7 +139,7 @@
                     @if(Session::has('mensajeerror'))
                     <div class="alert alert-danger">{{Session::get('mensajeerror')}}</div>
                     @endif
-                </div> -->
+                </div>
     
                 <div class="card-body">
                     <div class="table-responsive">
@@ -155,37 +155,37 @@
                                 <th>Operaciones</th>
                             </thead>
 
-                            {{-- <tbody class="buscar">
-                                @foreach($resu as $u)
+                             <tbody class="buscar">
+                                @foreach($usuarios as $u)
 
                                 <tr>
-                                    <td>{{$u->idusuario}}</td>
-                                    <td>{{$u->apellidop}} {{$u->apellidom}} {{$u->nombre}}</td>
+                                    <td>{{$u->id}}</td>
+                                    <td>{{$u->apellido_paterno}} {{$u->apellido_materno}} {{$u->nombre}}</td>
                                     <td>{{$u->edad}}</td>
                                     <td>{{$u->sexo}}</td>
-                                    <td>{{$u->tiposangre}}</td>
+                                    <td>{{$u->tipo_sangre}}</td>
                                     <td>{{$u->telefono}}</td>
                                     <td>{{$u->email}}</td>
 
                                     <td>
-                                        <a href="{{route('modificausuarios',['idusuario'=>$u->idusuario])}}">
+                                        <a href="{{route('modificar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-info btn-sm">Modificar</button>
                                         </a>
                                         @if($u->deleted_at)
-                                        <a href="{{route('activausuario',['idusuario'=>$u->idusuario])}}">
+                                        <a href="{{route('activar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-success btn-sm">Activar</button>
                                         </a>
-                                        <a href="{{route('borrarusuario',['idusuario'=>$u->idusuario])}}">
+                                        <a href="{{route('eliminar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-danger btn-sm">Eliminar</button>
                                         </a>
                                         @else
-                                        <a href="{{route('desactivausuario',['idusuario'=>$u->idusuario])}}">
+                                        <a href="{{route('desactivar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
                                         </a>
                                         @endif
                                 </tr>
                                 @endforeach
-                            </tbody> --}}
+                            </tbody> 
                         </table>
                     </div>
                 </div>

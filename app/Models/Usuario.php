@@ -12,5 +12,5 @@ class Usuario extends Model
 
     protected $table = 'usuarios';
     protected $primaryKey = 'id';
-    protected $fillable = ['id', 'nombre', 'apellidos', 'email', 'password', 'id_municipio', 'created_at', 'updated_at', 'deleted_at'];
+    protected $fillable = ['id', 'nombre', 'apellido_paterno', 'apellido_materno', 'sexo', 'fecha_nacimiento', 'edad', 'telefono', 'tipo_sangre', 'email', 'password', 'tipo_usuario', 'id_municipio', 'created_at', 'updated_at', 'deleted_at'];
 }

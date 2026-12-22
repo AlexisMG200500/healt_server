@@ -13,7 +13,19 @@ Route::get('/',[LoginController::class,'pagina'])->name('/');
 Route::get('vistalogin',[LoginController::class,'vistalogin'])->name('vistalogin');
 Route::get('plantilla',[LoginController::class,'plantilla'])->name('plantilla');
 
-Route::get('loginmedicos',[LoginMedicosController::class,'loginmedicos'])->name('loginmedicos');
+Route::get('login_medico',[LoginMedicosController::class,'login_medico'])->name('login_medico');
 Route::post('valida_medico',[LoginMedicosController::class,'valida_medico'])->name('valida_medico');
 Route::get('perfil',[LoginMedicosController::class,'perfil'])->name('perfil');
 Route::get('cerrar_sesion',[LoginMedicosController::class,'cerrar_sesion'])->name('cerrar_sesion');
+
+Route::get('modificar_usuario/{id}',[LoginMedicosController::class,'modificar_usuario'])->name('modificar_usuario');
+Route::put('usuario_modificado',[LoginMedicosController::class,'usuario_modificado'])->name('usuario_modificado');
+Route::get('desactivar_usuario/{id}',[LoginMedicosController::class,'desactivar_usuario'])->name('desactivar_usuario');
+Route::get('activar_usuario/{id}',[LoginMedicosController::class,'activar_usuario'])->name('activar_usuario');
+Route::get('eliminar_usuario/{id}',[LoginMedicosController::class,'eliminar_usuario'])->name('eliminar_usuario');
+Route::get('pacientes_export',[LoginMedicosController::class,'pacientes_export'])->name('pacientes_export');
+Route::get('pacientes_pdf',[LoginMedicosController::class,'pacientes_pdf'])->name('pacientes_pdf');
+Route::get('reporte_medicos',[LoginMedicosController::class,'reporte_medicos'])->name('reporte_medicos');
+Route::get('alta_medicos',[LoginMedicosController::class,'alta_medicos'])->name('alta_medicos');
+Route::post('guardar_medico',[LoginMedicosController::class,'guardar_medico'])->name('guardar_medico');
+Route::get('medicos_pdf',[LoginMedicosController::class,'medicos_pdf'])->name('medicos_pdf');
