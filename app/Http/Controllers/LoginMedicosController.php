@@ -164,11 +164,11 @@ class LoginMedicosController extends Controller
   }
 
   // ! Medicos
-  public function reportemedicos(){
+  public function reporte_medicos(){
     $medicos = Medico::join('especialidades', 'medicos.id_especialidad', '=', 'especialidades.id')
     ->select('medicos.*','especialidades.especialidad')->get();
     // return $medicos;
-    return view('medicos.reportemedicos')->with('medicos',$medicos);
+    return view('medicos.reporte_medicos')->with('medicos',$medicos);
   }
 
   public function alta_medicos(){
@@ -211,6 +211,18 @@ class LoginMedicosController extends Controller
     Session::flash('mensaje','Medico creado');
     return redirect()->route('login_medico');
   }
+
+  public function medicos_pdf(){
+    $medicos = Medico::withTrashed()
+    ->join('especialidades','medicos.id_especialidad','=','especialidades.id')
+    ->select('medicos.*','especialidades.especialidad')
+    ->get();
+
+    $pdf = PDF::loadView('medicos.medicos_pdf',compact('medicos'));
+    return $pdf->stream('pdf_medicos.pdf');    
+  }
+
+
 
 
 

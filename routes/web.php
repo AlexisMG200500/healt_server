@@ -25,6 +25,7 @@ Route::get('activar_usuario/{id}',[LoginMedicosController::class,'activar_usuari
 Route::get('eliminar_usuario/{id}',[LoginMedicosController::class,'eliminar_usuario'])->name('eliminar_usuario');
 Route::get('pacientes_export',[LoginMedicosController::class,'pacientes_export'])->name('pacientes_export');
 Route::get('pacientes_pdf',[LoginMedicosController::class,'pacientes_pdf'])->name('pacientes_pdf');
-Route::get('reportemedicos',[LoginMedicosController::class,'reportemedicos'])->name('reportemedicos');
+Route::get('reporte_medicos',[LoginMedicosController::class,'reporte_medicos'])->name('reporte_medicos');
 Route::get('alta_medicos',[LoginMedicosController::class,'alta_medicos'])->name('alta_medicos');
 Route::post('guardar_medico',[LoginMedicosController::class,'guardar_medico'])->name('guardar_medico');
+Route::get('medicos_pdf',[LoginMedicosController::class,'medicos_pdf'])->name('medicos_pdf');
