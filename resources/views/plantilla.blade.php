@@ -40,7 +40,7 @@
         <?php $sessiontipou = session('sessiontipo'); ?>
           @if($sessiontipom=="medico")
           <li class="nav-item active">
-            <a class="nav-link" href="#">
+            <a class="nav-link" href="{{route('reportemedicos')}}">
               <i class="material-icons">person</i>
               <p>Médicos y consultorios</p>
             </a>

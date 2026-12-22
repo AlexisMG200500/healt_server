@@ -20,32 +20,34 @@ return new class extends Migration
             $table->string('localidad', 50)->nullable();
 
             $table->string('sexo',1);
-            $table->integer('edad');
+            $table->integer('edad')->nullable();
             $table->string('telefono',10);
             $table->string('email');
             $table->string('password');
-            $table->string('calle');
-            $table->string('numero_exterior');
-            $table->string('numero_interior');
+            $table->string('calle')->nullable();
+            $table->string('numero_exterior')->nullable();
+            $table->string('numero_interior')->nullable();
 
-            $table->integer('id_municipio')->unsigned();
+            $table->integer('id_municipio')->unsigned()->nullable();
             $table->foreign('id_municipio')->references('id')->on('municipios');
 
-            $table->string('colonia');
+            $table->string('colonia')->nullable();
 
             $table->integer('id_especialidad')->unsigned();
             $table->foreign('id_especialidad')->references('id')->on('especialidades');
 
             $table->string('cedula', 20)->nullable();
-            $table->string('horainicio', 30)->nullable();
-            $table->string('horafin', 30)->nullable();
+            $table->string('hora_inicio', 30)->nullable();
+            $table->string('hora_fin', 30)->nullable();
 
-            $table->time('hora_entrada');
-            $table->time('hora_salida');
+            $table->time('hora_entrada')->nullable();
+            $table->time('hora_salida')->nullable();
 
             $table->string('img', 150)->nullable()->default('sinfoto.jpg');
             $table->string('tipo', 20)->default('medico')->comment('Se guarda en la sesión sessiontipom');
-            $table->string('direccionclinica', 150)->nullable();
+            $table->string('direccion_clinica', 150)->nullable();
+            $table->decimal('latitud', 10, 7)->nullable();
+            $table->decimal('longitud', 10, 7)->nullable();
 
             $table->rememberToken();
             $table->timestamps();

@@ -72,7 +72,7 @@
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle page-scroll" href="#" id="#" role="button" aria-haspopup="true" aria-expanded="false">INICIAR SESIÓN</a>
                     <div class="dropdown-menu" aria-labelledby="#">
-                        <a class="dropdown-item" href="{{route('loginmedicos')}}"><span class="item-text">Médico</span></a>
+                        <a class="dropdown-item" href="{{route('login_medico')}}"><span class="item-text">Médico</span></a>
                         <div class="dropdown-items-divide-hr"></div>
                         <a class="dropdown-item" href="{{route('vistalogin')}}"><span class="item-text">Paciente</span></a>
                     </div>
@@ -82,7 +82,7 @@
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle page-scroll" href="#" id="#" role="button" aria-haspopup="true" aria-expanded="false">REGISTRARSE</a>
                     <div class="dropdown-menu" aria-labelledby="#">
-                        <a class="dropdown-item" href="#"><span class="item-text">Médico</span></a>
+                        <a class="dropdown-item" href="{{route('alta_medicos')}}"><span class="item-text">Médico</span></a>
                         <div class="dropdown-items-divide-hr"></div>
                         <a class="dropdown-item" href="#"><span class="item-text">Paciente</span></a>
                     </div>

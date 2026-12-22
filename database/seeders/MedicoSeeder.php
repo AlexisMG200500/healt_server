@@ -12,6 +12,20 @@ class MedicoSeeder extends Seeder
     {
         $password = Hash::make(DatosDemo::PASSWORD);
 
+        // Coordenadas aproximadas de cada municipio (mismo orden que MunicipioSeeder)
+        $coordenadas = [
+            [19.2826440, -99.6556650], // Toluca
+            [19.2513000, -99.6047000], // Metepec
+            [19.2833000, -99.7333000], // Zinacantepec
+            [19.2847000, -99.5110000], // Lerma
+            [18.9608000, -99.5906000], // Tenancingo
+            [18.8436000, -99.6797000], // Ixtapan de la Sal
+            [19.1925000, -100.1310000], // Valle de Bravo
+            [19.7989000, -99.8764000], // Atlacomulco
+            [19.1050000, -99.5900000], // Tenango del Valle
+            [19.2667000, -99.5333000], // San Mateo Atenco
+        ];
+
         for ($i = 0; $i < 10; $i++) {
             Medico::create([
                 'nombre' => DatosDemo::NOMBRES[$i],
@@ -28,8 +42,12 @@ class MedicoSeeder extends Seeder
                 'id_municipio' => $i + 1,
                 'colonia' => DatosDemo::COLONIAS[$i],
                 'id_especialidad' => $i + 1,
+                'hora_inicio' => $i < 5 ? '08:00:00' : '14:00:00',
+                'hora_fin' => $i < 5 ? '08:00:00' : '14:00:00',
                 'hora_entrada' => $i < 5 ? '08:00:00' : '14:00:00',
                 'hora_salida' => $i < 5 ? '14:00:00' : '20:00:00',
+                'latitud' => $coordenadas[$i][0],
+                'longitud' => $coordenadas[$i][1],
                 'foto'=>'sinfoto.jpg'
             ]);
         }

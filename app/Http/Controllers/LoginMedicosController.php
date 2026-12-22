@@ -14,11 +14,12 @@ use Maatwebsite\Excel\Excel;
 use PDF;
 use App\Exports\UsuariosExport;
 use App\Models\Paciente;
+use Carbon\Carbon;
 
 
 class LoginMedicosController extends Controller
 {
-  public function loginmedicos(){
+  public function login_medico(){
     return view('login.loginmedicos');
   }
 
@@ -38,7 +39,7 @@ class LoginMedicosController extends Controller
 
     if(count($consulta) == 0 || !Hash::check($password, $consulta[0]->password)) {
       Session::flash('error', 'El usuario no existe o la contraseña no es correcta');
-      return redirect()->route('loginmedicos');
+      return redirect()->route('login_medico');
     }else{
       Session::put('sessionmedico', $consulta[0]->nombre . ' ' .$consulta[0]->appaterno . ' ' .$consulta[0]->apmaterno);
       Session::put('sessionnombre', $consulta[0]->nombre);
@@ -161,6 +162,57 @@ class LoginMedicosController extends Controller
     return $pdf->stream('pdf_pacientes.pdf');
 
   }
+
+  // ! Medicos
+  public function reportemedicos(){
+    $medicos = Medico::join('especialidades', 'medicos.id_especialidad', '=', 'especialidades.id')
+    ->select('medicos.*','especialidades.especialidad')->get();
+    // return $medicos;
+    return view('medicos.reportemedicos')->with('medicos',$medicos);
+  }
+
+  public function alta_medicos(){
+    $especialidades = Especialidad::orderBy('especialidad','asc')->get();
+    return view('login.alta_medico')->with('especialidades',$especialidades);      
+  }
+
+  public function guardar_medico(Request $request){
+    
+    $file = $request->file('img');
+    if ($file<>"") {
+      $img = $file->getClientOriginalName();
+      $fecha = Carbon::now()->format('Ymd');
+      $img2 = $fecha.$img;
+      \Storage::disk('local')->put($img2, \File::get($file));      
+    }else{
+      $img2 = 'sinfoto.jpg';
+    }
+
+    $medico = new Medico();
+    $medico->nombre = $request->nombre; 
+    $medico->apellido_paterno = $request->apellido_paterno; 
+    $medico->apellido_materno = $request->apellido_materno; 
+    $medico->localidad = $request->localidad; 
+    $medico->telefono = $request->telefono; 
+    $medico->sexo = $request->sexo; 
+    $medico->cedula = $request->cedula; 
+    $medico->hora_inicio = $request->hora_inicio; 
+    $medico->hora_fin = $request->hora_fin; 
+    $medico->hora_entrada = $request->hora_inicio; 
+    $medico->hora_salida= $request->hora_fin; 
+    $medico->direccion_clinica = $request->direccion_clinica; 
+    $medico->email = $request->email; 
+    $medico->password = Hash::make($request->password); 
+    $medico->id_especialidad = $request->id_especialidad; 
+    $medico->latitud = $request->latitud; 
+    $medico->longitud = $request->longitud; 
+    $medico->img = $img2;
+    $medico->save();
+    Session::flash('mensaje','Medico creado');
+    return redirect()->route('login_medico');
+  }
+
+
 
 }
 
