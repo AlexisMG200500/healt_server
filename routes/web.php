@@ -29,3 +29,4 @@ Route::get('reporte_medicos',[LoginMedicosController::class,'reporte_medicos'])-
 Route::get('alta_medicos',[LoginMedicosController::class,'alta_medicos'])->name('alta_medicos');
 Route::post('guardar_medico',[LoginMedicosController::class,'guardar_medico'])->name('guardar_medico');
 Route::get('medicos_pdf',[LoginMedicosController::class,'medicos_pdf'])->name('medicos_pdf');
+Route::get('medicos_export',[LoginMedicosController::class,'medicos_export'])->name('medicos_export');
