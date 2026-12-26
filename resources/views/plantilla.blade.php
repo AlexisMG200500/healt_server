@@ -47,7 +47,7 @@
           </li>
           
           <li class="nav-item active">
-            <a class="nav-link" href="#">
+            <a class="nav-link" href="{{route ('/Evento/index')}}">
               <i class="material-icons">content_paste</i>
               <p>Calendario</p>
             </a>
