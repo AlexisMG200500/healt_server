@@ -3,6 +3,9 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LoginMedicosController;
+use App\Http\Controllers\ConsultasController;
+use App\Http\Controllers\EventosController;
+
 
 /* Route::get('/', function () {
     return view('welcome');
@@ -30,3 +33,16 @@ Route::get('alta_medicos',[LoginMedicosController::class,'alta_medicos'])->name(
 Route::post('guardar_medico',[LoginMedicosController::class,'guardar_medico'])->name('guardar_medico');
 Route::get('medicos_pdf',[LoginMedicosController::class,'medicos_pdf'])->name('medicos_pdf');
 Route::get('medicos_export',[LoginMedicosController::class,'medicos_export'])->name('medicos_export');
+
+
+// ! consultas
+Route::get('consulta_alta/{id}', [ConsultasController::class,'consulta_alta'])->name('consulta_alta');
+Route::post('consulta_guardar', [ConsultasController::class,'consulta_guardar'])->name('consulta_guardar');
+
+
+    Route::name('Calendar/event')->get('Calendar/event',[EventosController::class, 'index']);
+    Route::name('Calendar/event')->get('Calendar/event/{month}',[EventosController::class, 'index_month']);
+    Route::name('Evento/details')->get('Evento/details/{idconsulta}',[EventosController::Class, 'details']);
+    Route::name('/Evento/index')->get('Evento/index',[EventosController::class, 'index']);
+    Route::name('Evento/index')->get('Evento/index/{month}',[EventosController::class, 'index_month']);
+    Route::name('Evento/calendario')->post('Evento/calendario',[EventosController::class, 'calendario']);

@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Medico;
+use App\Models\Especialidad;
+use App\Models\Municipio;
+use App\Models\Consulta;
+use Carbon\Carbon;
+use Session;
+
+
+class ConsultasController extends Controller
+{
+    public function consulta_alta($id_medico){
+        $consulta = Medico::join('especialidades','especialidades.id','=','medicos.id_especialidad')
+        ->select('medicos.*','especialidades.especialidad')->where('medicos.id','=',$id_medico)->get();
+        // return $consulta;
+        return view('consultas.consulta')->with('consulta',$consulta);
+    }
+
+    public function consulta_guardar(Request $request){
+
+   
+
+        $horarios = [
+        '06:00 - 07:00',
+        '07:00 - 08:00',
+        '08:00 - 09:00',
+        '09:00 - 10:00',
+        '10:00 - 11:00',
+        '11:00 - 12:00',
+    ];
+
+
+    $rangoHorario = $horarios[$request->hora_consulta]; // ej. "08:00 - 09:00"
+    $horaInicio = trim(explode('-', $rangoHorario)[0]); // ej. "08:00"
+
+    $fechaHora = Carbon::parse($request->fecha_consulta . ' ' . $horaInicio)
+        ->format('Y-m-d H:i:s');
+
+
+        $consulta = new Consulta;
+        $consulta->paciente = $request->paciente;        
+        $consulta->id_medico = $request->id_medico;        
+        $consulta->peso = 0;        
+        $consulta->id_especialidad = $request->id_especialidad;        
+        $consulta->fecha = $fechaHora;
+        $consulta->id_status = (1);        
+        $consulta->observaciones = $request->observaciones;        
+        $consulta->save();
+
+        // dd($consulta);
+
+         Session::flash('mensaje',"La consulta ha sido registrada correctamente");
+      Session::flash('notifi', "Favor de revisar tu cuenta dentro de las proximas 12 horas para verificar
+                                si tu consulta ha sido aceptada.");
+      return redirect()->route('reporte_medicos');
+
+    }
+}

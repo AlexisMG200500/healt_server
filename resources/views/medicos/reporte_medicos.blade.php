@@ -135,7 +135,7 @@
 
 
                     <td>
-                             <a href="#">
+                             <a href="{{route('consulta_alta',$medico->id)}}">
                                 <button type="button"  class="btn btn-info btn-sm">Crear cita</button>
                             </a>
                           <!--
