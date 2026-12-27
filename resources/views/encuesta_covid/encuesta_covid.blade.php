@@ -21,7 +21,7 @@
 <form action = "{{route('guardar_encuesta')}}" method = "POST">
         {{csrf_field()}}
                 <!-- Paciente: si inició sesión se usa su id, si no se elige de la lista -->
-                @if (session('sessionidusuario') != '')
+                @if (session('sessiontipo') == 'paciente')
                 <input type="hidden" name="id_usuario" value="{{session('sessionidusuario')}}">
                 @else
                 <div class="field item form-group" style="margin-left: 110px; margin-top: 15px; width: 670px;">

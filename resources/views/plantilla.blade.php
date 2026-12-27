@@ -40,7 +40,100 @@
         <ul class="nav">
         <?php $sessiontipom = session('sessiontipom'); ?>
         <?php $sessiontipou = session('sessiontipo'); ?>
-          {{-- Por ahora sin roles: el mismo menu para todos --}}
+          {{-- Menu del paciente --}}
+          @if($sessiontipou == 'paciente')
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('principal')}}">
+              <i class="material-icons">home</i>
+              <p>Inicio</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('consulta_medicos')}}">
+              <i class="material-icons">person</i>
+              <p>Médicos y consultorios</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('reporte_consultas')}}">
+              <i class="material-icons">dashboard</i>
+              <p>Mis consultas</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('reporte_recetas')}}">
+              <i class="material-icons">receipt</i>
+              <p>Mis recetas</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('antecedentes', session('sessionidusuario'))}}">
+              <i class="material-icons">history</i>
+              <p>Mi historial clínico</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{ route ('encuesta_covid') }}">
+              <i class="material-icons">dashboard</i>
+              <p>Encuenta Covid</p>
+            </a>
+          </li>
+          @endif
+
+          {{-- Menu del medico --}}
+          @if($sessiontipou == 'medico')
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('perfil')}}">
+              <i class="material-icons">person</i>
+              <p>Mi perfil</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route ('calendario')}}">
+              <i class="material-icons">content_paste</i>
+              <p>Calendario</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('evento_formulario')}}">
+              <i class="material-icons">event</i>
+              <p>Nuevo evento</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('reporte_consultas')}}">
+              <i class="material-icons">dashboard</i>
+              <p>Mis consultas</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('reporte_recetas')}}">
+              <i class="material-icons">receipt</i>
+              <p>Recetas</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('consulta_usuarios')}}">
+              <i class="material-icons">people</i>
+              <p>Pacientes</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('reporte_medicamentos')}}">
+              <i class="material-icons">medication</i>
+              <p>Medicamentos</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('horarios', session('sessionidmedico'))}}">
+              <i class="material-icons">schedule</i>
+              <p>Mis horarios</p>
+            </a>
+          </li>
+          @endif
+
+          {{-- Menu del administrador: ve todo --}}
+          @if($sessiontipou == 'administrador')
           <li class="nav-item active">
             <a class="nav-link" href="{{route('consulta_medicos')}}">
               <i class="material-icons">person</i>
@@ -49,7 +142,7 @@
           </li>
           
           <li class="nav-item active">
-            <a class="nav-link" href="{{route('reportehorarios')}}">
+            <a class="nav-link" href="{{route('reporte_horarios')}}">
               <i class="material-icons">schedule</i>
               <p>Horarios de médicos</p>
             </a>
@@ -68,26 +161,26 @@
             </a>
           </li>
           <li class="nav-item active">
-            <a class="nav-link" href="{{route('reportemedicamentos')}}">
+            <a class="nav-link" href="{{route('reporte_medicamentos')}}">
               <i class="material-icons">medication</i>
               <p>Medicamentos</p>
             </a>
           </li>
           <li class="nav-item active">
-            <a class="nav-link" href="{{route('reportetiposan')}}">
+            <a class="nav-link" href="{{route('reporte_tipos_sangre')}}">
               <i class="material-icons">opacity</i>
               <p>Tipos de sangre</p>
             </a>
           </li>
 
           <li class="nav-item active">
-            <a class="nav-link" href="{{route ('/Evento/index')}}">
+            <a class="nav-link" href="{{route ('calendario')}}">
               <i class="material-icons">content_paste</i>
               <p>Calendario</p>
             </a>
           </li>
           <li class="nav-item active">
-            <a class="nav-link" href="{{route('Evento/Form')}}">
+            <a class="nav-link" href="{{route('evento_formulario')}}">
               <i class="material-icons">event</i>
               <p>Nuevo evento</p>
             </a>
@@ -99,7 +192,7 @@
             </a>
           </li>
           <li class="nav-item active">
-            <a class="nav-link" href="{{route('reportecupones')}}">
+            <a class="nav-link" href="{{route('reporte_cupones')}}">
               <i class="material-icons">local_offer</i>
               <p>Cupones</p>
             </a>
@@ -123,19 +216,18 @@
             </a>
           </li>
           <li class="nav-item active">
-            <a class="nav-link" href="{{route('reportepreguntas')}}">
+            <a class="nav-link" href="{{route('reporte_preguntas')}}">
               <i class="material-icons">help</i>
               <p>Preguntas encuesta</p>
             </a>
           </li>
           <li class="nav-item active">
-            <a class="nav-link" href="{{route('reportepagos')}}">
+            <a class="nav-link" href="{{route('reporte_pagos')}}">
               <i class="material-icons">payments</i>
               <p>Pagos</p>
             </a>
           </li>
-          
-          
+          @endif
         </ul>
       </div>
     </div>

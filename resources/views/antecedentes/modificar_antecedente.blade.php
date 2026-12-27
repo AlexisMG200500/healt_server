@@ -4,7 +4,7 @@
     <div class="control">
       <h1>MODIFICAR ANTECEDENTE</h1>
       <h4>Paciente: {{$paciente->nombre}} {{$paciente->apellido_paterno}} {{$paciente->apellido_materno}}</h4>
-<form action = "{{route('guardacambiosantecedente')}}" method = "POST">
+<form action = "{{route('guardar_cambios_antecedente')}}" method = "POST">
         {{csrf_field()}}
         <input type="hidden" name="id" value="{{$consulta->id}}">
       <div class="x_content">

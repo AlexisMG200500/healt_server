@@ -14,8 +14,10 @@
             <td><a href="{{asset('storage/'.$archivo->ruta)}}" target="_blank">{{$archivo->nombre}}</a></td>
             <td>{{$archivo->created_at}}</td>
             <td>
+                {{-- Roles --}} @if(in_array(session('sessiontipo'), ['administrador','medico']))
                 <a href="{{route('archivo_borrar',['id' => $archivo->id])}}" class="btn btn-danger btn-sm"
                     onclick="return confirm('¿Borrar el archivo?')">Borrar</a>
+                @endif
             </td>
         </tr>
         @empty
@@ -26,6 +28,7 @@
     </tbody>
 </table>
 
+{{-- Roles --}} @if(in_array(session('sessiontipo'), ['administrador','medico']))
 <form action="{{route('archivo_guardar')}}" method="POST" enctype="multipart/form-data">
     {{csrf_field()}}
     <input type="hidden" name="id_consulta" value="{{$consulta[0]->id}}">
@@ -38,3 +41,4 @@
     </div>
     <input type="submit" value="Subir archivo" class="btn btn-primary">
 </form>
+@endif

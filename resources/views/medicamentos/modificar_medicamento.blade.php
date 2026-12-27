@@ -3,7 +3,7 @@
 <div class="right_col" role="main">
     <div class="control">
       <h1>MODIFICAR MEDICAMENTO</h1>
-<form action = "{{route('guardacambiosmedicamento')}}" method = "POST">
+<form action = "{{route('guardar_cambios_medicamento')}}" method = "POST">
         {{csrf_field()}}
       <div class="x_content">
           <div class="field item form-group">
@@ -61,7 +61,7 @@
               <label class="col-form-label col-md-5 col-sm-5 label-align"></label>
               <div class="col-md-5 col-sm-5 ">
                   <button type="submit" value="Guardar" class="btn btn-success ">Enviar</button>
-                  <a href="{{route('reportemedicamentos')}}"><button type="button" class="btn btn-danger">Cancelar</button></a>
+                  <a href="{{route('reporte_medicamentos')}}"><button type="button" class="btn btn-danger">Cancelar</button></a>
               </div>
             </div>
 

@@ -61,7 +61,7 @@
 
 
           <div class="col-md-8">
-            <form action="{{ asset('/Evento/create/') }}" method="post">
+            <form action="{{ asset('/evento_crear') }}" method="post">
               @csrf
               <div class="fomr-group">
                 <label>Titulo de la consulta:</label>
@@ -99,7 +99,7 @@
                 </select>
               </div><br>
               <input type="submit" class="btn btn-success" value="Guardar">
-              <a class="btn btn-info"  href="{{ asset('/Evento/index') }}">Atras</a>
+              <a class="btn btn-info"  href="{{ asset('/calendario') }}">Atras</a>
             </form>
           </div>
     </div>

@@ -193,7 +193,7 @@
 					</div>
 
 					<div class="text-center">
-						<a class="txt2" href="{{ route('vistalogin') }}">
+						<a class="txt2" href="{{ route('vista_login') }}">
 							Iniciar Sesión
 							<i class="fa fa-long-arrow-right m-l-5" aria-hidden="true"></i>
 						</a>

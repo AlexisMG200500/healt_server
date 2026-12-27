@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Session;
 use App\Models\Evento;
 use App\Models\Consulta;
 use App\Models\Medico;
@@ -10,7 +11,12 @@ use App\Models\Medico;
 
 class EventosController extends Controller
 {
-     public function form(){
+     public function evento_formulario(){
+         // Roles: solo el administrador o el medico
+         if(!in_array(session('sessiontipo'), ['administrador','medico'])){
+             Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+             return redirect('principal');
+         }
       // lista de medicos para el evento (es opcional)
       $medicos = Medico::orderBy('nombre','asc')->get();
       return view("calendario/form")->with('medicos',$medicos);
@@ -18,7 +24,12 @@ class EventosController extends Controller
 
     // Guarda el evento del formulario calendario/form en la tabla eventos
     // (en el proyecto viejo la ruta existia pero faltaba este metodo)
-    public function create(Request $request){
+    public function evento_crear(Request $request){
+        // Roles: solo el administrador o el medico
+        if(!in_array(session('sessiontipo'), ['administrador','medico'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
       $request->validate([
         'titulo' => 'required|max:255',
         'descripcion' => 'required|max:100',
@@ -43,13 +54,12 @@ class EventosController extends Controller
       return back()->with('success', 'Evento guardado correctamente');
     }
     
-    // La ruta Evento/calendario (POST) apuntaba a este metodo que no existia:
-    // solo regresa al calendario
-    public function calendario(){
-      return redirect('Evento/index');
-    }
-
-    public function details($idconsulta){
+    public function evento_detalles($idconsulta){
+        // Roles: solo el administrador o el medico
+        if(!in_array(session('sessiontipo'), ['administrador','medico'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
 
       // se trae el nombre del paciente con join a usuarios
       $consulta = Consulta::join('usuarios','consultas.id_paciente','=','usuarios.id')
@@ -57,6 +67,12 @@ class EventosController extends Controller
       'usuarios.apellido_paterno as paciente_apellido_paterno','usuarios.apellido_materno as paciente_apellido_materno')
       ->where('consultas.id','=',$idconsulta)
       ->first();
+
+      // el medico solo ve el detalle de sus consultas
+      if(session('sessiontipo') == 'medico' and $consulta != null and $consulta->id_medico != session('sessionidmedico')){
+        Session::flash('mensajeerror', 'No tienes permiso para ver ese registro.');
+        return redirect('calendario');
+      }
 
       return view("calendario/evento",[
         "event" => $consulta
@@ -67,7 +83,12 @@ class EventosController extends Controller
 
     // =================== CALENDARIO =====================
 
-    public function index(){
+    public function calendario(){
+        // Roles: solo el administrador o el medico
+        if(!in_array(session('sessiontipo'), ['administrador','medico'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
 
        $month = date("Y-m");
        //
@@ -85,7 +106,12 @@ class EventosController extends Controller
 
    }
 
-   public function index_month($month){
+   public function calendario_mes($month){
+       // Roles: solo el administrador o el medico
+       if(!in_array(session('sessiontipo'), ['administrador','medico'])){
+           Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+           return redirect('principal');
+       }
 
       $data = $this->calendar_month($month);
       $mes = $data['month'];
@@ -146,8 +172,13 @@ class EventosController extends Controller
             $datanew['fecha'] = $datafecha;
             //AGREGAR CONSULTAS EVENTO
             $datanew['consulta'] = Consulta::join('usuarios','consultas.id_paciente','=','usuarios.id')
-            ->select('consultas.*','usuarios.nombre as paciente_nombre','usuarios.apellido_paterno as paciente_apellido_paterno')
-            ->whereDate("consultas.fecha",$datafecha)->get();
+            ->select('consultas.*','usuarios.nombre as paciente_nombre','usuarios.apellido_paterno as paciente_apellido_paterno','usuarios.apellido_materno as paciente_apellido_materno')
+            ->whereDate("consultas.fecha",$datafecha);
+            // el medico solo ve sus consultas en el calendario
+            if(session('sessiontipo') == 'medico'){
+              $datanew['consulta'] = $datanew['consulta']->where('consultas.id_medico','=',session('sessionidmedico'));
+            }
+            $datanew['consulta'] = $datanew['consulta']->get();
             //AGREGAR EVENTOS (campañas, platicas...) por fecha_inicio
             $datanew['evento'] = Evento::whereDate("fecha_inicio",$datafecha)->get();
 

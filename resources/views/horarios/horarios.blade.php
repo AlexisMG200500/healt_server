@@ -5,8 +5,8 @@
                     <h1>HORARIOS DE {{$medico->nombre}} {{$medico->apellido_paterno}} {{$medico->apellido_materno}}</h1>
                      <br>
                   <div align="left">
-                    <a href="{{route('altahorario',['id'=>$medico->id])}}"><button type="button" class="btn btn-success" >Nuevo horario</button></a>
-                    <a href="{{route('reportehorarios')}}"><button type="button" class="btn btn-primary" >Regresar</button></a>
+                    <a href="{{route('alta_horario',['id'=>$medico->id])}}"><button type="button" class="btn btn-success" >Nuevo horario</button></a>
+                    <a href="{{route('reporte_horarios')}}"><button type="button" class="btn btn-primary" >Regresar</button></a>
 
                   @include('partials.mensajes')
                  </div>
@@ -29,7 +29,7 @@
                 <td>{{ \Carbon\Carbon::parse($c->hora_inicio)->format('H:i') }}</td>
                 <td>{{ \Carbon\Carbon::parse($c->hora_fin)->format('H:i') }}</td>
                <td>
-                <a href="{{route('borrarhorario',['id'=>$c->id])}}">
+                <a href="{{route('borrar_horario',['id'=>$c->id])}}">
                   <button type="button" class="btn btn-danger">Borrar</button>
                 </a>
                </td>

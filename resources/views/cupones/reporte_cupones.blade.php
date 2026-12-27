@@ -7,7 +7,7 @@
     <ul class="navbar-nav mr-auto">
     </ul>
     <!-- Buscar cupón por código -->
-    <form class="form-inline my-2 my-lg-0" action="{{route('reportecupones')}}" method="GET">
+    <form class="form-inline my-2 my-lg-0" action="{{route('reporte_cupones')}}" method="GET">
       <input class="form-control mr-sm-2" type="text" name="buscar" value="{{$buscar}}" placeholder="Buscar código">
       <button class="btn btn-primary my-2 my-sm-0" type="submit">Buscar</button>
     </form>
@@ -18,7 +18,7 @@
                     <h1>REPORTE CUPONES</h1>
                      <br>
                   <div align="left">
-                    <a href="{{route('altacupon')}}"><button type="button" class="btn btn-success" >Nuevo cupón</button></a>
+                    <a href="{{route('alta_cupon')}}"><button type="button" class="btn btn-success" >Nuevo cupón</button></a>
 
 
                   @include('partials.mensajes')
@@ -73,18 +73,18 @@
                 <td>{{$c->id_consulta}}</td>
 
                <td>
-                <a href="{{route('modificacupon',['id'=>$c->id])}}">
+                <a href="{{route('modificar_cupon',['id'=>$c->id])}}">
                   <button type="button" class="btn btn-info">Modificar</button>
                 </a>
                  @if($c->deleted_at)
-                <a href="{{route('activacupon',['id'=>$c->id])}}">
+                <a href="{{route('activar_cupon',['id'=>$c->id])}}">
                   <button type="button" class="btn btn-warning">Activar</button>
                 </a>
-                <a href="{{route('borrarcupon',['id'=>$c->id])}}">
+                <a href="{{route('borrar_cupon',['id'=>$c->id])}}">
                   <button type="button" class="btn btn-danger">Borrar</button>
                 </a>
                 @else
-                <a href="{{route('desactivacupon',['id'=>$c->id])}}">
+                <a href="{{route('desactivar_cupon',['id'=>$c->id])}}">
                   <button type="button" class="btn btn-danger">Desactivar</button>
                 </a>
                 @endif

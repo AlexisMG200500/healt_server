@@ -16,8 +16,8 @@ class LoginController extends Controller
     return view('pagina.index');      
   }
 
-  public function vistalogin(){
-    return view('login.vistalogin');      
+  public function vista_login(){
+    return view('login.vista_login');      
   }
 
   public function principal(){
@@ -39,7 +39,7 @@ class LoginController extends Controller
 
     if($cuantos==1 and Hash::check($request->password,$consulta[0]->password)){
       // Cierra una posible sesion de medico previa para no mezclar roles
-      Session::forget(['sessionmedico', 'sessiontipom', 'sessionnombre', 'sessionemail']);
+      Session::forget(['sessionmedico', 'sessiontipom', 'sessionnombre', 'sessionemail', 'sessionidmedico']);
       Session::put('sessionusuario',$consulta[0]->nombre . ' ' .$consulta[0]->apellido_paterno . ' ' .$consulta[0]->apellido_materno);
       Session::put('sessionnombre', $consulta[0]->nombre . ' ' .$consulta[0]->apellido_paterno . ' ' .$consulta[0]->apellido_materno);
       Session::put('sessiontipo', $consulta[0]->tipo_usuario);
@@ -58,13 +58,14 @@ class LoginController extends Controller
           Session::put('sessionnombre', $medico[0]->nombre);
           Session::put('sessiontipom', $medico[0]->tipo);
           Session::put('sessionemail', $medico[0]->email);
+          Session::put('sessionidmedico', $medico[0]->id); // para ver solo sus consultas
           return redirect('perfil');
         }
       }
 
       return redirect('principal')->with('sessionusuario',$sessionusuario);
     }else{
-      return redirect('vistalogin')->with('status', 'El Usuario y/o contraseñas es incorrecto');
+      return redirect('vista_login')->with('status', 'El Usuario y/o contraseñas es incorrecto');
     }
   }
 
@@ -76,15 +77,15 @@ class LoginController extends Controller
     Session::forget('sessionidusuario');
     Session::flush();
     $request->session()->regenerate();
-    return redirect($eraMedico ? 'login_medico' : 'vistalogin')->with('status', 'La sesion fue cerrada correctamente');
+    return redirect($eraMedico ? 'login_medico' : 'vista_login')->with('status', 'La sesion fue cerrada correctamente');
   }
 
   /// Restaurar contraseña ///
-  public function restaurar(){
-    return view('login.recuperarcontra');
+  public function recuperar_contrasena(){
+    return view('login.recuperar_contrasena');
   }
 
-  public function restaurarc(Request $req){
+  public function restaurar_contrasena(Request $req){
     $email  = $req['email'];
     $asunto = "Recuperación de contraseña";
 
@@ -98,16 +99,16 @@ class LoginController extends Controller
       // Envio de email con la nueva contraseña (los datos del correo salen del .env)
       $datos = array('destinatario'=>$email, 'nuevopw'=>$nuevopw);
 
-      Mail::send('login.contrarestaura', $datos, function($msj) use($email, $asunto){
+      Mail::send('login.correo_restaurar_contrasena', $datos, function($msj) use($email, $asunto){
         $msj->from(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
         $msj->subject($asunto);
         $msj->to($email);
       });
 
       Session::flash('mensaje','Revise su correo electronico');
-      return view('login.vistalogin');
+      return view('login.vista_login');
     }else{
-      return redirect('restaurar')->with('estado', 'El correo ingresado no se encuentra registrado');
+      return redirect('recuperar_contrasena')->with('estado', 'El correo ingresado no se encuentra registrado');
     }
   }
 

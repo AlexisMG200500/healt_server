@@ -65,12 +65,17 @@ class UsuariosController extends Controller
 
         Session::flash('mensaje','Usuario creado');
 
-        return view('login.vistalogin');
+        return view('login.vista_login');
     }
 
     //// CRUD PACIENTES (los pacientes son la tabla usuarios) ////
 
     public function consulta_usuarios(Request $request){
+        // Roles: solo el administrador o el medico
+        if(!in_array(session('sessiontipo'), ['administrador','medico'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $crit = $request['criterio'];
         // La edad se calcula con la fecha de nacimiento y el tipo de sangre sale de la tabla tipos_sangre
         $res = DB::SELECT("SELECT usu.id, usu.nombre, usu.apellido_paterno, usu.apellido_materno,
@@ -82,23 +87,38 @@ class UsuariosController extends Controller
         ORDER BY apellido_paterno", ['%'.$crit.'%', '%'.$crit.'%', '%'.$crit.'%']);
 
         // return $res;
-        return view('pacientes/reportepacientes',['res'=>$res, 'crit'=>$crit]);
+        return view('pacientes/reporte_pacientes',['res'=>$res, 'crit'=>$crit]);
     }
 
-    public function desactivausuario($idusuario){
+    public function desactivar_paciente($idusuario){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $usuarios = Usuario::find($idusuario);
         $usuarios->delete();
         Session::flash('mensajedesactiva', "El paciente ha sido desactivado correctamente.");
         return redirect()->back();
     }
 
-    public function activausuario($idusuario){
+    public function activar_paciente($idusuario){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $usuarios = Usuario::withTrashed()->where('id',$idusuario)->restore();
         Session::flash('mensaje', "El paciente ha sido activado correctamente.");
         return redirect()->back();
     }
 
-    public function borrarusuario($idusuario){
+    public function borrar_paciente($idusuario){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         // Si el paciente tiene consultas no se puede borrar
         if(Consulta::withTrashed()->where('id_paciente',$idusuario)->count() > 0){
             Session::flash('mensajeerror', "No se puede borrar el paciente porque tiene consultas registradas.");
@@ -112,7 +132,12 @@ class UsuariosController extends Controller
     }
 
     // Alta dentro del sistema //
-    public function altausuarios(){
+    public function alta_pacientes(){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $consulta = Usuario::orderBy('id','DESC')
             ->take(1)->get();
 
@@ -127,13 +152,18 @@ class UsuariosController extends Controller
         // Lista de tipos de sangre para el select
         $tipos_sangre = TipoSangre::orderBy('id')->get();
         // return $idesigue;
-        return view('pacientes/altapacientes')
+        return view('pacientes/alta_pacientes')
             ->with('idesigue',$idesigue)
             ->with('municipios',$municipios)
             ->with('tipos_sangre',$tipos_sangre);
     }
 
-    public function guardarusuarios(Request $request){
+    public function guardar_pacientes(Request $request){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $request->validate([
             'nombre'=>'required|regex:/^[A-Z][A-Z,a-z, ,á,é,í,ó,ú,ü]+$/',
             'apellido_paterno'=> 'required|regex:/^[A-Z][A-Z,a-z, ,á,é,í,ó,ú,ü,ñ]+$/',
@@ -165,7 +195,12 @@ class UsuariosController extends Controller
         return redirect('consulta_usuarios');
     }
 
-    public function modificausuarios($idusuario){
+    public function modificar_paciente($idusuario){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $consulta = Usuario::withTrashed()
         ->join('municipios','usuarios.id_municipio', '=', 'municipios.id')
         ->select('usuarios.id','usuarios.nombre','usuarios.apellido_paterno','usuarios.apellido_materno', 'municipios.municipio as m',
@@ -177,13 +212,18 @@ class UsuariosController extends Controller
         // Lista de tipos de sangre para el select
         $tipos_sangre = TipoSangre::orderBy('id')->get();
 
-        return view('pacientes/modificapacientes')
+        return view('pacientes/modificar_paciente')
         ->with('consulta',$consulta[0])
         ->with('municipios',$municipios)
         ->with('tipos_sangre',$tipos_sangre);
     }
 
-    public function guardarcambios(Request $request){
+    public function guardar_cambios_paciente(Request $request){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $request->validate([
             'nombre'=>'required|regex:/^[A-Z][A-Z,a-z, ,á,é,í,ó,ú,ü]+$/',
             'apellido_paterno'=> 'required|regex:/^[A-Z][A-Z,a-z, ,á,é,í,ó,ú,ü,ñ]+$/',

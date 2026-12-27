@@ -25,12 +25,12 @@ use App\Http\Controllers\CuponesController;
  */
 
 Route::get('/',[LoginController::class,'pagina'])->name('/');
-Route::get('vistalogin',[LoginController::class,'vistalogin'])->name('vistalogin');
+Route::get('vista_login',[LoginController::class,'vista_login'])->name('vista_login');
 Route::post('valida',[LoginController::class,'valida'])->name('valida');
 Route::get('principal',[LoginController::class,'principal'])->name('principal');
 Route::get('logout',[LoginController::class,'logout'])->name('logout');
-Route::get('restaurar',[LoginController::class,'restaurar'])->name('restaurar');
-Route::get('restaurarc',[LoginController::class,'restaurarc'])->name('restaurarc');
+Route::get('recuperar_contrasena',[LoginController::class,'recuperar_contrasena'])->name('recuperar_contrasena');
+Route::get('restaurar_contrasena',[LoginController::class,'restaurar_contrasena'])->name('restaurar_contrasena');
 Route::get('alta_usuarios',[UsuariosController::class,'alta_usuarios'])->name('alta_usuarios');
 Route::post('guarda_usuarios',[UsuariosController::class,'guarda_usuarios'])->name('guarda_usuarios');
 Route::get('plantilla',[LoginController::class,'plantilla'])->name('plantilla');
@@ -69,35 +69,35 @@ Route::get('consultas_export', [ConsultasController::class,'consultas_export'])-
 
 // ! CRUD Pacientes (los pacientes son la tabla usuarios)
 Route::get('consulta_usuarios',[UsuariosController::class,'consulta_usuarios'])->name('consulta_usuarios');
-Route::get('altapacientes',[UsuariosController::class,'altausuarios'])->name('altapacientes');
-Route::post('guardarusuarios',[UsuariosController::class,'guardarusuarios'])->name('guardarusuarios');
-Route::get('modificausuarios/{idusuario}',[UsuariosController::class,'modificausuarios'])->name('modificausuarios');
-Route::post('guardarcambios',[UsuariosController::class,'guardarcambios'])->name('guardarcambios');
-Route::get('desactivausuario/{idusuario}',[UsuariosController::class,'desactivausuario'])->name('desactivausuario');
-Route::get('activausuario/{idusuario}',[UsuariosController::class,'activausuario'])->name('activausuario');
-Route::get('borrarusuario/{idusuario}',[UsuariosController::class,'borrarusuario'])->name('borrarusuario');
+Route::get('alta_pacientes',[UsuariosController::class,'alta_pacientes'])->name('alta_pacientes');
+Route::post('guardar_pacientes',[UsuariosController::class,'guardar_pacientes'])->name('guardar_pacientes');
+Route::get('modificar_paciente/{idusuario}',[UsuariosController::class,'modificar_paciente'])->name('modificar_paciente');
+Route::post('guardar_cambios_paciente',[UsuariosController::class,'guardar_cambios_paciente'])->name('guardar_cambios_paciente');
+Route::get('desactivar_paciente/{idusuario}',[UsuariosController::class,'desactivar_paciente'])->name('desactivar_paciente');
+Route::get('activar_paciente/{idusuario}',[UsuariosController::class,'activar_paciente'])->name('activar_paciente');
+Route::get('borrar_paciente/{idusuario}',[UsuariosController::class,'borrar_paciente'])->name('borrar_paciente');
 
 // ! Encuesta COVID
 Route::get('encuesta_covid', [EncuestaController::class,'encuesta_covid'])->name('encuesta_covid');
 
 // ! Recetas
-Route::get('vistareceta', [RecetasController::class,'vistareceta'])->name('vistareceta');
+Route::get('vista_receta', [RecetasController::class,'vista_receta'])->name('vista_receta');
 Route::post('guardar_receta', [RecetasController::class,'guardar_receta'])->name('guardar_receta');
 Route::get('reporte_recetas', [RecetasController::class,'reporte_recetas'])->name('reporte_recetas');
-Route::get('borrarreceta/{idreceta}', [RecetasController::class,'borrarreceta'])->name('borrarreceta');
-Route::get('pdfrecetas', [RecetasController::class,'getPdfRecetas'])->name('pdfrecetas');
-Route::get('exportrecetas', [RecetasController::class,'exportrecetas'])->name('exportrecetas');
-Route::get('unicareceta/{idreceta}', [RecetasController::class,'unicareceta'])->name('unicareceta');
+Route::get('borrar_receta/{idreceta}', [RecetasController::class,'borrar_receta'])->name('borrar_receta');
+Route::get('recetas_pdf', [RecetasController::class,'recetas_pdf'])->name('recetas_pdf');
+Route::get('recetas_export', [RecetasController::class,'recetas_export'])->name('recetas_export');
+Route::get('receta_pdf/{idreceta}', [RecetasController::class,'receta_pdf'])->name('receta_pdf');
 
 // ! Tipos de sangre
-Route::get('altatiposangre',[TipoSangreController::class,'altatiposangre'])->name('altatiposangre');
-Route::post('guardartiposan',[TipoSangreController::class,'guardartiposan'])->name('guardartiposan');
-Route::get('reportetiposan',[TipoSangreController::class,'reportetiposan'])->name('reportetiposan');
-Route::get('desactivatiposangre/{id}',[TipoSangreController::class,'desactivatiposangre'])->name('desactivatiposangre');
-Route::get('activatiposangre/{id}',[TipoSangreController::class,'activatiposangre'])->name('activatiposangre');
-Route::get('borrartiposangre/{id}',[TipoSangreController::class,'borrartiposangre'])->name('borrartiposangre');
-Route::get('modificatiposangre/{id}',[TipoSangreController::class,'modificatiposangre'])->name('modificatiposangre');
-Route::post('guardacambiostiposangre',[TipoSangreController::class,'guardacambiostiposangre'])->name('guardacambiostiposangre');
+Route::get('alta_tipo_sangre',[TipoSangreController::class,'alta_tipo_sangre'])->name('alta_tipo_sangre');
+Route::post('guardar_tipo_sangre',[TipoSangreController::class,'guardar_tipo_sangre'])->name('guardar_tipo_sangre');
+Route::get('reporte_tipos_sangre',[TipoSangreController::class,'reporte_tipos_sangre'])->name('reporte_tipos_sangre');
+Route::get('desactivar_tipo_sangre/{id}',[TipoSangreController::class,'desactivar_tipo_sangre'])->name('desactivar_tipo_sangre');
+Route::get('activar_tipo_sangre/{id}',[TipoSangreController::class,'activar_tipo_sangre'])->name('activar_tipo_sangre');
+Route::get('borrar_tipo_sangre/{id}',[TipoSangreController::class,'borrar_tipo_sangre'])->name('borrar_tipo_sangre');
+Route::get('modificar_tipo_sangre/{id}',[TipoSangreController::class,'modificar_tipo_sangre'])->name('modificar_tipo_sangre');
+Route::post('guardar_cambios_tipo_sangre',[TipoSangreController::class,'guardar_cambios_tipo_sangre'])->name('guardar_cambios_tipo_sangre');
 
 // ! Medicos
 Route::get('consulta_medicos', [MedicosController::class,'consulta_medicos'])->name('consulta_medicos');
@@ -107,32 +107,32 @@ Route::get('desactivar_medicos/{idmedico}', [MedicosController::class,'desactiva
 Route::get('activar_medicos/{idmedico}', [MedicosController::class,'activar_medicos'])->name('activar_medicos');
 Route::get('eliminar_medicos/{idmedico}', [MedicosController::class,'eliminar_medicos'])->name('eliminar_medicos');
 Route::get('descarga_imagen/{img}', [MedicosController::class,'descarga_imagen'])->name('descarga_imagen');
-Route::get('restaurarconmed', [LoginMedicosController::class,'restaurarconmed'])->name('restaurarconmed');
-Route::get('restaurarcmed', [LoginMedicosController::class,'restaurarcmed'])->name('restaurarcmed');
+Route::get('recuperar_contrasena_medico', [LoginMedicosController::class,'recuperar_contrasena_medico'])->name('recuperar_contrasena_medico');
+Route::get('restaurar_contrasena_medico', [LoginMedicosController::class,'restaurar_contrasena_medico'])->name('restaurar_contrasena_medico');
 
 // ! Citas y eventos
 // Crear eventos del calendario
-Route::name('Evento/Form')->get('Evento/Form',[EventosController::class, 'form']);
-Route::name('Evento/create')->post('Evento/create',[EventosController::class, 'create']);
+Route::name('evento_formulario')->get('evento_formulario',[EventosController::class, 'evento_formulario']);
+Route::name('evento_crear')->post('evento_crear',[EventosController::class, 'evento_crear']);
 
 // ! Consultas y horarios
 // ! horarios de los medicos (fase 4)
-Route::get('reportehorarios', [HorariosController::class,'reportehorarios'])->name('reportehorarios');
+Route::get('reporte_horarios', [HorariosController::class,'reporte_horarios'])->name('reporte_horarios');
 Route::get('horarios/{id}', [HorariosController::class,'horarios'])->name('horarios');
-Route::get('altahorario/{id}', [HorariosController::class,'altahorario'])->name('altahorario');
-Route::post('guardarhorario', [HorariosController::class,'guardarhorario'])->name('guardarhorario');
-Route::get('borrarhorario/{id}', [HorariosController::class,'borrarhorario'])->name('borrarhorario');
+Route::get('alta_horario/{id}', [HorariosController::class,'alta_horario'])->name('alta_horario');
+Route::post('guardar_horario', [HorariosController::class,'guardar_horario'])->name('guardar_horario');
+Route::get('borrar_horario/{id}', [HorariosController::class,'borrar_horario'])->name('borrar_horario');
 
 // ! Recetas y medicamentos
 // Catalogo de medicamentos (alta, reporte, activar/desactivar, borrar, modificar)
-Route::get('altamedicamento', [MedicamentosController::class,'altamedicamento'])->name('altamedicamento');
-Route::post('guardarmedicamento', [MedicamentosController::class,'guardarmedicamento'])->name('guardarmedicamento');
-Route::get('reportemedicamentos', [MedicamentosController::class,'reportemedicamentos'])->name('reportemedicamentos');
-Route::get('desactivamedicamento/{id}', [MedicamentosController::class,'desactivamedicamento'])->name('desactivamedicamento');
-Route::get('activamedicamento/{id}', [MedicamentosController::class,'activamedicamento'])->name('activamedicamento');
-Route::get('borrarmedicamento/{id}', [MedicamentosController::class,'borrarmedicamento'])->name('borrarmedicamento');
-Route::get('modificamedicamento/{id}', [MedicamentosController::class,'modificamedicamento'])->name('modificamedicamento');
-Route::post('guardacambiosmedicamento', [MedicamentosController::class,'guardacambiosmedicamento'])->name('guardacambiosmedicamento');
+Route::get('alta_medicamento', [MedicamentosController::class,'alta_medicamento'])->name('alta_medicamento');
+Route::post('guardar_medicamento', [MedicamentosController::class,'guardar_medicamento'])->name('guardar_medicamento');
+Route::get('reporte_medicamentos', [MedicamentosController::class,'reporte_medicamentos'])->name('reporte_medicamentos');
+Route::get('desactivar_medicamento/{id}', [MedicamentosController::class,'desactivar_medicamento'])->name('desactivar_medicamento');
+Route::get('activar_medicamento/{id}', [MedicamentosController::class,'activar_medicamento'])->name('activar_medicamento');
+Route::get('borrar_medicamento/{id}', [MedicamentosController::class,'borrar_medicamento'])->name('borrar_medicamento');
+Route::get('modificar_medicamento/{id}', [MedicamentosController::class,'modificar_medicamento'])->name('modificar_medicamento');
+Route::post('guardar_cambios_medicamento', [MedicamentosController::class,'guardar_cambios_medicamento'])->name('guardar_cambios_medicamento');
 
 // ! Pacientes y medicos
 
@@ -142,53 +142,50 @@ Route::post('guardar_encuesta', [EncuestaController::class,'guardar_encuesta'])-
 Route::get('reporte_encuestas', [EncuestaController::class,'reporte_encuestas'])->name('reporte_encuestas');
 Route::get('borrar_encuesta/{id}', [EncuestaController::class,'borrar_encuesta'])->name('borrar_encuesta');
 // Cupones
-Route::get('altacupon',[CuponesController::class,'altacupon'])->name('altacupon');
-Route::post('guardarcupon',[CuponesController::class,'guardarcupon'])->name('guardarcupon');
-Route::get('reportecupones',[CuponesController::class,'reportecupones'])->name('reportecupones');
-Route::get('desactivacupon/{id}',[CuponesController::class,'desactivacupon'])->name('desactivacupon');
-Route::get('activacupon/{id}',[CuponesController::class,'activacupon'])->name('activacupon');
-Route::get('borrarcupon/{id}',[CuponesController::class,'borrarcupon'])->name('borrarcupon');
-Route::get('modificacupon/{id}',[CuponesController::class,'modificacupon'])->name('modificacupon');
-Route::post('guardacambioscupon',[CuponesController::class,'guardacambioscupon'])->name('guardacambioscupon');
+Route::get('alta_cupon',[CuponesController::class,'alta_cupon'])->name('alta_cupon');
+Route::post('guardar_cupon',[CuponesController::class,'guardar_cupon'])->name('guardar_cupon');
+Route::get('reporte_cupones',[CuponesController::class,'reporte_cupones'])->name('reporte_cupones');
+Route::get('desactivar_cupon/{id}',[CuponesController::class,'desactivar_cupon'])->name('desactivar_cupon');
+Route::get('activar_cupon/{id}',[CuponesController::class,'activar_cupon'])->name('activar_cupon');
+Route::get('borrar_cupon/{id}',[CuponesController::class,'borrar_cupon'])->name('borrar_cupon');
+Route::get('modificar_cupon/{id}',[CuponesController::class,'modificar_cupon'])->name('modificar_cupon');
+Route::post('guardar_cambios_cupon',[CuponesController::class,'guardar_cambios_cupon'])->name('guardar_cambios_cupon');
 
 // ! Historial clinico (antecedentes del paciente)
 Route::get('antecedentes/{id_paciente}',[AntecedentesController::class,'antecedentes'])->name('antecedentes');
-Route::get('altaantecedente/{id_paciente}',[AntecedentesController::class,'altaantecedente'])->name('altaantecedente');
-Route::post('guardarantecedente',[AntecedentesController::class,'guardarantecedente'])->name('guardarantecedente');
-Route::get('desactivaantecedente/{id}',[AntecedentesController::class,'desactivaantecedente'])->name('desactivaantecedente');
-Route::get('activaantecedente/{id}',[AntecedentesController::class,'activaantecedente'])->name('activaantecedente');
-Route::get('borrarantecedente/{id}',[AntecedentesController::class,'borrarantecedente'])->name('borrarantecedente');
-Route::get('modificaantecedente/{id}',[AntecedentesController::class,'modificaantecedente'])->name('modificaantecedente');
-Route::post('guardacambiosantecedente',[AntecedentesController::class,'guardacambiosantecedente'])->name('guardacambiosantecedente');
+Route::get('alta_antecedente/{id_paciente}',[AntecedentesController::class,'alta_antecedente'])->name('alta_antecedente');
+Route::post('guardar_antecedente',[AntecedentesController::class,'guardar_antecedente'])->name('guardar_antecedente');
+Route::get('desactivar_antecedente/{id}',[AntecedentesController::class,'desactivar_antecedente'])->name('desactivar_antecedente');
+Route::get('activar_antecedente/{id}',[AntecedentesController::class,'activar_antecedente'])->name('activar_antecedente');
+Route::get('borrar_antecedente/{id}',[AntecedentesController::class,'borrar_antecedente'])->name('borrar_antecedente');
+Route::get('modificar_antecedente/{id}',[AntecedentesController::class,'modificar_antecedente'])->name('modificar_antecedente');
+Route::post('guardar_cambios_antecedente',[AntecedentesController::class,'guardar_cambios_antecedente'])->name('guardar_cambios_antecedente');
 
 // ! Estudios y archivos de cada consulta
 Route::post('archivo_guardar', [ArchivosController::class,'archivo_guardar'])->name('archivo_guardar');
 Route::get('archivo_borrar/{id}', [ArchivosController::class,'archivo_borrar'])->name('archivo_borrar');
 
 // ! Pagos
-Route::get('reportepagos',[PagosController::class,'reportepagos'])->name('reportepagos');
-Route::get('altapago/{id_receta}',[PagosController::class,'altapago'])->name('altapago');
-Route::post('guardarpago',[PagosController::class,'guardarpago'])->name('guardarpago');
-Route::get('borrarpago/{id}',[PagosController::class,'borrarpago'])->name('borrarpago');
-Route::get('pdfpago/{id}',[PagosController::class,'pdfpago'])->name('pdfpago');
+Route::get('reporte_pagos',[PagosController::class,'reporte_pagos'])->name('reporte_pagos');
+Route::get('alta_pago/{id_receta}',[PagosController::class,'alta_pago'])->name('alta_pago');
+Route::post('guardar_pago',[PagosController::class,'guardar_pago'])->name('guardar_pago');
+Route::get('borrar_pago/{id}',[PagosController::class,'borrar_pago'])->name('borrar_pago');
+Route::get('pago_pdf/{id}',[PagosController::class,'pago_pdf'])->name('pago_pdf');
 
 // ! Encuesta covid: detalle y preguntas
 // Detalle de una encuesta
 Route::get('ver_encuesta/{id}', [EncuestaController::class,'ver_encuesta'])->name('ver_encuesta');
 // Preguntas de la encuesta COVID
-Route::get('altapregunta',[PreguntasController::class,'altapregunta'])->name('altapregunta');
-Route::post('guardarpregunta',[PreguntasController::class,'guardarpregunta'])->name('guardarpregunta');
-Route::get('reportepreguntas',[PreguntasController::class,'reportepreguntas'])->name('reportepreguntas');
-Route::get('desactivapregunta/{id}',[PreguntasController::class,'desactivapregunta'])->name('desactivapregunta');
-Route::get('activapregunta/{id}',[PreguntasController::class,'activapregunta'])->name('activapregunta');
-Route::get('borrarpregunta/{id}',[PreguntasController::class,'borrarpregunta'])->name('borrarpregunta');
-Route::get('modificapregunta/{id}',[PreguntasController::class,'modificapregunta'])->name('modificapregunta');
-Route::post('guardacambiospregunta',[PreguntasController::class,'guardacambiospregunta'])->name('guardacambiospregunta');
+Route::get('alta_pregunta',[PreguntasController::class,'alta_pregunta'])->name('alta_pregunta');
+Route::post('guardar_pregunta',[PreguntasController::class,'guardar_pregunta'])->name('guardar_pregunta');
+Route::get('reporte_preguntas',[PreguntasController::class,'reporte_preguntas'])->name('reporte_preguntas');
+Route::get('desactivar_pregunta/{id}',[PreguntasController::class,'desactivar_pregunta'])->name('desactivar_pregunta');
+Route::get('activar_pregunta/{id}',[PreguntasController::class,'activar_pregunta'])->name('activar_pregunta');
+Route::get('borrar_pregunta/{id}',[PreguntasController::class,'borrar_pregunta'])->name('borrar_pregunta');
+Route::get('modificar_pregunta/{id}',[PreguntasController::class,'modificar_pregunta'])->name('modificar_pregunta');
+Route::post('guardar_cambios_pregunta',[PreguntasController::class,'guardar_cambios_pregunta'])->name('guardar_cambios_pregunta');
 
 // ! Calendario
-Route::name('Calendar/event')->get('Calendar/event',[EventosController::class, 'index']);
-Route::name('Calendar/event')->get('Calendar/event/{month}',[EventosController::class, 'index_month']);
-Route::name('Evento/details')->get('Evento/details/{idconsulta}',[EventosController::Class, 'details']);
-Route::name('/Evento/index')->get('Evento/index',[EventosController::class, 'index']);
-Route::name('Evento/index')->get('Evento/index/{month}',[EventosController::class, 'index_month']);
-Route::name('Evento/calendario')->post('Evento/calendario',[EventosController::class, 'calendario']);
+Route::name('calendario')->get('calendario',[EventosController::class, 'calendario']);
+Route::name('calendario_mes')->get('calendario_mes/{month}',[EventosController::class, 'calendario_mes']);
+Route::name('evento_detalles')->get('evento_detalles/{idconsulta}',[EventosController::class, 'evento_detalles']);

@@ -46,10 +46,10 @@
                     <td>{{ucfirst($c->metodo)}}</td>
                     <td>{{$c->fecha}}</td>
                     <td>
-                        <a href="{{route('pdfpago',['id'=>$c->id])}}">
+                        <a href="{{route('pago_pdf',['id'=>$c->id])}}">
                             <button type="button" class="btn btn-success">Comprobante</button>
                         </a>
-                        <a href="{{route('borrarpago',['id'=>$c->id])}}">
+                        <a href="{{route('borrar_pago',['id'=>$c->id])}}">
                             <button type="button" class="btn btn-danger">Borrar</button>
                         </a>
                     </td>

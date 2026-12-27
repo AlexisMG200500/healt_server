@@ -3,7 +3,7 @@
 <div class="right_col" role="main">
     <div class="control">
       <h1>ALTA HORARIO</h1>
-<form action = "{{route('guardarhorario')}}" method = "POST">
+<form action = "{{route('guardar_horario')}}" method = "POST">
         {{csrf_field()}}
       <div class="x_content">
           <!--medico -->

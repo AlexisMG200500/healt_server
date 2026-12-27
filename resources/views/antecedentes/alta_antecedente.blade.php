@@ -4,7 +4,7 @@
     <div class="control">
       <h1>ALTA ANTECEDENTE</h1>
       <h4>Paciente: {{$paciente->nombre}} {{$paciente->apellido_paterno}} {{$paciente->apellido_materno}}</h4>
-<form action = "{{route('guardarantecedente')}}" method = "POST">
+<form action = "{{route('guardar_antecedente')}}" method = "POST">
         {{csrf_field()}}
         <input type="hidden" name="id_paciente" value="{{$paciente->id}}">
       <div class="x_content">

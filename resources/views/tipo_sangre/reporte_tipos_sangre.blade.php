@@ -36,7 +36,7 @@
                     <h1>REPORTE TIPO SANGRE</h1>
                      <br>
                   <div align="left">
-                    <a href="{{route('altatiposangre')}}"><button type="button" class="btn btn-success" >Nuevo tipo sangre</button></a>
+                    <a href="{{route('alta_tipo_sangre')}}"><button type="button" class="btn btn-success" >Nuevo tipo sangre</button></a>
                  
                   
                   @if (Session::has('mensaje'))
@@ -67,18 +67,18 @@
                 <td>{{$c->tipo}}</td>
 
                <td>
-                <a href="{{route('modificatiposangre',['id'=>$c->id])}}"> 
+                <a href="{{route('modificar_tipo_sangre',['id'=>$c->id])}}"> 
                   <button type="button" class="btn btn-info">Modificar</button>
                 </a>
                  @if($c->deleted_at)
-                <a href="{{route('activatiposangre',['id'=>$c->id])}}"> 
+                <a href="{{route('activar_tipo_sangre',['id'=>$c->id])}}"> 
                   <button type="button" class="btn btn-warning">Activar</button>
                 </a>
-                <a href="{{route('borrartiposangre',['id'=>$c->id])}}"> 
+                <a href="{{route('borrar_tipo_sangre',['id'=>$c->id])}}"> 
                   <button type="button" class="btn btn-danger">Borrar</button>
                 </a>
                 @else
-                <a href="{{route('desactivatiposangre',['id'=>$c->id])}}"> 
+                <a href="{{route('desactivar_tipo_sangre',['id'=>$c->id])}}"> 
                   <button type="button" class="btn btn-danger">Desactivar</button>
                 </a>
                 @endif

@@ -17,6 +17,7 @@
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ URL::asset ('Pagina/css/custom.css') }}">
 
+    @include('partials.mensajes')
     <div class="container-fluid">
     <div class="row">
         <div class="col-md-11 ml-auto mr-auto">
