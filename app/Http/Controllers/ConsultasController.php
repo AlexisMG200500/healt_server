@@ -7,6 +7,7 @@ use App\Models\Medico;
 use App\Models\Especialidad;
 use App\Models\Municipio;
 use App\Models\Consulta;
+use App\Models\Status;
 use Carbon\Carbon;
 use Session;
 
@@ -19,28 +20,21 @@ class ConsultasController extends Controller
         // return $consulta;
         return view('consultas.consulta')->with('consulta',$consulta);
     }
-
+    
     public function consulta_guardar(Request $request){
-
-   
-
         $horarios = [
-        '06:00 - 07:00',
-        '07:00 - 08:00',
-        '08:00 - 09:00',
-        '09:00 - 10:00',
-        '10:00 - 11:00',
-        '11:00 - 12:00',
-    ];
-
-
-    $rangoHorario = $horarios[$request->hora_consulta]; // ej. "08:00 - 09:00"
-    $horaInicio = trim(explode('-', $rangoHorario)[0]); // ej. "08:00"
-
-    $fechaHora = Carbon::parse($request->fecha_consulta . ' ' . $horaInicio)
-        ->format('Y-m-d H:i:s');
-
-
+            '06:00 - 07:00',
+            '07:00 - 08:00',
+            '08:00 - 09:00',
+            '09:00 - 10:00',
+            '10:00 - 11:00',
+            '11:00 - 12:00',
+        ];
+    
+        $rangoHorario = $horarios[$request->hora_consulta]; // ej. "08:00 - 09:00"
+        $horaInicio = trim(explode('-', $rangoHorario)[0]); // ej. "08:00"
+        $fechaHora = Carbon::parse($request->fecha_consulta . ' ' . $horaInicio)->format('Y-m-d H:i:s');
+        
         $consulta = new Consulta;
         $consulta->paciente = $request->paciente;        
         $consulta->id_medico = $request->id_medico;        
@@ -50,13 +44,56 @@ class ConsultasController extends Controller
         $consulta->id_status = (1);        
         $consulta->observaciones = $request->observaciones;        
         $consulta->save();
+        Session::flash('mensaje',"La consulta ha sido registrada correctamente");
+        Session::flash('notifi', "Favor de revisar tu cuenta dentro de las proximas 12 horas para verificar si tu consulta ha sido aceptada.");
+        return redirect()->route('reporte_consultas');
+    }
 
-        // dd($consulta);
+    public function reporte_consultas(){
+        $consultas = Consulta::withTrashed()
+        ->join('especialidades','consultas.id_especialidad','=','especialidades.id')
+        ->join('medicos','consultas.id_medico','=','medicos.id')
+        ->join('status','consultas.id_status','=','status.id')
+        ->get();
+        // return $consultas;
+        return view('consultas.reporte_consultas')->with('consultas',$consultas);
+    }
 
-         Session::flash('mensaje',"La consulta ha sido registrada correctamente");
-      Session::flash('notifi', "Favor de revisar tu cuenta dentro de las proximas 12 horas para verificar
-                                si tu consulta ha sido aceptada.");
-      return redirect()->route('reporte_medicos');
+    public function desactivar_consulta($id){
+        $consulta = Consulta::find($id);
+        $consulta->delete();
+        Session::flash('mensajedesactiva','La consulta ha sido desactivada');
+        return redirect()->route('reporte_consultas');
+    }
+
+    public function activar_consulta($id){
+        $consulta = Consulta::withTrashed()->where('id','=',$id)->restore();
+        Session::flash('mensaje','La consulta se ha restaruado');
+        return redirect()->route('reporte_consultas');
 
     }
+
+    public function borrar_consulta($id){
+        $consulta = Consulta::withTrashed()->where('id','=',$id)->forceDelete();
+        Session::flash('mensajeborrar','La consulta se ha restaruado');
+        return redirect()->route('reporte_consultas');
+    }
+
+    public function ver_consulta($id){
+        $consulta = Consulta::withTrashed()
+        ->join('medicos','consultas.id_medico','=','medicos.id')
+        ->join('status','consultas.id_status','=','status.id')
+        ->join('especialidades','consultas.id_especialidad','=','especialidades.id')
+        ->where('consultas.id','=',$id)
+        ->get();
+
+        $status = Status::orderBy('status','asc')->get();
+
+        // return $status;
+        return view('consultas.ver_consulta')->with('consulta',$consulta)->with('status',$status);
+    }
+
+    public function modificar_consulta(){
+    }
+
 }

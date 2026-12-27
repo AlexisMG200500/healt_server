@@ -23,7 +23,7 @@ return new class extends Migration
             $table->string('tipo_sangre');
             $table->string('email')->comment('Correo electrónico del usuario');
             $table->string('password')->comment('Contraseña del usuario');
-            $table->string('tipo_usuario')->default('usuario');
+            $table->string('tipo_usuario')->default('administrador');
 
             // ! Llave foránea
             $table->integer('id_municipio')->unsigned();

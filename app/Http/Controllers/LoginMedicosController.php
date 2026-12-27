@@ -46,6 +46,7 @@ class LoginMedicosController extends Controller
       Session::put('sessionnombre', $consulta[0]->nombre);
       Session::put('sessiontipom', $consulta[0]->tipo);
       Session::put('sessionemail',$consulta[0]->email);
+      Session::put('sessiontipo', 'administrador'); // por ahora todos son administradores
       // return $consulta;
       return redirect('perfil');
     }

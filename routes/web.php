@@ -36,13 +36,18 @@ Route::get('medicos_export',[LoginMedicosController::class,'medicos_export'])->n
 
 
 // ! consultas
+Route::get('reporte_consultas', [ConsultasController::class,'reporte_consultas'])->name('reporte_consultas');
 Route::get('consulta_alta/{id}', [ConsultasController::class,'consulta_alta'])->name('consulta_alta');
 Route::post('consulta_guardar', [ConsultasController::class,'consulta_guardar'])->name('consulta_guardar');
+Route::get('desactivar_consulta/{id}', [ConsultasController::class,'desactivar_consulta'])->name('desactivar_consulta');
+Route::get('activar_consulta/{id}', [ConsultasController::class,'activar_consulta'])->name('activar_consulta');
+Route::get('borrar_consulta/{id}', [ConsultasController::class,'borrar_consulta'])->name('borrar_consulta');
+Route::get('ver_consulta/{id}', [ConsultasController::class,'ver_consulta'])->name('ver_consulta');
 
-
-    Route::name('Calendar/event')->get('Calendar/event',[EventosController::class, 'index']);
-    Route::name('Calendar/event')->get('Calendar/event/{month}',[EventosController::class, 'index_month']);
-    Route::name('Evento/details')->get('Evento/details/{idconsulta}',[EventosController::Class, 'details']);
-    Route::name('/Evento/index')->get('Evento/index',[EventosController::class, 'index']);
-    Route::name('Evento/index')->get('Evento/index/{month}',[EventosController::class, 'index_month']);
-    Route::name('Evento/calendario')->post('Evento/calendario',[EventosController::class, 'calendario']);
+// ! Calendario
+Route::name('Calendar/event')->get('Calendar/event',[EventosController::class, 'index']);
+Route::name('Calendar/event')->get('Calendar/event/{month}',[EventosController::class, 'index_month']);
+Route::name('Evento/details')->get('Evento/details/{idconsulta}',[EventosController::Class, 'details']);
+Route::name('/Evento/index')->get('Evento/index',[EventosController::class, 'index']);
+Route::name('Evento/index')->get('Evento/index/{month}',[EventosController::class, 'index_month']);
+Route::name('Evento/calendario')->post('Evento/calendario',[EventosController::class, 'calendario']);
