@@ -32,16 +32,18 @@ class DatabaseSeeder extends Seeder
             EspecialidadSeeder::class,
             StatusSeeder::class,
             TipoSangreSeeder::class,
+            MedicamentoSeeder::class,
             UsuarioSeeder::class,
+            AntecedenteSeeder::class,
             MedicoSeeder::class,
-            MedicoActualSeeder::class,
-            MedicoLoginSeeder::class,
-            PacienteSeeder::class,
+            HorarioMedicoSeeder::class,
             ConsultaSeeder::class,
             CuponSeeder::class,
             RecetaSeeder::class,
+            PagoSeeder::class,
             EventoSeeder::class,
-            PruebaSeeder::class,
+            PreguntaSeeder::class,
+            EncuestaCovidSeeder::class,
         ]);
     }
 }

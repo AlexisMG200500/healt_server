@@ -5,11 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Prueba extends Model
+class Respuesta extends Model
 {
     use HasFactory;
 
-    protected $table = 'prueba';
+    protected $table = 'respuestas';
     protected $primaryKey = 'id';
-    protected $fillable = ['id', 'email', 'password', 'created_at', 'updated_at'];
+    protected $fillable = ['id', 'id_encuesta', 'id_pregunta', 'respuesta', 'created_at', 'updated_at'];
 }

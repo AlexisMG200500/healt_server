@@ -11,28 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Recetas: salen de una consulta (el paciente y el médico vienen de la consulta)
         Schema::create('recetas', function (Blueprint $table) {
             $table->increments('id');
-            $table->datetime('fecha');
-            
-            $table->integer('id_paciente')->unsigned();
-            $table->foreign('id_paciente')->references('id')->on('pacientes');
-            
-            $table->integer('id_medico')->unsigned();
-            $table->foreign('id_medico')->references('id')->on('medicos');
-
-            $table->string('tipo_medicamento',50);
-            $table->string('medicamento',100);
-            $table->string('informacion',50);
-            $table->string('dosis',100);
-            $table->string('periodo',100);
-            $table->string('observacion',255);
-            $table->string('preciocon',255);
-            $table->string('costoadicional',30);
-            $table->string('preciomed',30);
-            $table->string('totalpagar',30);
-
-
+            $table->integer('id_consulta')->unsigned();
+            $table->foreign('id_consulta')->references('id')->on('consultas');
+            $table->date('fecha');
+            $table->text('indicaciones')->nullable();
+            $table->decimal('costo_consulta', 10, 2)->default(0);
+            $table->decimal('costo_adicional', 10, 2)->default(0);
+            $table->decimal('total', 10, 2)->default(0)->comment('Consulta + adicional + medicamentos');
             $table->timestamps();
             $table->softDeletes();
         });

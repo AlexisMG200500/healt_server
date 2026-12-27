@@ -6,46 +6,7 @@
     <title>PDF | Recetas</title>
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <!-- css estilos -->
-	<style>
-        table {
-        font-family: arial, sans-serif;
-        border-collapse: collapse;
-        width: 100%;
-        }
-
-        td{
-        border: 1px solid #dddddd;
-        text-align: left;
-        font-size: 11px;
-        padding: 8px;
-        }
-
-        th {
-        border: 1px solid #dddddd;
-        text-align: left;
-        font-size: 11px;
-        padding: 8px;
-        }
-
-        tr {
-
-        }
-
-        thead{
-            border: 2px solid #dddddd;
-            background:#E5E7E9;
-
-        }
-
-
-        img{
-            height: 60px;
-            width: 200px;
-            float:right;
-            margin-right:40px;
-        }
-
-        </style>
+    @include('partials.pdf_estilos')
 
 </head>
 
@@ -60,8 +21,9 @@
                     <th scope="col">Fecha</th>
                     <th scope="col">Paciente</th>
                     <th scope="col">Medico</th>
-                    <th scope="col">Medicamento</th>
-                    <th scope="col">Periodo</th>
+                    <th scope="col">Consulta</th>
+                    <th scope="col">Costo consulta</th>
+                    <th scope="col">Costo adicional</th>
                     <th scope="col">Total Pagar</th>
                 </tr>
             </thead>
@@ -72,9 +34,10 @@
                 <td>{{ $pdfr->fecha}}</td>
                 <td>{{ $pdfr->paciente}} {{ $pdfr->paciente_paterno}}</td>
                 <td>{{ $pdfr->medico}} {{ $pdfr->medico_paterno}}</td>
-                <td>{{ $pdfr->medicamento}}</td>
-                <td>{{ $pdfr->periodo}}</td>
-                <td>{{ $pdfr->totalpagar}}</td>
+                <td>{{ $pdfr->id_consulta}}</td>
+                <td>{{ $pdfr->costo_consulta}}</td>
+                <td>{{ $pdfr->costo_adicional}}</td>
+                <td>{{ $pdfr->total}}</td>
                 </tr>
                 @endforeach
             </tbody>

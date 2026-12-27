@@ -10,6 +10,7 @@ use App\Models\Medico;
 use App\Models\Especialidad;
 use App\Models\Municipio;
 use App\Models\Consulta;
+use App\Models\Usuario;
 
 class MedicosController extends Controller
 {
@@ -36,7 +37,9 @@ class MedicosController extends Controller
     $consulta = Medico::withTrashed()
     ->leftJoin('especialidades', 'medicos.id_especialidad', '=', 'especialidades.id')
     ->leftJoin('municipios', 'medicos.id_municipio', '=', 'municipios.id')
-    ->select('medicos.*', 'especialidades.especialidad as especi', 'municipios.municipio as m')
+    // La contraseña del medico esta en su cuenta de usuarios
+    ->leftJoin('usuarios', 'medicos.id_usuario', '=', 'usuarios.id')
+    ->select('medicos.*', 'especialidades.especialidad as especi', 'municipios.municipio as m', 'usuarios.password')
     ->where('medicos.id', $idmedico)
     ->first();
     $municipios = Municipio::orderBy('municipio')->get();
@@ -48,23 +51,25 @@ class MedicosController extends Controller
   }
 
   public function cambio_medicos(Request $request){
+    $medico = Medico::withTrashed()->find($request->id);
+
     $request->validate([
       'nombre' => 'required',
       'apellido_paterno' => 'required',
-      'email' => 'required|email',
+      // El correo no se repite en usuarios (puede guardar su mismo correo)
+      'email' => 'required|email|unique:usuarios,email,'.$medico->id_usuario,
       'password' => 'required',
+      'precio_consulta' => 'required|numeric', // costo de la consulta
     ]);
 
-    $medico = Medico::withTrashed()->find($request->id);
-
     // Foto: solo se cambia si suben una nueva
-    $file = $request->file('img');
+    $file = $request->file('foto');
     if ($file<>"") {
       $img = $file->getClientOriginalName();
       $fecha = Carbon::now()->format('Ymd');
       $img2 = $fecha.$img;
       \Storage::disk('local')->put($img2, \File::get($file));
-      $medico->img = $img2;
+      $medico->foto = $img2;
     }
 
     $medico->nombre = $request->nombre;
@@ -73,10 +78,6 @@ class MedicosController extends Controller
     $medico->edad = $request->edad;
     $medico->telefono = $request->telefono;
     $medico->email = $request->email;
-    // Solo se encripta si la contraseña cambio (la vista muestra la encriptada)
-    if($request->password != $medico->password){
-      $medico->password = Hash::make($request->password);
-    }
     $medico->sexo = $request->sexo;
     $medico->calle = $request->calle;
     $medico->numero_exterior = $request->numero_exterior;
@@ -86,7 +87,28 @@ class MedicosController extends Controller
     $medico->colonia = $request->colonia;
     $medico->hora_entrada = $request->hora_entrada;
     $medico->hora_salida = $request->hora_salida;
+    $medico->localidad = $request->localidad;
+    $medico->cedula = $request->cedula;
+    $medico->precio_consulta = $request->precio_consulta;
+    $medico->direccion_clinica = $request->direccion_clinica;
+    // Latitud y longitud son opcionales
+    $medico->latitud = $request->latitud;
+    $medico->longitud = $request->longitud;
     $medico->save();
+
+    // Tambien se actualiza su cuenta de usuarios
+    $usuario = Usuario::withTrashed()->find($medico->id_usuario);
+    $usuario->nombre = $request->nombre;
+    $usuario->apellido_paterno = $request->apellido_paterno;
+    $usuario->apellido_materno = $request->apellido_materno;
+    $usuario->sexo = $request->sexo;
+    $usuario->telefono = $request->telefono;
+    $usuario->email = $request->email;
+    // Solo se encripta si la contraseña cambio (la vista muestra la encriptada)
+    if($request->password != $usuario->password){
+      $usuario->password = Hash::make($request->password);
+    }
+    $usuario->save();
 
     Session::flash('mensajemodifica', 'El medico ha sido modificado correctamente');
     return redirect()->route('consulta_medicos');
@@ -96,12 +118,17 @@ class MedicosController extends Controller
   public function desactivar_medicos($idmedico){
     $medicos = Medico::find($idmedico);
     $medicos->delete();
+    // Tambien se desactiva su cuenta
+    Usuario::where('id', $medicos->id_usuario)->delete();
     Session::flash('mensajedesactiva', "El medico ha sido desactivado");
     return redirect()->route('consulta_medicos');
   }
 
   public function activar_medicos($idmedico){
     Medico::withTrashed()->where('id', $idmedico)->restore();
+    // Tambien se activa su cuenta
+    $medico = Medico::find($idmedico);
+    Usuario::withTrashed()->where('id', $medico->id_usuario)->restore();
     Session::flash('mensaje', "El medico ha sido activado");
     return redirect()->route('consulta_medicos');
   }
@@ -110,7 +137,11 @@ class MedicosController extends Controller
     $buscaconsultas = Consulta::withTrashed()->where('id_medico', $idmedico)->get();
     $cuantos = count($buscaconsultas);
     if($cuantos==0){
-      Medico::withTrashed()->find($idmedico)->forceDelete();
+      // Primero se borra el medico y luego su cuenta de usuarios
+      $medico = Medico::withTrashed()->find($idmedico);
+      $idusuario = $medico->id_usuario;
+      $medico->forceDelete();
+      Usuario::withTrashed()->where('id', $idusuario)->forceDelete();
       Session::flash('mensajeerror', "El medico ha sido eliminado correctamente");
     }else{
       Session::flash('mensajeerror', "El medico no se puede eliminar por que tiene registros en otras tablas");

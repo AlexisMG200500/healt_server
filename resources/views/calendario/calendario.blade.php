@@ -77,10 +77,17 @@
               <!-- evento -->
               @foreach  ($dayweek['consulta'] as $event) 
                   <a class="badge badge-primary" href="{{ asset('/Evento/details/') }}/{{ $event->id }}">
-                    {{ $event->paciente }} <br>
+                    {{ $event->paciente_nombre }} {{ $event->paciente_apellido_paterno }} <br>
                     {{ \Carbon\Carbon::parse($event->fecha)->format('d/m/Y') }} <br>
                     {{ \Carbon\Carbon::parse($event->fecha)->format('H:i') }}
                   </a>
+              @endforeach
+              <!-- eventos del calendario -->
+              @foreach  ($dayweek['evento'] as $ev)
+                  <span class="badge badge-success">
+                    {{ $ev->titulo }} <br>
+                    {{ \Carbon\Carbon::parse($ev->fecha_inicio)->format('H:i') }}
+                  </span>
               @endforeach
             </div>
           @else

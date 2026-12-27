@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Catálogo de tipos de sangre (pasado del proyecto viejo: tabla tipo_sangres)
+        // Catálogo de tipos de sangre
         Schema::create('tipos_sangre', function (Blueprint $table) {
             $table->increments('id');
-            $table->string('tipo', 30);
+            $table->string('tipo', 30)->comment('A+, A-, B+, B-, AB+, AB-, O+, O-');
             $table->timestamps();
             $table->softDeletes();
         });

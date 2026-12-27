@@ -14,8 +14,11 @@ use Maatwebsite\Excel\Excel;
 use PDF;
 use App\Exports\UsuariosExport;
 use App\Exports\MedicosExport;
-use App\Models\Paciente;
+use App\Models\TipoSangre;
+use App\Models\Antecedente;
+use App\Models\Consulta;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 
 class LoginMedicosController extends Controller
@@ -36,17 +39,27 @@ class LoginMedicosController extends Controller
     $email = $validated['email'];
     $password = $validated['password'];
 
-    $consulta = Medico::where('email','=',$email)->get();
+    // La contraseña del medico esta en su cuenta de la tabla usuarios (tipo medico)
+    $cuenta = Usuario::where('email','=',$email)->where('tipo_usuario','=','medico')->get();
 
-    if(count($consulta) == 0 || !Hash::check($password, $consulta[0]->password)) {
+    if(count($cuenta) == 0 || !Hash::check($password, $cuenta[0]->password)) {
+      Session::flash('error', 'El usuario no existe o la contraseña no es correcta');
+      return redirect()->route('login_medico');
+    }
+
+    // Datos del medico ligado a esa cuenta
+    $consulta = Medico::where('id_usuario','=',$cuenta[0]->id)->get();
+
+    if(count($consulta) == 0) {
       Session::flash('error', 'El usuario no existe o la contraseña no es correcta');
       return redirect()->route('login_medico');
     }else{
-      Session::put('sessionmedico', $consulta[0]->nombre . ' ' .$consulta[0]->appaterno . ' ' .$consulta[0]->apmaterno);
+      Session::put('sessionmedico', $consulta[0]->nombre . ' ' .$consulta[0]->apellido_paterno . ' ' .$consulta[0]->apellido_materno);
       Session::put('sessionnombre', $consulta[0]->nombre);
       Session::put('sessiontipom', $consulta[0]->tipo);
       Session::put('sessionemail',$consulta[0]->email);
-      Session::put('sessiontipo', 'administrador'); // por ahora todos son administradores
+      Session::put('sessiontipo', $cuenta[0]->tipo_usuario);
+      Session::put('sessionidusuario', $cuenta[0]->id);
       // return $consulta;
       return redirect('perfil');
     }
@@ -59,13 +72,19 @@ class LoginMedicosController extends Controller
     $sessionemail = session('sessionemail');
 
     $consulta = Medico::select('medicos.id as id_medico', 'medicos.nombre', 'medicos.apellido_paterno',
-    'medicos.apellido_materno', 'medicos.sexo', 'medicos.telefono', 'medicos.email','medicos.password','medicos.foto','especialidades.especialidad')
+    'medicos.apellido_materno', 'medicos.sexo', 'medicos.telefono', 'medicos.email','medicos.foto','especialidades.especialidad')
     ->where('medicos.email','=',$sessionemail)
     ->join('especialidades','especialidades.id','=','medicos.id_especialidad')
     ->get();
 
+    // La edad se calcula con la fecha de nacimiento y el tipo de sangre sale de la tabla tipos_sangre
+    // Solo cuentas de tipo paciente (leftJoin porque el tipo de sangre puede venir vacio)
     $usuarios = Usuario::orderBy('apellido_paterno','asc')
     ->withTrashed()
+    ->where('usuarios.tipo_usuario','=','paciente')
+    ->leftJoin('tipos_sangre','tipos_sangre.id','=','usuarios.id_tipo_sangre')
+    ->select('usuarios.*','tipos_sangre.tipo as tipo_sangre',
+    DB::raw('TIMESTAMPDIFF(YEAR, usuarios.fecha_nacimiento, CURDATE()) as edad'))
     ->get();
 
 
@@ -90,8 +109,10 @@ class LoginMedicosController extends Controller
     ->join('municipios','municipios.id','=','usuarios.id_municipio')
     ->where('usuarios.id','=',$id)->first();
     $municipios = Municipio::all();
+    // Lista de tipos de sangre para el select
+    $tipos_sangre = TipoSangre::orderBy('id')->get();
     // return $usuario;
-    return view('pacientes.modifica_pacientes')->with('usuario',$usuario)->with('municipios',$municipios);
+    return view('pacientes.modifica_pacientes')->with('usuario',$usuario)->with('municipios',$municipios)->with('tipos_sangre',$tipos_sangre);
   }
 
   public function usuario_modificado(Request $request){
@@ -99,10 +120,10 @@ class LoginMedicosController extends Controller
       'nombre'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
       'apellido_paterno'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
       'apellido_materno'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
-      'email'=>'required|email',
-      'edad'=>'required',
+      'email'=>'required|email|unique:usuarios,email,'.$request->id, // puede guardar su mismo correo
+      'fecha_nacimiento'=>'required', // con esta fecha se calcula la edad
       'telefono'=>'required|regex:/^[0-9{10}]+$/',
-      'tipo_sangre'=>'required',
+      'id_tipo_sangre'=>'required',
       'password'=>'required',
       'id_municipio'=>'required'
     ]); 
@@ -112,13 +133,16 @@ class LoginMedicosController extends Controller
     $usuario->apellido_paterno = $request->apellido_paterno;
     $usuario->apellido_materno = $request->apellido_materno;
     $usuario->fecha_nacimiento = $request->fecha_nacimiento;
-    $usuario->edad = $request->edad;
     $usuario->sexo = $request->sexo;
     $usuario->telefono = $request->telefono;
-    $usuario->tipo_sangre = $request->tipo_sangre;
+    $usuario->id_tipo_sangre = $request->id_tipo_sangre;
     $usuario->id_municipio = $request->id_municipio;
     $usuario->email = $request->email;
-    $usuario->password = $request->password;
+    // Solo se encripta si escribieron una contraseña nueva
+    // (si no la cambiaron, llega la misma ya encriptada y se deja igual)
+    if($request->password != $usuario->password){
+      $usuario->password = Hash::make($request->password);
+    }
     $usuario->save();
 
     Session::flash('mensaje','Usuario Modificado');
@@ -141,9 +165,16 @@ class LoginMedicosController extends Controller
   }
   
   public function eliminar_usuario($id){
+    // Si el paciente tiene consultas no se puede borrar
+    if(Consulta::withTrashed()->where('id_paciente', $id)->count() > 0){
+      Session::flash('mensajeerror','No se puede borrar el paciente porque tiene consultas registradas.');
+      return redirect()->back();
+    }
+    // Primero se borra su historial clinico (antecedentes) para que no falle la llave foranea
+    Antecedente::withTrashed()->where('id_paciente', $id)->forceDelete();
     $usuario = Usuario::withTrashed()->where('id', $id);
     $usuario->forceDelete();
-    Session::flash('mensajeerror','El paciente ha sido activado');
+    Session::flash('mensajeerror','El paciente ha sido borrado del sistema correctamente.');
     return redirect()->back();    
   }
 
@@ -158,8 +189,11 @@ class LoginMedicosController extends Controller
 
   public function pacientes_pdf(){
     // Los pacientes son la tabla usuarios
+    // El tipo de sangre sale de la tabla tipos_sangre
     $pacientes = Usuario::withTrashed()
-    ->select('usuarios.id','usuarios.nombre','usuarios.apellido_paterno','usuarios.apellido_materno','usuarios.sexo','usuarios.tipo_sangre','usuarios.telefono','usuarios.email')->get();
+    ->where('usuarios.tipo_usuario','=','paciente') // solo pacientes
+    ->leftJoin('tipos_sangre','tipos_sangre.id','=','usuarios.id_tipo_sangre')
+    ->select('usuarios.id','usuarios.nombre','usuarios.apellido_paterno','usuarios.apellido_materno','usuarios.sexo','tipos_sangre.tipo as tipo_sangre','usuarios.telefono','usuarios.email')->get();
     
     $pdf = PDF::loadView('pacientes.pacientes_pdf',compact('pacientes'));
     return $pdf->stream('pdf_pacientes.pdf');
@@ -180,8 +214,19 @@ class LoginMedicosController extends Controller
   }
 
   public function guardar_medico(Request $request){
+    $request->validate([
+      'nombre'=>'required',
+      'apellido_paterno'=>'required',
+      'apellido_materno'=>'required', // tambien se guarda en su cuenta de usuarios
+      'telefono'=>'required',
+      'email'=>'required|email|unique:usuarios,email', // el correo no se puede repetir (ni con pacientes)
+      'password'=>'required',
+      'id_especialidad'=>'required',
+      'sexo'=>'required|in:M,F', // solo cabe 1 letra en la columna sexo
+      'precio_consulta'=>'required|numeric', // costo de la consulta
+    ]);
     
-    $file = $request->file('img');
+    $file = $request->file('foto');
     if ($file<>"") {
       $img = $file->getClientOriginalName();
       $fecha = Carbon::now()->format('Ymd');
@@ -191,7 +236,20 @@ class LoginMedicosController extends Controller
       $img2 = 'sinfoto.jpg';
     }
 
+    // Primero se crea su cuenta en usuarios (ahi queda la contraseña)
+    $usuario = new Usuario();
+    $usuario->nombre = $request->nombre;
+    $usuario->apellido_paterno = $request->apellido_paterno;
+    $usuario->apellido_materno = $request->apellido_materno;
+    $usuario->sexo = $request->sexo;
+    $usuario->telefono = $request->telefono;
+    $usuario->email = $request->email;
+    $usuario->password = Hash::make($request->password);
+    $usuario->tipo_usuario = 'medico';
+    $usuario->save();
+
     $medico = new Medico();
+    $medico->id_usuario = $usuario->id; // se liga con su cuenta
     $medico->nombre = $request->nombre; 
     $medico->apellido_paterno = $request->apellido_paterno; 
     $medico->apellido_materno = $request->apellido_materno; 
@@ -199,17 +257,15 @@ class LoginMedicosController extends Controller
     $medico->telefono = $request->telefono; 
     $medico->sexo = $request->sexo; 
     $medico->cedula = $request->cedula; 
-    $medico->hora_inicio = $request->hora_inicio; 
-    $medico->hora_fin = $request->hora_fin; 
-    $medico->hora_entrada = $request->hora_inicio; 
-    $medico->hora_salida= $request->hora_fin; 
+    $medico->hora_entrada = $request->hora_entrada; 
+    $medico->hora_salida= $request->hora_salida; 
+    $medico->precio_consulta = $request->precio_consulta; 
     $medico->direccion_clinica = $request->direccion_clinica; 
     $medico->email = $request->email; 
-    $medico->password = Hash::make($request->password); 
     $medico->id_especialidad = $request->id_especialidad; 
     $medico->latitud = $request->latitud; 
     $medico->longitud = $request->longitud; 
-    $medico->img = $img2;
+    $medico->foto = $img2;
     $medico->save();
     Session::flash('mensaje','Medico creado');
     return redirect()->route('login_medico');
@@ -238,7 +294,8 @@ class LoginMedicosController extends Controller
     $email  = $req['email'];
     $asunto = "Recuperación de contraseña";
 
-    $medico = Medico::where('email', $email)->first();
+    // La contraseña del medico esta en su cuenta de usuarios (tipo medico)
+    $medico = Usuario::where('email', $email)->where('tipo_usuario', 'medico')->first();
     if($medico != null){
       $letras = "abcdefghijklmnopqrstuvwxyz0123456789";
       $nuevopw = substr(str_shuffle($letras),0,8);

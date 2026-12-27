@@ -2,20 +2,7 @@
 
 @section('contenido')
 
-<style>
-  table th{
-    text-align:center;
-  }
-  table tr{
-    text-align:center;
-  }
-  .busqueda{
-    margin-top: -10px;
-    margin-left:20px;
-    display: block;
-    
-  }
-</style>
+@include('partials.estilos_tabla')
 <div class="container-fluid">
   <div class="row">
     <div class="col-md-12">
@@ -43,28 +30,7 @@
 
          <!-- Sesiones Flash -->
         <div class="mensaje" id="mensaje">
-              @if(Session::has('mensaje'))
-              <div class="alert alert-success">{{Session::get('mensaje')}}</div>
-              @endif
-
-              @if(Session::has('notifi'))
-              <div class="alert alert-warning">{{Session::get('notifi')}}</div>
-              @endif
-
-              {{-- Modificar --}}
-              @if(Session::has('mensajemodifica'))
-              <div class="alert alert-info">{{Session::get('mensajemodifica')}}</div>
-              @endif
-
-              {{-- Desactivar --}}
-              @if(Session::has('mensajedesactiva'))
-              <div class="alert alert-warning">{{Session::get('mensajedesactiva')}}</div>
-              @endif
-
-              {{-- Borrar --}}
-              @if(Session::has('mensajeborrar'))
-              <div class="alert alert-danger">{{Session::get('mensajeborrar')}}</div>
-              @endif
+              @include('partials.mensajes')
         </div>
 
         <div class="card-body">
@@ -86,7 +52,7 @@
                   <tr>
                     <td>{{$consulta->id}}</td>
                     <td>{{$consulta->fecha}}</td>
-                    <td>{{$consulta->paciente}}</td>                    
+                    <td>{{$consulta->paciente_nombre}} {{$consulta->paciente_apellido_paterno}} {{$consulta->paciente_apellido_materno}}</td>                    
                     <td>{{$consulta->especialidad}}</td>
                     <td>{{$consulta->nombre}} {{$consulta->apellido_paterno}} {{$consulta->apellido_materno}}</td>
                     <td>{{$consulta->status}}</td>
@@ -126,18 +92,8 @@
 
 <head>
 <script src="http://code.jquery.com/jquery-2.1.4.min.js" type="text/javascript"></script>
+      <script src="{{ URL::asset ('js/filtrar.js') }}"></script>
       <script type="text/javascript">
-        $(document).ready(function () {
-            (function ($) {
-                $('#filtrar').keyup(function () {
-                    var rex = new RegExp($(this).val(), 'i');
-                    $('.buscar tr').hide();
-                    $('.buscar tr').filter(function () {
-                        return rex.test($(this).text());
-                    }).show();
-                })
-            }(jQuery));
-        });
         $("document").ready(function(){
           setTimeout(function(){
           $("#mensaje").remove();

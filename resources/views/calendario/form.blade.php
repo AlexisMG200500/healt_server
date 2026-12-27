@@ -81,6 +81,23 @@
                 <label>Hora de consulta</label>
                 <input type="time" class="form-control" name="hora">
               </div><br>
+              <div class="fomr-group">
+                <label>Fecha de fin (opcional)</label>
+                <input type="date" class="form-control" name="fecha_fin">
+              </div>
+              <div class="fomr-group">
+                <label>Hora de fin (opcional)</label>
+                <input type="time" class="form-control" name="hora_fin">
+              </div><br>
+              <div class="fomr-group">
+                <label>Médico (opcional)</label>
+                <select class="form-control" name="id_medico">
+                  <option value="">Sin médico</option>
+                  @foreach($medicos as $medico)
+                    <option value="{{$medico->id}}">{{$medico->nombre}} {{$medico->apellido_paterno}} {{$medico->apellido_materno}}</option>
+                  @endforeach
+                </select>
+              </div><br>
               <input type="submit" class="btn btn-success" value="Guardar">
               <a class="btn btn-info"  href="{{ asset('/Evento/index') }}">Atras</a>
             </form>

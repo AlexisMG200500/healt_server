@@ -11,13 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Catálogo de municipios
         Schema::create('municipios', function (Blueprint $table) {
-            $table->increments('id')->primaryKey()->comment('Identificador');
+            $table->increments('id')->comment('Identificador');
             $table->string('municipio', 100)->comment('Nombre del municipio');
             $table->timestamps();
             $table->softDeletes();
         });
     }
+
     /**
      * Reverse the migrations.
      */

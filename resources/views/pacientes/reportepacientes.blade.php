@@ -1,20 +1,7 @@
 @extends('plantilla')
 
 @section('contenido')
-<style>
-  table th{
-    text-align:center;
-  }
-  table tr{
-    text-align:center;
-  }
-  .busqueda{
-    margin-top: -10px;
-    margin-left:20px;
-    display: block;
-    
-  }
-</style>
+@include('partials.estilos_tabla')
 
 <div class="container-fluid">
     <div class="row">
@@ -42,24 +29,7 @@
                 </div>                
                 <!--Sesiones Flash -->
                 <div class="mensaje" name="mensaje" id="mensaje">
-                    @if(Session::has('mensaje'))
-                    <div class="alert alert-success">{{Session::get('mensaje')}}</div>
-                    @endif
-
-                    {{-- Modificar --}}
-                    @if(Session::has('mensajemodifica'))
-                    <div class="alert alert-info">{{Session::get('mensajemodifica')}}</div>
-                    @endif
-
-                    {{-- Desactivar --}}
-                    @if(Session::has('mensajedesactiva'))
-                    <div class="alert alert-warning">{{Session::get('mensajedesactiva')}}</div>
-                    @endif
-
-                    {{-- Borrar --}}
-                    @if(Session::has('mensajeerror'))
-                    <div class="alert alert-danger">{{Session::get('mensajeerror')}}</div>
-                    @endif
+                    @include('partials.mensajes')
                 </div>
     
                 <div class="card-body">
@@ -92,6 +62,10 @@
                                         <a href="{{route('modificausuarios',['idusuario'=>$c->id])}}">
                                             <button type="button" class="btn btn-info btn-sm">Modificar</button>
                                         </a>
+                                        {{-- Historial clinico del paciente --}}
+                                        <a href="{{route('antecedentes',['id_paciente'=>$c->id])}}">
+                                            <button type="button" class="btn btn-primary btn-sm">Historial</button>
+                                        </a>
                                         @if($c->deleted_at)
                                         <a href="{{route('activausuario',['idusuario'=>$c->id])}}">
                                             <button type="button" class="btn btn-success btn-sm">Activar</button>
@@ -117,18 +91,8 @@
 
 <head>
 <script src="http://code.jquery.com/jquery-2.1.4.min.js" type="text/javascript"></script>
+      <script src="{{ URL::asset ('js/filtrar.js') }}"></script>
       <script type="text/javascript">
-        $(document).ready(function () {
-            (function ($) {
-                $('#filtrar').keyup(function () {
-                    var rex = new RegExp($(this).val(), 'i');
-                    $('.buscar tr').hide();
-                    $('.buscar tr').filter(function () {
-                        return rex.test($(this).text());
-                    }).show();
-                })
-            }(jQuery));
-        });
         $("document").ready(function(){
           setTimeout(function(){
           $("#mensaje").remove();

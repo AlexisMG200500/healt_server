@@ -1,20 +1,7 @@
 @extends('plantilla')
 
 @section('contenido')
-<style>
-  table th{
-    text-align:center;
-  }
-  table tr{
-    text-align:center;
-  }
-  .busqueda{
-    margin-top: -10px;
-    margin-left:20px;
-    display: block;
-    
-  }
-</style>
+@include('partials.estilos_tabla')
 
 
 <div class="container-fluid">
@@ -45,24 +32,7 @@
 
         <!--Sesiones Flash -->
         <div class="mensaje" name="mensaje" id="mensaje">
-              @if(Session::has('mensaje'))
-                <div class="alert alert-success">{{Session::get('mensaje')}}</div>
-              @endif
-
-              {{-- Modificar --}}
-              @if(Session::has('mensajemodifica'))
-                <div class="alert alert-info">{{Session::get('mensajemodifica')}}</div>
-              @endif
-
-              {{-- Desactivar --}}
-              @if(Session::has('mensajedesactiva'))
-                <div class="alert alert-warning">{{Session::get('mensajedesactiva')}}</div>
-              @endif
-
-              {{-- Borrar --}}
-              @if(Session::has('mensajeerror'))
-                <div class="alert alert-danger">{{Session::get('mensajeerror')}}</div>
-              @endif
+              @include('partials.mensajes')
         </div> 
 
         <div class="card-body">
@@ -73,9 +43,8 @@
                 <th> Fecha </th>
                 <th> Paciente </th>
                 <th> Médico </th>
-                <th> Medicamento </th>
-              
-                <th> Periodo </th>
+                <th> Consulta </th>
+                <th> Indicaciones </th>
                 <th> Total a pagar </th>
                 <th> Operaciones </th>
               </thead>
@@ -87,10 +56,9 @@
                     <td>{{$c->fecha}}</td>
                     <td>{{$c->paciente}} {{$c->paciente_paterno}}</td>
                     <td>{{$c->medico}} {{$c->medico_paterno}}</td>
-                    <td>{{$c->medicamento}} </td>
-                   
-                    <td>{{$c->periodo}} </td>
-                    <td>{{$c->totalpagar}}</td>
+                    <td>{{$c->id_consulta}} </td>
+                    <td>{{$c->indicaciones}} </td>
+                    <td>${{$c->total}}</td>
                     <td>
                               <a href="{{route('unicareceta',['idreceta'=>$c->id])}}">
                               <button type="button" class="btn btn-success btn-sm">Imprimir Receta</button>
@@ -98,6 +66,14 @@
                               <a href="{{route('borrarreceta',['idreceta'=>$c->id])}}">
                               <button type="button" class="btn btn-danger btn-sm">Borrar</button>
                               </a>
+                              {{-- Pago de la receta --}}
+                              @if($c->id_pago)
+                              <span class="badge badge-success">Pagada</span>
+                              @else
+                              <a href="{{route('altapago',['id_receta'=>$c->id])}}">
+                              <button type="button" class="btn btn-primary btn-sm">Pagar</button>
+                              </a>
+                              @endif
                               
                               
                               
@@ -114,18 +90,8 @@
 </div>
 <head>
 <script src="http://code.jquery.com/jquery-2.1.4.min.js" type="text/javascript"></script>
+      <script src="{{ URL::asset ('js/filtrar.js') }}"></script>
       <script type="text/javascript">
-        $(document).ready(function () {
-            (function ($) {
-                $('#filtrar').keyup(function () {
-                    var rex = new RegExp($(this).val(), 'i');
-                    $('.buscar tr').hide();
-                    $('.buscar tr').filter(function () {
-                        return rex.test($(this).text());
-                    }).show();
-                })
-            }(jQuery));
-        });
         $("document").ready(function(){
           setTimeout(function(){
           $("#mensaje").remove();

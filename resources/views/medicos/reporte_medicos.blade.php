@@ -87,24 +87,7 @@
 
                 </div>
         {{-- Guardar --}}
-        @if(Session::has('mensaje'))
-        <div class="alert alert-success">{{Session::get('mensaje')}}</div>
-        @endif
-
-        {{-- Modificar --}}
-        @if(Session::has('mensajemodifica'))
-        <div class="alert alert-info">{{Session::get('mensajemodifica')}}</div>
-        @endif
-
-        {{-- Desactivar --}}
-        @if(Session::has('mensajedesactiva'))
-        <div class="alert alert-warning">{{Session::get('mensajedesactiva')}}</div>
-        @endif
-
-        {{-- Borrar --}}
-        @if(Session::has('mensajeerror'))
-        <div class="alert alert-danger">{{Session::get('mensajeerror')}}</div>
-        @endif
+        @include('partials.mensajes')
 
         <div class="card-body">
           <div class="table-responsive">
@@ -116,6 +99,7 @@
                 <th>Dirección</th>
                 <th>Telefono</th>
                 <th>Horario</th>             
+                <th>Precio consulta</th>
                 <th>Especialidad</th>
                 <th>Operaciones</th>
               </thead>
@@ -123,14 +107,15 @@
               <tbody>
                  @foreach($medicos as $medico)
                   <tr>
-                        <td> <img src="{{ asset('archivos/'. $medico->img)}}" height="70" witd="70">
+                        <td> <img src="{{ asset('archivos/'. $medico->foto)}}" height="70" witd="70">
 
                             </td>
                         <td>{{$medico->apellido_paterno}} {{$medico->apellido_materno}} {{$medico->nombre}}</td>
                         <td>{{$medico->localidad}}</td>
                         <td>{{$medico->direccion_clinica}}</td>
                         <td>{{$medico->telefono}}</td>
-                        <td>{{$medico->hora_inicio}} - {{$medico->hora_fin}}</td>        
+                        <td>{{$medico->hora_entrada}} - {{$medico->hora_salida}}</td>        
+                        <td>${{$medico->precio_consulta}}</td>
                         <td>{{$medico->especialidad}}</td>
 
 
@@ -141,8 +126,8 @@
                             <a href="{{route('modificar_medicos',$medico->id)}}">
                                 <button type="button" class="btn btn-primary btn-sm">Modificar</button>
                             </a>
-                            @if($medico->img)
-                            <a href="{{route('descarga_imagen',$medico->img)}}">
+                            @if($medico->foto)
+                            <a href="{{route('descarga_imagen',$medico->foto)}}">
                                 <button type="button" class="btn btn-secondary btn-sm">Descargar foto</button>
                             </a>
                             @endif

@@ -1,0 +1,163 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Pago;
+use App\Models\Receta;
+use App\Models\Cupon;
+use Session;
+use PDF;
+
+class PagosController extends Controller
+{
+    // Lista todos los pagos con su receta, paciente y cupón
+    public function reportepagos()
+    {
+        $consulta = Pago::join('recetas', 'pagos.id_receta', '=', 'recetas.id')
+            ->join('consultas', 'recetas.id_consulta', '=', 'consultas.id')
+            ->join('usuarios', 'consultas.id_paciente', '=', 'usuarios.id')
+            ->leftJoin('cupones', 'pagos.id_cupon', '=', 'cupones.id')
+            ->select('pagos.*', 'usuarios.nombre as paciente', 'usuarios.apellido_paterno as paciente_paterno',
+                'usuarios.apellido_materno as paciente_materno', 'cupones.codigo as cupon',
+                'cupones.porcentaje as porcentaje')
+            ->orderBy('pagos.id', 'desc')
+            ->get();
+
+        return view('pagos.reportepagos')->with('consulta', $consulta);
+    }
+
+    // Formulario para pagar una receta
+    public function altapago($id_receta)
+    {
+        // Si la receta ya está pagada no se vuelve a pagar
+        $pagado = Pago::where('id_receta', $id_receta)->get();
+        if (count($pagado) > 0) {
+            Session::flash('mensajeerror', "La receta $id_receta ya está pagada.");
+            return redirect()->route('reporte_recetas');
+        }
+
+        $receta = Receta::join('consultas', 'recetas.id_consulta', '=', 'consultas.id')
+            ->join('usuarios', 'consultas.id_paciente', '=', 'usuarios.id')
+            ->select('recetas.*', 'consultas.id_paciente', 'usuarios.nombre as paciente',
+                'usuarios.apellido_paterno as paciente_paterno', 'usuarios.apellido_materno as paciente_materno')
+            ->where('recetas.id', $id_receta)
+            ->get();
+
+        return view('pagos.altapago')->with('receta', $receta[0]);
+    }
+
+    // Guarda el pago y, si trae cupón, aplica el descuento y lo marca como usado
+    public function guardarpago(Request $request)
+    {
+        $request->validate([
+            'id_receta' => 'required|numeric|exists:recetas,id',
+            'metodo' => 'required|in:efectivo,tarjeta,transferencia',
+            'codigo' => 'nullable|max:20',
+        ]);
+
+        // No se puede pagar dos veces la misma receta
+        $pagado = Pago::where('id_receta', $request->id_receta)->get();
+        if (count($pagado) > 0) {
+            Session::flash('mensajeerror', "La receta $request->id_receta ya está pagada.");
+            return redirect()->route('reporte_recetas');
+        }
+
+        // Datos de la receta con el paciente de su consulta
+        $receta = Receta::join('consultas', 'recetas.id_consulta', '=', 'consultas.id')
+            ->select('recetas.*', 'consultas.id_paciente')
+            ->where('recetas.id', $request->id_receta)
+            ->get();
+        $receta = $receta[0];
+
+        $monto = $receta->total;
+        $descuento = 0;
+        $idcupon = null;
+
+        // Si escribió un código de cupón se revisa que se pueda usar
+        if ($request->codigo != '') {
+            $cupon = Cupon::where('codigo', $request->codigo)->get();
+
+            if (count($cupon) == 0) {
+                Session::flash('mensaje2', "El cupón $request->codigo no existe.");
+                return redirect()->back()->withInput();
+            }
+            $cupon = $cupon[0];
+
+            if ($cupon->usado == true) {
+                Session::flash('mensaje2', "El cupón $request->codigo ya fue usado.");
+                return redirect()->back()->withInput();
+            }
+            if ($cupon->fecha_vencimiento < date('Y-m-d')) {
+                Session::flash('mensaje2', "El cupón $request->codigo ya está vencido.");
+                return redirect()->back()->withInput();
+            }
+            // El cupón debe ser del mismo paciente o de cualquiera (sin paciente)
+            if ($cupon->id_usuario != null && $cupon->id_usuario != $receta->id_paciente) {
+                Session::flash('mensaje2', "El cupón $request->codigo es de otro paciente.");
+                return redirect()->back()->withInput();
+            }
+
+            $descuento = round($monto * $cupon->porcentaje / 100, 2);
+            $idcupon = $cupon->id;
+        }
+
+        $pago = new Pago;
+        $pago->id_receta = $request->id_receta;
+        $pago->id_cupon = $idcupon;
+        $pago->monto = $monto;
+        $pago->descuento = $descuento;
+        $pago->total = $monto - $descuento;
+        $pago->metodo = $request->metodo;
+        $pago->fecha = date('Y-m-d H:i:s');
+        $pago->save();
+
+        // El cupón queda usado en la consulta de la receta
+        if ($idcupon != null) {
+            $cupon->usado = true;
+            $cupon->id_consulta = $receta->id_consulta;
+            $cupon->save();
+        }
+
+        Session::flash('mensaje', "El pago de la receta $request->id_receta se guardó correctamente.");
+        return redirect()->route('reportepagos');
+    }
+
+    // Borra el pago y, si tenía cupón, lo deja libre otra vez
+    public function borrarpago($id)
+    {
+        $pago = Pago::withTrashed()->find($id);
+
+        if ($pago->id_cupon != null) {
+            $cupon = Cupon::withTrashed()->find($pago->id_cupon);
+            $cupon->usado = false;
+            $cupon->id_consulta = null;
+            $cupon->save();
+        }
+
+        $pago->forceDelete();
+
+        Session::flash('mensaje', "El pago ha sido borrado del sistema correctamente.");
+        return redirect()->route('reportepagos');
+    }
+
+    // Comprobante en PDF de un pago
+    public function pdfpago($id)
+    {
+        set_time_limit(300);
+        $pago = Pago::join('recetas', 'pagos.id_receta', '=', 'recetas.id')
+            ->join('consultas', 'recetas.id_consulta', '=', 'consultas.id')
+            ->join('usuarios', 'consultas.id_paciente', '=', 'usuarios.id')
+            ->join('medicos', 'consultas.id_medico', '=', 'medicos.id')
+            ->leftJoin('cupones', 'pagos.id_cupon', '=', 'cupones.id')
+            ->select('pagos.*', 'usuarios.nombre as paciente', 'usuarios.apellido_paterno as paciente_paterno',
+                'usuarios.apellido_materno as paciente_materno', 'medicos.nombre as medico',
+                'medicos.apellido_paterno as medico_paterno', 'cupones.codigo as cupon',
+                'cupones.porcentaje as porcentaje')
+            ->where('pagos.id', $id)
+            ->get();
+
+        $pdf = PDF::loadView('pagos.pago_pdf', compact('pago'));
+        return $pdf->stream('Pago.pdf');
+    }
+}

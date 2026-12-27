@@ -23,10 +23,14 @@ class EventoSeeder extends Seeder
         ];
 
         foreach ($eventos as $i => [$titulo, $descripcion]) {
+            $inicio = now()->addWeeks($i + 1)->setTime(10, 0);
+
             Evento::create([
+                'id_medico' => $i + 1,
                 'titulo' => $titulo,
                 'descripcion' => $descripcion,
-                'fecha' => now()->addWeeks($i + 1)->setTime(10, 0),
+                'fecha_inicio' => $inicio,
+                'fecha_fin' => $inicio->copy()->addHours(3),
             ]);
         }
     }

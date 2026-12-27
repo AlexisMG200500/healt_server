@@ -78,8 +78,8 @@
 						</span>
 					</div>
 
-					@if($errors->first('fecha'))
-					<p class="text-danger">{{$errors->first('fecha')}}</ide>
+					@if($errors->first('fecha_nacimiento'))
+					<p class="text-danger">{{$errors->first('fecha_nacimiento')}}</ide>
 					@endif
           			<div class="wrap-input100">
 					  <input type="date" class="input100" id="fechanacimiento" name="fecha_nacimiento" value="{{old('fecha_nacimiento')}}" min="1930-01-01" max="2021-12-31">
@@ -89,11 +89,9 @@
 						</span>
 					</div>
 
-					@if($errors->first('edad'))
-					<p class="text-danger">{{$errors->first('edad')}}</ide>
-					@endif
           			<div class="wrap-input100">
-						<input class="input100" type="text" name="edad" id="edad" value="{{old('edad')}}" placeholder="Edad" readonly="readonly">
+						{{-- La edad solo se muestra (se calcula con la fecha de nacimiento, no se guarda) --}}
+						<input class="input100" type="text" id="edad" placeholder="Edad" readonly="readonly">
 						<span class="focus-input100"></span>
 						<span class="symbol-input100">
 							<i class="fa fa-user" aria-hidden="true"></i>
@@ -114,20 +112,16 @@
 						</span>
 					</div>
 
-					@if($errors->first('tipo_sangre'))
-					<p class="text-danger">{{$errors->first('tipo_sangre')}}</p>
+					@if($errors->first('id_tipo_sangre'))
+					<p class="text-danger">{{$errors->first('id_tipo_sangre')}}</p>
 					@endif
 					<div class="wrap-input100">
-						<select class="input100" name="tipo_sangre">
+						{{-- Los tipos de sangre salen de la tabla tipos_sangre --}}
+						<select class="input100" name="id_tipo_sangre">
 							<option selected="selected" class="txtselect" value=""> Selecciona un tipo de sangre</option>
-							<option class="txtselect" value="A+">A positivo (A+)</option>
-							<option class="txtselect" value="A-">A negativo (A-)</option>
-							<option class="txtselect" value="B+">B positivo (B+)</option>
-							<option class="txtselect" value="B-">B negativo (B-)</option>
-							<option class="txtselect" value="AB+">AB positivo (AB+)</option>
-							<option class="txtselect" value="AB-">AB negativo (AB-)</option>
-							<option class="txtselect" value="O+">O positivo (O+)</option>
-							<option class="txtselect" value="O-">O negativo (O-)</option>
+							@foreach($tipos_sangre as $ts)
+							<option class="txtselect" value="{{$ts->id}}" {{ old('id_tipo_sangre') == $ts->id ? 'selected' : '' }}>{{$ts->tipo}}</option>
+							@endforeach
            				</select>
 						<span class="focus-input100"></span>
 						<span class="symbol-input100">

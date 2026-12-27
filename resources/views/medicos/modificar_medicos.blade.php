@@ -223,14 +223,80 @@
 
             <div class="row">
 
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Localidad</label>
+                        <input type="text" class="form-control" value="{{$consulta->localidad}}" name="localidad">
+                    @if($errors->first('localidad'))
+                          <p class="text-danger"> {{$errors->first('localidad')}} </p>
+                          @endif
+                  </div>
+                </div>
+
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Cedula</label>
+                        <input type="text" class="form-control" value="{{$consulta->cedula}}" name="cedula">
+                    @if($errors->first('cedula'))
+                          <p class="text-danger"> {{$errors->first('cedula')}} </p>
+                          @endif
+                  </div>
+                </div>
+
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Precio de la consulta</label>
+                        <input type="number" step="0.01" min="0" class="form-control" value="{{$consulta->precio_consulta}}" name="precio_consulta">
+                    @if($errors->first('precio_consulta'))
+                          <p class="text-danger"> {{$errors->first('precio_consulta')}} </p>
+                          @endif
+                  </div>
+                </div>
+            </div>
+
+            <div class="row">
+
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Direccion de la clinica</label>
+                        <input type="text" class="form-control" value="{{$consulta->direccion_clinica}}" name="direccion_clinica">
+                    @if($errors->first('direccion_clinica'))
+                          <p class="text-danger"> {{$errors->first('direccion_clinica')}} </p>
+                          @endif
+                  </div>
+                </div>
+
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Latitud (opcional)</label>
+                        <input type="text" class="form-control" value="{{$consulta->latitud}}" name="latitud">
+                    @if($errors->first('latitud'))
+                          <p class="text-danger"> {{$errors->first('latitud')}} </p>
+                          @endif
+                  </div>
+                </div>
+
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Longitud (opcional)</label>
+                        <input type="text" class="form-control" value="{{$consulta->longitud}}" name="longitud">
+                    @if($errors->first('longitud'))
+                          <p class="text-danger"> {{$errors->first('longitud')}} </p>
+                          @endif
+                  </div>
+                </div>
+            </div>
+
+            <div class="row">
+
                 <div class="col-md-4">
                   <div class="form-group">
                     <label class="bmd-label-floating">Foto de perfil</label>
-                    <img src="{{ asset('archivos/'. $consulta->img)}}" height="150" witd="150">
-                        @if($errors->first('img'))
-                        <p class="text-danger"> {{$errors->first('img')}} </p>
+                    <img src="{{ asset('archivos/'. $consulta->foto)}}" height="150" witd="150">
+                        @if($errors->first('foto'))
+                        <p class="text-danger"> {{$errors->first('foto')}} </p>
                         @endif
-                        <input type="file" name="img" id="img">
+                        <input type="file" name="foto" id="foto">
                   </div>
                 </div>
             </div>

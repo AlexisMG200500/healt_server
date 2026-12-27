@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Evento;
 use App\Models\Consulta;
+use App\Models\Medico;
 
 
 class EventosController extends Controller
 {
      public function form(){
-      return view("calendario/form");
+      // lista de medicos para el evento (es opcional)
+      $medicos = Medico::orderBy('nombre','asc')->get();
+      return view("calendario/form")->with('medicos',$medicos);
     }
 
     // Guarda el evento del formulario calendario/form en la tabla eventos
@@ -21,21 +24,39 @@ class EventosController extends Controller
         'descripcion' => 'required|max:100',
         'fecha' => 'required|date',
         'hora' => 'required',
+        'fecha_fin' => 'nullable|date',
       ]);
 
       $evento = new Evento;
       $evento->titulo = $request->titulo;
       $evento->descripcion = $request->descripcion;
-      // en la tabla nueva fecha es datetime: se junta fecha y hora
-      $evento->fecha = $request->fecha . ' ' . $request->hora;
+      // el medico es opcional
+      $evento->id_medico = $request->id_medico;
+      // fecha_inicio es datetime: se junta fecha y hora
+      $evento->fecha_inicio = $request->fecha . ' ' . $request->hora;
+      // fecha_fin solo si viene (fecha y hora de fin)
+      if($request->fecha_fin != null){
+        $evento->fecha_fin = $request->fecha_fin . ' ' . ($request->hora_fin ?: '00:00');
+      }
       $evento->save();
 
       return back()->with('success', 'Evento guardado correctamente');
     }
     
+    // La ruta Evento/calendario (POST) apuntaba a este metodo que no existia:
+    // solo regresa al calendario
+    public function calendario(){
+      return redirect('Evento/index');
+    }
+
     public function details($idconsulta){
 
-      $consulta = Consulta::find($idconsulta);
+      // se trae el nombre del paciente con join a usuarios
+      $consulta = Consulta::join('usuarios','consultas.id_paciente','=','usuarios.id')
+      ->select('consultas.*','usuarios.nombre as paciente_nombre',
+      'usuarios.apellido_paterno as paciente_apellido_paterno','usuarios.apellido_materno as paciente_apellido_materno')
+      ->where('consultas.id','=',$idconsulta)
+      ->first();
 
       return view("calendario/evento",[
         "event" => $consulta
@@ -124,7 +145,11 @@ class EventosController extends Controller
             $datanew['dia'] = date("d", strtotime($datafecha));
             $datanew['fecha'] = $datafecha;
             //AGREGAR CONSULTAS EVENTO
-            $datanew['consulta'] = Consulta::whereDate("fecha",$datafecha)->get();
+            $datanew['consulta'] = Consulta::join('usuarios','consultas.id_paciente','=','usuarios.id')
+            ->select('consultas.*','usuarios.nombre as paciente_nombre','usuarios.apellido_paterno as paciente_apellido_paterno')
+            ->whereDate("consultas.fecha",$datafecha)->get();
+            //AGREGAR EVENTOS (campañas, platicas...) por fecha_inicio
+            $datanew['evento'] = Evento::whereDate("fecha_inicio",$datafecha)->get();
 
             array_push($weekdata,$datanew);
           }

@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Catálogo de estatus de las consultas
         Schema::create('status', function (Blueprint $table) {
             $table->increments('id');
-            $table->string('status',30);
-            $table->rememberToken();
+            $table->string('status', 30);
             $table->timestamps();
             $table->softDeletes();
         });

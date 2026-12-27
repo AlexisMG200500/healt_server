@@ -12,5 +12,5 @@ class Especialidad extends Model
 
     protected $table = 'especialidades';
     protected $primaryKey = 'id';
-    protected $fillable = ['id', 'especialidad', 'remember_token', 'created_at', 'updated_at', 'deleted_at'];
+    protected $fillable = ['id', 'especialidad', 'created_at', 'updated_at', 'deleted_at'];
 }
