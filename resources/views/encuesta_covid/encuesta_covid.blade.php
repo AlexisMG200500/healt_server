@@ -10,35 +10,55 @@
                     <p class="card-category">Completa este formulario para tu mayor seguridad durante esta cuarentena.</p>
                 </div>
 
+                <!-- Mensajes del resultado -->
+                @include('partials.mensajes')
+                @if ($errors->any())
+                <div class="alert alert-danger">
+                  Contesta todas las preguntas (Sí o No) y elige el paciente.
+                </div>
+                @endif
+
+<form action = "{{route('guardar_encuesta')}}" method = "POST">
+        {{csrf_field()}}
+                <!-- Paciente: si inició sesión se usa su id, si no se elige de la lista -->
+                @if (session('sessionidusuario') != '')
+                <input type="hidden" name="id_usuario" value="{{session('sessionidusuario')}}">
+                @else
+                <div class="field item form-group" style="margin-left: 110px; margin-top: 15px; width: 670px;">
+                  <label class="col-form-label">Paciente:<span class="required" style="color:red;">*</span></label>
+                  <select name="id_usuario" class="form-control">
+                    <option value="">Selecciona un paciente</option>
+                    @foreach($usuarios as $u)
+                    <option value="{{$u->id}}" @if(old('id_usuario') == $u->id) selected @endif>{{$u->nombre}} {{$u->apellido_paterno}} {{$u->apellido_materno}}</option>
+                    @endforeach
+                  </select>
+                  @if($errors->first('id_usuario'))
+                   <p class='text-danger'>{{$errors->first('id_usuario')}}</p>
+                  @endif
+                </div>
+                @endif
+
                 <table  border="1" class="table table-striped" cellpadding="1" cellspacing="1" style="width:670px;"><thead><tr class="titulos"><th  class="card-title"  colspan="2" scope="col"><strong  class="card-title">Tener uno o más de los siguientes síntomas justifica el retiro inmediato del lugar de trabajo</strong></th>
-		</tr></thead><tbody><tr><td>¿Siente fiebre, escalofríos como los de una gripe, o una fiebre con una temperatura tomada por la boca de 38,1°C (100,6°F) o más?</td>
-			<td style="width: 250px;" class="radio"><input name="choix1" type="radio" value="si" /> Sí   <input name="choix1" type="radio" value="no" /> No</td>
-		</tr><tr><td><em>¿</em>Ha tenido una pérdida repentina del olfato sin congestión nasal (nariz tapada), con o sin pérdida del gusto<em>?</em></td>
-			<td style="width: 250px;" class="radio"><input name="choix2" type="radio" value="si" /> Sí   <input name="choix2" type="radio" value="no" /> No</td>
-		</tr><tr><td><em>¿</em>Ha desarrollado una tos o su tos crónica ha empeorado recientemente<em>?</em></td>
-			<td style="width: 250px;" class="radio"><input name="choix3" type="radio" value="si" /> Sí   <input name="choix3" type="radio" value="no" /> No</td>
-		</tr><tr><td><em>¿</em>Tiene problemas al respirar o le falta el aliento<em>?</em></td>
-			<td style="width: 230px;" class="radio"><input name="choix4" type="radio" value="si" /> Sí   <input name="choix4" type="radio" value="no" /> No</td>
-		</tr><tr><td>¿Tiene dolor de garganta?</td>
-			<td style="width: 250px;" class="radio"><input name="choix5" type="radio" value="si" /> Sí   <input name="choix5" type="radio" value="no" /> No</td>
-		</tr><tr><td>¿Tiene secreción o congestión nasal de causa desconocida?</td>
-			<td style="width: 250px;" class="radio"><input name="choix6" type="radio" value="si" /> Sí   <input name="choix6" type="radio" value="no" /> No</td>
-		</tr></tbody></table><table class="table table-striped" border="1" cellpadding="1" cellspacing="1" style="width:670px;"><thead><tr  class="titulos"><th class="card-title" colspan="2" scope="col"><strong>Tener Dos o más de los siguientes síntomas justifica el retiro inmediato del lugar de trabajo</strong></th>
-		</tr></thead><tbody><tr><td>Dolor de estómago</td>
-			<td style="width: 250px;" class="radio"><input name="choix7" type="radio" value="si" /> Sí   <input name="choix7" type="radio" value="no" /> No</td>
-		</tr><tr><td>Náuseas o vómitos</td>
-			<td style="width: 250px;" class="radio"><input name="choix8" type="radio" value="si" /> Sí   <input name="choix8" type="radio" value="no" /> No</td>
-		</tr><tr><td>Diarrea</td>
-			<td style="width: 250px;" class="radio"><input name="choix9" type="radio" value="si" /> Sí   <input name="choix9" type="radio" value="no" /> No</td>
-		</tr><tr><td>Fatiga inusualmente intensa sin razón obvia</td>
-			<td style="width: 250px;" class="radio"><input name="choix10" type="radio" value="si" /> Sí   <input name="choix10" type="radio" value="no" /> No</td>
-		</tr><tr><td>Pérdida significativa de apetito</td>
-			<td style="width: 250px;" class="radio"><input name="choix11" type="radio" value="si" /> Sí   <input name="choix11" type="radio" value="no" /> No</td>
-		</tr><tr><td>Dolores musculares generalizados inusuales o sin razón obvia (no relacionado con el esfuerzo físico)</td>
-			<td style="width: 250px;" class="radio"><input name="choix12" type="radio" value="si" /> Sí   <input name="choix12" type="radio" value="no" /> No</td>
-		</tr><tr><td>Dolor de cabeza inhabitual</td>
-			<td style="width: 250px;" class="radio"><input name="choix13" type="radio" value="si" /> Sí   <input name="choix13" type="radio" value="no" /> No</td>
-		</tr></tbody></table><table class="table table-striped" border="1" cellpadding="1" cellspacing="1" style="width:670px;"><thead><tr><th scope="col">DETALLES</th>
+		</tr></thead><tbody>
+		<!-- Preguntas de la BD: las de orden 1 a 6 van en la primera tabla -->
+		@foreach($preguntas as $pregunta)
+		@if($pregunta->orden <= 6)
+		<tr><td>{{$pregunta->pregunta}}</td>
+			<td style="width: 250px;" class="radio"><input name="respuesta[{{$pregunta->id}}]" type="radio" value="si" @if(old('respuesta.'.$pregunta->id) == 'si') checked @endif /> Sí   <input name="respuesta[{{$pregunta->id}}]" type="radio" value="no" @if(old('respuesta.'.$pregunta->id) == 'no') checked @endif /> No</td>
+		</tr>
+		@endif
+		@endforeach
+		</tbody></table><table class="table table-striped" border="1" cellpadding="1" cellspacing="1" style="width:670px;"><thead><tr  class="titulos"><th class="card-title" colspan="2" scope="col"><strong>Tener Dos o más de los siguientes síntomas justifica el retiro inmediato del lugar de trabajo</strong></th>
+		</tr></thead><tbody>
+		<!-- Las de orden 7 en adelante van en la segunda tabla -->
+		@foreach($preguntas as $pregunta)
+		@if($pregunta->orden > 6)
+		<tr><td>{{$pregunta->pregunta}}</td>
+			<td style="width: 250px;" class="radio"><input name="respuesta[{{$pregunta->id}}]" type="radio" value="si" @if(old('respuesta.'.$pregunta->id) == 'si') checked @endif /> Sí   <input name="respuesta[{{$pregunta->id}}]" type="radio" value="no" @if(old('respuesta.'.$pregunta->id) == 'no') checked @endif /> No</td>
+		</tr>
+		@endif
+		@endforeach
+		</tbody></table><table class="table table-striped" border="1" cellpadding="1" cellspacing="1" style="width:670px;"><thead><tr><th scope="col">DETALLES</th>
 		</tr></thead><tbody><tr><td>
 			<p><strong>Fiebre:</strong></p>
 
@@ -65,7 +85,13 @@
 			<ul><li>La pérdida repentina del sentido del olfato sin congestión nasal, con o sin pérdida del gusto, cumple con este criterio, ya sea sola o en combinación con otros síntomas.<a id="note" name="note"></a></li>
 			</ul></td>
 		</tr></tbody></table>
-               
+
+                <!--Botones -->
+                <div style="margin-left: 110px; margin-bottom: 20px;">
+                    <button type="submit" value="Guardar" class="btn btn-success ">Enviar</button>
+                </div>
+</form>
+
             </div>
         </div>
     </div>

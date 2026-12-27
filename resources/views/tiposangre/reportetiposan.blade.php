@@ -146,9 +146,4 @@
               </div>
                 </div>
         </div>
-<style>
-  .boton{
-    text-align:right;
-  }
-  </style>
 @endsection

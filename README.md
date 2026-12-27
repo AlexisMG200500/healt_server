@@ -1,58 +1,152 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Health Server
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistema web para la gestión de una clínica médica, desarrollado con **Laravel**.
 
-## About Laravel
+> **Proyecto universitario.** Este sistema se desarrolló como proyecto de la universidad para practicar desarrollo web con Laravel: migraciones, modelos, controladores, vistas Blade, sesiones, reportes en PDF/Excel y diseño de bases de datos relacionales. Es un proyecto de prácticas y aprendizaje, no un sistema en producción.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## ¿De qué trata?
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Health Server nació como un sistema pensado en tiempos de pandemia para cuidar la salud de los pacientes de una clínica. Permite que:
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. **Los pacientes** se registren, inicien sesión, consulten el directorio de médicos y **pidan una consulta** en los horarios disponibles de cada médico.
+2. **Los médicos** atiendan sus consultas: registran signos vitales (peso, talla, temperatura, presión), el diagnóstico y cambian el estatus de la consulta.
+3. De cada consulta se genere una **receta** con uno o varios medicamentos y el total a pagar.
+4. Los pacientes contesten una **encuesta COVID** que indica si son aptos para asistir.
+5. Se registre el **pago** de cada receta, aplicando un cupón de descuento si el paciente tiene uno.
+6. Cada paciente tenga su **historial clínico** (alergias, enfermedades, cirugías…) y cada consulta pueda guardar **archivos de estudios**.
 
-## Learning Laravel
+El proyecto se migró de una versión anterior (Laravel antiguo) a una versión reciente de Laravel, rediseñando la base de datos para que todas las tablas queden relacionadas.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Módulos
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Módulo | Qué hace |
+|---|---|
+| Inicio de sesión | Un solo login para pacientes, médicos y administrador (la tabla `usuarios` guarda el tipo), registro y recuperación de contraseña por correo |
+| Pacientes | Alta, consulta, modificación, activar/desactivar y borrar; historial clínico (antecedentes); reportes en PDF y Excel |
+| Médicos | Directorio, alta, modificación, activar/desactivar, precio de consulta y horarios de atención |
+| Consultas | Solicitud de consulta, signos vitales, diagnóstico, estatus, archivos de estudios y aviso por correo al paciente cuando se confirma o cancela; reportes en PDF y Excel |
+| Recetas | Receta por consulta con varios medicamentos; receta individual en PDF y reportes |
+| Medicamentos | Catálogo de medicamentos con su precio |
+| Calendario | Consultas por día y eventos de la clínica (campañas, pláticas…) |
+| Encuesta COVID | Preguntas administrables, guarda cada respuesta y el resultado (apto / no apto) |
+| Pagos | Pago de cada receta con cupón de descuento opcional y comprobante en PDF |
+| Cupones | Cupones de descuento para los pacientes |
+| Catálogos | Municipios, especialidades, estatus de consulta y tipos de sangre |
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Tecnologías
 
-## Agentic Development
+- **PHP 8.3** y **Laravel 13**
+- **MySQL** (con XAMPP)
+- **Blade** para las vistas, con plantillas de Bootstrap
+- **barryvdh/laravel-dompdf** para generar PDF
+- **maatwebsite/excel** para exportar a Excel
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Base de datos
 
-```bash
-composer require laravel/boost --dev
+| Grupo | Tablas |
+|---|---|
+| Catálogos | `municipios`, `especialidades`, `status`, `tipos_sangre`, `medicamentos` |
+| Personas | `usuarios` (pacientes, médicos y administrador), `medicos`, `horarios_medico`, `antecedentes` |
+| Operación | `consultas`, `archivos`, `recetas`, `receta_detalles`, `pagos`, `cupones`, `eventos` |
+| Encuesta | `preguntas`, `encuestas_covid`, `respuestas` |
+| Sistema | `notifications` |
 
-php artisan boost:install
+Relaciones principales:
+
+```
+municipios ──< usuarios >── tipos_sangre
+usuarios ──1 medicos >── especialidades      (cada médico también es un usuario)
+medicos ──< horarios_medico
+medicos ──< eventos
+usuarios ──< antecedentes
+
+usuarios ──< consultas >── medicos
+                 │   ├── status
+                 │   └──< archivos
+                 └──< recetas ──< receta_detalles >── medicamentos
+                          └──< pagos >── cupones
+
+usuarios ──< encuestas_covid ──< respuestas >── preguntas
+usuarios ──< cupones >── consultas
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Instalación
 
-## Contributing
+Requisitos: PHP 8.3, Composer, MySQL (por ejemplo con XAMPP) y Node.js.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+1. Clonar el repositorio e instalar dependencias:
 
-## Code of Conduct
+   ```bash
+   composer install
+   npm install
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+2. Copiar el archivo de configuración y generar la llave:
 
-## Security Vulnerabilities
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+3. Crear una base de datos en MySQL (por ejemplo `healt_server`) y configurarla en el `.env`:
 
-## License
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=healt_server
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+4. Crear las tablas y cargar los datos de prueba:
+
+   ```bash
+   php artisan migrate --seed
+   php artisan storage:link
+   ```
+
+5. Levantar el servidor:
+
+   ```bash
+   php artisan serve
+   ```
+
+   Y abrir `http://localhost:8000`.
+
+### Correo (opcional)
+
+La recuperación de contraseña y el aviso de consulta confirmada/cancelada envían un correo. Para que funcione hay que configurar las variables `MAIL_*` del `.env` (servidor SMTP, usuario, contraseña y remitente). Sin configurarlo, el resto del sistema funciona normal.
+
+## Usuarios de prueba
+
+Los seeders crean estos usuarios (contraseña `12345` para todos):
+
+| Tipo | Dónde entrar | Correo |
+|---|---|---|
+| Paciente | `/vistalogin` | `usuario1@health.com` … `usuario10@health.com` |
+| Médico | `/login_medico` o `/vistalogin` | `medico1@health.com` … `medico10@health.com` |
+| Administrador | `/vistalogin` | `admin@health.com` |
+
+> Por ahora el sistema no maneja roles: todos los usuarios pueden ver todas las secciones. Los roles quedan como trabajo futuro.
+
+## Estructura principal
+
+```
+app/Http/Controllers   Controladores de cada módulo
+app/Models             Modelos (uno por tabla)
+app/Exports            Exportaciones a Excel
+database/migrations    Estructura de la base de datos
+database/seeders       Datos de prueba
+resources/views        Vistas Blade, una carpeta por módulo
+resources/views/partials  Pedazos de vista que se repiten (mensajes, estilos de PDF…)
+public/css, public/js  CSS y JS compartidos
+storage/app/public     Archivos de estudios subidos (php artisan storage:link)
+routes/web.php         Rutas del sistema
+```
+
+## Trabajo futuro
+
+- Manejo de roles (paciente, médico, administrador).
+- Validaciones y mensajes de error en español.
+- Pruebas automatizadas.

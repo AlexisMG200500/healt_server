@@ -58,8 +58,8 @@
                 <div class="form-group">
                   <label class="bmd-label">Fecha de nacimiento</label>
                   <input type="date" class="form-control" value="{{$consulta->fecha_nacimiento}}" name="fecha_nacimiento" readonly="readonly">
-                  @if($errors->first('fecha'))
-                    <p class="text-danger">{{$errors->first('fecha')}}</p>
+                  @if($errors->first('fecha_nacimiento'))
+                    <p class="text-danger">{{$errors->first('fecha_nacimiento')}}</p>
                   @endif
                 </div>
               </div>
@@ -67,10 +67,8 @@
               <div class="col-md-3">
                 <div class="form-group">
                   <label class="bmd-label-floating">Edad</label>
-                  <input type="text" class="form-control" value="{{$consulta->edad}}" name="edad" readonly="readonly">
-                  @if($errors->first('edad'))
-                    <p class="text-danger">{{$errors->first('edad')}}</p>
-                  @endif
+                  {{-- La edad se calcula con la fecha de nacimiento (solo se muestra) --}}
+                  <input type="text" class="form-control" value="{{ \Carbon\Carbon::parse($consulta->fecha_nacimiento)->age }}" id="edad" readonly="readonly">
                 </div>
               </div>
             </div>
@@ -95,9 +93,14 @@
               <div class="col-md-3">
                 <div class="form-group">
                   <label class="bmd-label-floating">Tipo de Sangre</label>
-                  <input type="text" class="form-control" value="{{$consulta->tipo_sangre}}" name="tipo_sangre" readonly="readonly">
-                  @if($errors->first('tipo_sangre'))
-                    <p class="text-danger">{{$errors->first('tipo_sangre')}}</p>
+                  {{-- Los tipos de sangre salen de la tabla tipos_sangre --}}
+                  <select class="custom-select" name="id_tipo_sangre">
+                    @foreach ($tipos_sangre as $ts)
+                      <option value="{{$ts->id}}" {{ $consulta->id_tipo_sangre == $ts->id ? 'selected' : '' }}>{{$ts->tipo}}</option>
+                    @endforeach
+                  </select>
+                  @if($errors->first('id_tipo_sangre'))
+                    <p class="text-danger">{{$errors->first('id_tipo_sangre')}}</p>
                   @endif
                 </div>
               </div>
@@ -168,42 +171,6 @@
 </div>
 
 
-<script type="text/javascript">
-		const fechanacimiento=document.getElementById("fechanacimiento");
-		const edad=document.getElementById("edad");
-
-		const calcularEdad=(fechanacimiento)=>{
-		const fechaActual=new Date();
-		const anoActual=parseInt(fechaActual.getFullYear());
-		const mesActual=parseInt(fechaActual.getMonth()) + 1;
-		const diaActual=parseInt(fechaActual.getDate());
-
-		//Al capturar la fecha de nacimiento se guarda en el siguiente formato 2000-12-26
-		//Necesitamos guardar el año, mes y día en varaibles distintas
-		const anoNacimiento=parseInt(String(fechanacimiento).substring(0, 4))
-		const mesNacimiento=parseInt(String(fechanacimiento).substring(5, 7))
-		const diaNacimiento=parseInt(String(fechanacimiento).substring(8, 10))
-			let edad = anoActual-anoNacimiento;
-			if(mesActual < mesNacimiento) {
-				edad--;
-			} else if(mesActual === mesNacimiento) {
-				if(diaActual < diaNacimiento) {
-					edad--;
-				}
-			}
-			document.getElementById("edad").value = edad;
-			
-			
-		};
-
-		window.addEventListener('load', function() {
-			fechanacimiento.addEventListener('change', function() {
-				if (this.value){
-					edad.innerText=`La edad es: ${calcularEdad(this.value)} años`;
-				}
-				console.log(this.value);
-			});
-		});
-	</script>
+<script src="{{ URL::asset ('js/edad.js') }}"></script>
 
 @stop

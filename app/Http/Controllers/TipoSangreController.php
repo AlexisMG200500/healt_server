@@ -72,7 +72,7 @@ class TipoSangreController extends Controller
     public function borrartiposangre($id)
     {
         $tiposangre = TipoSangre::withTrashed()->find($id);
-        $buscatiposangre = Usuario::withTrashed()->where('tipo_sangre', $tiposangre->tipo)->get();
+        $buscatiposangre = Usuario::withTrashed()->where('id_tipo_sangre', $id)->get();
         $cuantos = count($buscatiposangre);
 
         if ($cuantos == 0) {

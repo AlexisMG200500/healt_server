@@ -23,15 +23,24 @@
           <form class="form-wrapper" action="{{route('guardar_medico')}}" method="POST" enctype = 'multipart/form-data'>
             {{csrf_field()}}
 
+            {{-- Errores de validación (por ejemplo, si el correo ya está registrado) --}}
+            @if($errors->any())
+              <div style="color: red;">
+                @foreach($errors->all() as $error)
+                  <p>{{$error}}</p>
+                @endforeach
+              </div>
+            @endif
+
             <fieldset class="section is-active">
               <h3>Información personal</h3>              
-              <input type="text" name="nombre" id="nombre" placeholder="Nombre(s)">
+              <input type="text" name="nombre" id="nombre" value="{{old('nombre')}}" placeholder="Nombre(s)">
 
 
-              <input type="text" name="apellido_paterno" id="apellido_paterno" placeholder="Apellido paterno">
+              <input type="text" name="apellido_paterno" id="apellido_paterno" value="{{old('apellido_paterno')}}" placeholder="Apellido paterno">
 
 
-              <input type="text" name="apellido_materno" id="apellido_materno" placeholder="Apellido materno">
+              <input type="text" name="apellido_materno" id="apellido_materno" value="{{old('apellido_materno')}}" placeholder="Apellido materno">
 
 
               <select name="localidad">
@@ -76,10 +85,13 @@
               <input type="text" name="cedula" id="cedula" placeholder="Número de cédula">
 
               <p> Hora de inicio de servicio: </p>
-              <input type="time" name="hora_inicio" id="horarioi" >
+              <input type="time" name="hora_entrada" id="horarioi" >
 
               <p> Hora de término de servicio: </p>
-              <input type="time" name="hora_fin" id="horariof" >
+              <input type="time" name="hora_salida" id="horariof" >
+
+              <p> Precio de la consulta: </p>
+              <input type="number" name="precio_consulta" id="precio_consulta" step="0.01" min="0" value="{{old('precio_consulta')}}" placeholder="Precio de la consulta">
 
               <p>Dirección de la clinica</p>
               <div style="position: relative;">
@@ -103,9 +115,9 @@
               <h3>Perfil</h3>
 
               <h5> Foto de peril:</h5>
-              <input type="file" name="img" id="img" >
+              <input type="file" name="foto" id="foto" >
 
-              <input type="text" name="email" id="email" placeholder="Correo electronico">
+              <input type="text" name="email" id="email" value="{{old('email')}}" placeholder="Correo electronico">
 
               <input type="password" name="password" id="password" placeholder="Contraseña">
 

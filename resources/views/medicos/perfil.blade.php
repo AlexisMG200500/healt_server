@@ -1,21 +1,7 @@
 @extends('plantilla')
 
 @section('contenido')
-<style>
-  table th{
-    text-align:center;
-  }
-  table tr{
-    text-align:center;
-  }
-  .busqueda{
-    margin-top: -10px;
-    margin-left:20px;
-    display: block;
-    
-  }
-
-</style>
+@include('partials.estilos_tabla')
 
 <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.2/css/all.css" integrity="sha384-oS3vJWv+0UjzBfQzYUhtDYW+Pj2yciDJxpsK1OYPAYjqT085Qq/1cq5FLXAZQ7Ay" crossorigin="anonymous">
 <link href="https://fonts.googleapis.com/css?family=Exo&display=swap" rel="stylesheet">
@@ -121,24 +107,7 @@
                 </div>                
                 <!--Sesiones Flash -->
                 <div class="mensaje" name="mensaje" id="mensaje">
-                    @if(Session::has('mensaje'))
-                    <div class="alert alert-success">{{Session::get('mensaje')}}</div>
-                    @endif
-
-                    {{-- Modificar --}}
-                    @if(Session::has('mensajemodifica'))
-                    <div class="alert alert-info">{{Session::get('mensajemodifica')}}</div>
-                    @endif
-
-                    {{-- Desactivar --}}
-                    @if(Session::has('mensajedesactiva'))
-                    <div class="alert alert-warning">{{Session::get('mensajedesactiva')}}</div>
-                    @endif
-
-                    {{-- Borrar --}}
-                    @if(Session::has('mensajeerror'))
-                    <div class="alert alert-danger">{{Session::get('mensajeerror')}}</div>
-                    @endif
+                    @include('partials.mensajes')
                 </div>
     
                 <div class="card-body">
@@ -194,18 +163,8 @@
     </div>
 
     <script src="https://code.jquery.com/jquery-2.1.4.min.js" type="text/javascript"></script>
+      <script src="{{ URL::asset ('js/filtrar.js') }}"></script>
       <script type="text/javascript">
-        $(document).ready(function () {
-            (function ($) {
-                $('#filtrar').keyup(function () {
-                    var rex = new RegExp($(this).val(), 'i');
-                    $('.buscar tr').hide();
-                    $('.buscar tr').filter(function () {
-                        return rex.test($(this).text());
-                    }).show();
-                })
-            }(jQuery));
-        });
         $("document").ready(function(){
           setTimeout(function(){
           $("#mensaje").remove();

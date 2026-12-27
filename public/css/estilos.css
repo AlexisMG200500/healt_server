@@ -1,0 +1,11 @@
+/* Estilos que se repetian en varias vistas */
+
+/* Asterisco rojo de los campos obligatorios */
+.required
+{
+    color: red;
+}
+
+.boton{
+    text-align:right;
+}

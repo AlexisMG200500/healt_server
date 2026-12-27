@@ -6,46 +6,7 @@
     <title>PDF | MEDICOS</title>
     <meta name="csrf-token" content="{{ csrf_token() }}" />
     <!-- css estilos -->
-	<style>
-        table {
-        font-family: arial, sans-serif;
-        border-collapse: collapse;
-        width: 100%;
-        }
-
-        td{
-        border: 1px solid #dddddd;
-        text-align: left;
-        font-size: 11px;
-        padding: 8px;
-        }
-
-        th {
-        border: 1px solid #dddddd;
-        text-align: left;
-        font-size: 11px;
-        padding: 8px;
-        }
-
-        tr {
-
-        }
-
-        thead{
-            border: 2px solid #dddddd;
-            background:#E5E7E9;
-
-        }
-
-
-        img{
-            height: 60px;
-            width: 200px;
-            float:right;
-            margin-right:40px;
-        }
-
-        </style>
+    @include('partials.pdf_estilos')
 
 </head>
 
@@ -62,6 +23,7 @@
                     <th scope="col">Correo electronico</th>
                     <th scope="col">Especialidad</th>
                     <th scope="col">Horario</th>
+                    <th scope="col">Precio consulta</th>
                 </tr>
             </thead>
             <tbody>
@@ -73,6 +35,7 @@
                 <td>{{ $medico->email}}</td>
                 <td>{{ $medico->especialidad }}</td>
                 <td>{{ $medico->hora_entrada}} {{$medico->hora_salida}}</td>
+                <td>${{ $medico->precio_consulta}}</td>
                 </tr>
                 @endforeach
             </tbody>

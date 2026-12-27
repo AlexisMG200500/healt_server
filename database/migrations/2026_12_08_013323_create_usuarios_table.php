@@ -11,24 +11,22 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Cuentas del sistema: pacientes, médicos y administradores (fase 6)
         Schema::create('usuarios', function (Blueprint $table) {
-            $table->increments('id')->primaryKey()->comment('Id del usuario');
-            $table->string('nombre')->comment('Nombre del usuario');
-            $table->string('apellido_paterno')->comment('Apellidos del usuario');
-            $table->string('apellido_materno')->comment('Apellidos del usuario');
-            $table->string('sexo')->comment('Apellidos del usuario');
-            $table->date('fecha_nacimiento');
-            $table->integer('edad');
-            $table->string('telefono',10);
-            $table->string('tipo_sangre');
-            $table->string('email')->comment('Correo electrónico del usuario');
-            $table->string('password')->comment('Contraseña del usuario');
-            $table->string('tipo_usuario')->default('administrador');
-
-            // ! Llave foránea
-            $table->integer('id_municipio')->unsigned();
-            $table->foreign('id_municipio')->references('id')->on('municipios');    
-            
+            $table->increments('id')->comment('Id del usuario (paciente)');
+            $table->string('nombre')->comment('Nombre del paciente');
+            $table->string('apellido_paterno')->comment('Apellido paterno');
+            $table->string('apellido_materno')->comment('Apellido materno');
+            $table->string('sexo', 1)->comment('M o F');
+            $table->date('fecha_nacimiento')->nullable()->comment('Solo pacientes. La edad se calcula con esta fecha');
+            $table->string('telefono', 10);
+            $table->integer('id_tipo_sangre')->unsigned()->nullable()->comment('Solo pacientes');
+            $table->foreign('id_tipo_sangre')->references('id')->on('tipos_sangre');
+            $table->string('email')->unique()->comment('Correo electrónico (no se repite)');
+            $table->string('password')->comment('Contraseña encriptada');
+            $table->string('tipo_usuario')->default('paciente')->comment('paciente / medico / administrador');
+            $table->integer('id_municipio')->unsigned()->nullable();
+            $table->foreign('id_municipio')->references('id')->on('municipios');
             $table->timestamps();
             $table->softDeletes();
         });

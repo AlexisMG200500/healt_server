@@ -3,45 +3,51 @@
 namespace Database\Seeders;
 
 use App\Models\Receta;
+use App\Models\RecetaDetalle;
+use App\Models\Consulta;
+use App\Models\Medico;
+use App\Models\Medicamento;
 use Illuminate\Database\Seeder;
 
 class RecetaSeeder extends Seeder
 {
     public function run(): void
     {
-        $medicamentos = [
-            ['Tableta', 'Paracetamol 500 mg', 'Analgésico', '1 tableta cada 8 horas', '5 días'],
-            ['Jarabe', 'Ambroxol 15 mg/5 ml', 'Mucolítico', '5 ml cada 8 horas', '7 días'],
-            ['Tableta', 'Losartán 50 mg', 'Antihipertensivo', '1 tableta cada 24 horas', '30 días'],
-            ['Crema', 'Hidrocortisona 1%', 'Corticoide tópico', 'Aplicar 2 veces al día', '10 días'],
-            ['Tableta', 'Ácido fólico 5 mg', 'Suplemento', '1 tableta cada 24 horas', '90 días'],
-            ['Tableta', 'Sumatriptán 50 mg', 'Antimigrañoso', '1 tableta al iniciar el dolor', '15 días'],
-            ['Gotas', 'Lágrimas artificiales', 'Lubricante ocular', '1 gota cada 6 horas', '30 días'],
-            ['Tableta', 'Ibuprofeno 400 mg', 'Antiinflamatorio', '1 tableta cada 8 horas', '7 días'],
-            ['Tableta', 'Sertralina 50 mg', 'Antidepresivo', '1 tableta cada 24 horas', '60 días'],
-            ['Cápsula', 'Omega 3 1000 mg', 'Suplemento', '1 cápsula cada 24 horas', '30 días'],
-        ];
+        // Una receta por cada consulta completada (id_status = 4), con 1 o 2 medicamentos
+        $consultas = Consulta::where('id_status', 4)->get();
 
-        foreach ($medicamentos as $i => [$tipo, $medicamento, $informacion, $dosis, $periodo]) {
-            $consulta = 400 + $i * 50;
-            $adicional = $i * 20;
-            $precioMed = 80 + $i * 25;
+        foreach ($consultas as $n => $consulta) {
+            $costoConsulta = Medico::find($consulta->id_medico)->precio_consulta;
+            $adicional = $n * 20;
 
-            Receta::create([
-                'fecha' => now()->subDays($i),
-                'id_paciente' => $i + 1,
-                'id_medico' => $i + 1,
-                'tipo_medicamento' => $tipo,
-                'medicamento' => $medicamento,
-                'informacion' => $informacion,
-                'dosis' => $dosis,
-                'periodo' => $periodo,
-                'observacion' => 'Tomar con alimentos y regresar a revisión al terminar el tratamiento',
-                'preciocon' => (string) $consulta,
-                'costoadicional' => (string) $adicional,
-                'preciomed' => (string) $precioMed,
-                'totalpagar' => (string) ($consulta + $adicional + $precioMed),
+            $receta = Receta::create([
+                'id_consulta' => $consulta->id,
+                'fecha' => $consulta->fecha,
+                'indicaciones' => 'Tomar con alimentos y regresar a revisión al terminar el tratamiento',
+                'costo_consulta' => $costoConsulta,
+                'costo_adicional' => $adicional,
+                'total' => 0,
             ]);
+
+            $totalMedicamentos = 0;
+            foreach ([$n + 1, $n + 6] as $k => $idMedicamento) {
+                if ($k === 1 && $n % 2 === 1) {
+                    continue; // algunas recetas solo llevan 1 medicamento
+                }
+                $medicamento = Medicamento::find($idMedicamento);
+                RecetaDetalle::create([
+                    'id_receta' => $receta->id,
+                    'id_medicamento' => $medicamento->id,
+                    'cantidad' => 1,
+                    'dosis' => '1 cada 8 horas',
+                    'periodo' => '7 días',
+                    'precio' => $medicamento->precio,
+                ]);
+                $totalMedicamentos += $medicamento->precio;
+            }
+
+            $receta->total = $costoConsulta + $adicional + $totalMedicamentos;
+            $receta->save();
         }
     }
 }

@@ -11,11 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Eventos del calendario (campañas, pláticas...)
         Schema::create('eventos', function (Blueprint $table) {
-            $table->id();
-            $table->string("titulo",255);
-            $table->string("descripcion",100);
-            $table->datetime("fecha");
+            $table->increments('id');
+            $table->integer('id_medico')->unsigned()->nullable();
+            $table->foreign('id_medico')->references('id')->on('medicos');
+            $table->string('titulo', 255);
+            $table->string('descripcion', 255)->nullable();
+            $table->datetime('fecha_inicio');
+            $table->datetime('fecha_fin')->nullable();
             $table->timestamps();
         });
     }

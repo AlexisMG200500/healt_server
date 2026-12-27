@@ -22,6 +22,8 @@
   <link href="{{URL::asset ('Plantilla/assets/css/material-dashboard.css?v=2.1.2') }}" rel="stylesheet" />
   <!-- CSS Just for demo purpose, don't include it in your project -->
   <link href="{{URL::asset ('Plantilla/assets/demo/demo.css') }}" rel="stylesheet" />
+  <!-- Estilos propios que se repetian en varias vistas -->
+  <link href="{{URL::asset ('css/estilos.css') }}" rel="stylesheet" />
 
   <script src="{{URL::asset ('Modulos/jquery-3.6.0.min.js') }}"></script>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
@@ -47,6 +49,12 @@
           </li>
           
           <li class="nav-item active">
+            <a class="nav-link" href="{{route('reportehorarios')}}">
+              <i class="material-icons">schedule</i>
+              <p>Horarios de médicos</p>
+            </a>
+          </li>
+          <li class="nav-item active">
             <a class="nav-link" href="{{route('consulta_usuarios')}}">
               <i class="material-icons">people</i>
               <p>Pacientes</p>
@@ -57,6 +65,12 @@
             <a class="nav-link" href="{{route('reporte_recetas')}}">
               <i class="material-icons">receipt</i>
               <p>Recetas</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('reportemedicamentos')}}">
+              <i class="material-icons">medication</i>
+              <p>Medicamentos</p>
             </a>
           </li>
           <li class="nav-item active">
@@ -84,6 +98,12 @@
               <p>Consultas</p>
             </a>
           </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('reportecupones')}}">
+              <i class="material-icons">local_offer</i>
+              <p>Cupones</p>
+            </a>
+          </li>
           <!--<li class="nav-item active">
             <a class="nav-link" href="#">
               <i class="material-icons">dashboard</i>
@@ -94,6 +114,24 @@
             <a class="nav-link" href="{{ route ('encuesta_covid') }}">
               <i class="material-icons">dashboard</i>
               <p>Encuenta Covid</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('reporte_encuestas')}}">
+              <i class="material-icons">assignment</i>
+              <p>Reporte encuestas</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('reportepreguntas')}}">
+              <i class="material-icons">help</i>
+              <p>Preguntas encuesta</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('reportepagos')}}">
+              <i class="material-icons">payments</i>
+              <p>Pagos</p>
             </a>
           </li>
           

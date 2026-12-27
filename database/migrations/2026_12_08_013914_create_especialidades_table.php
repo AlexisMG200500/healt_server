@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // Catálogo de especialidades médicas
         Schema::create('especialidades', function (Blueprint $table) {
-            $table->increments('id')->primaryKey()->comment('Identificador');
+            $table->increments('id')->comment('Identificador');
             $table->string('especialidad');
-            $table->rememberToken();
             $table->timestamps();
             $table->softDeletes();
         });

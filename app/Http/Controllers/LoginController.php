@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Usuario;
+use App\Models\Medico;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Mail;
@@ -38,7 +39,7 @@ class LoginController extends Controller
 
     if($cuantos==1 and Hash::check($request->password,$consulta[0]->password)){
       // Cierra una posible sesion de medico previa para no mezclar roles
-      Session::forget(['sessionmedico', 'sessiontipom', 'sessionnombre']);
+      Session::forget(['sessionmedico', 'sessiontipom', 'sessionnombre', 'sessionemail']);
       Session::put('sessionusuario',$consulta[0]->nombre . ' ' .$consulta[0]->apellido_paterno . ' ' .$consulta[0]->apellido_materno);
       Session::put('sessionnombre', $consulta[0]->nombre . ' ' .$consulta[0]->apellido_paterno . ' ' .$consulta[0]->apellido_materno);
       Session::put('sessiontipo', $consulta[0]->tipo_usuario);
@@ -48,6 +49,18 @@ class LoginController extends Controller
       $request->session()->put('session_correo',$consulta[0]->email);
 
       $sessionusuario = session('sessionusuario');
+
+      // Si la cuenta es de un medico se ponen las mismas sesiones que en el login de medicos
+      if($consulta[0]->tipo_usuario == 'medico'){
+        $medico = Medico::where('id_usuario','=',$consulta[0]->id)->get();
+        if(count($medico) == 1){
+          Session::put('sessionmedico', $medico[0]->nombre . ' ' .$medico[0]->apellido_paterno . ' ' .$medico[0]->apellido_materno);
+          Session::put('sessionnombre', $medico[0]->nombre);
+          Session::put('sessiontipom', $medico[0]->tipo);
+          Session::put('sessionemail', $medico[0]->email);
+          return redirect('perfil');
+        }
+      }
 
       return redirect('principal')->with('sessionusuario',$sessionusuario);
     }else{

@@ -63,11 +63,11 @@
               @csrf
               <div class="fomr-group">
                 <label>Titulo de la consulta:</label>
-                <input type="text" class="form-control" value="{{ $event->paciente }}" name="titulo" readonly="readonly">
+                <input type="text" class="form-control" value="{{ $event->paciente_nombre }} {{ $event->paciente_apellido_paterno }} {{ $event->paciente_apellido_materno }}" name="titulo" readonly="readonly">
               </div>
               <div class="fomr-group">
                 <label>Descripcion de la consulta:</label>
-                <input type="text" class="form-control" value=" {{ $event->observaciones }}" name="descripcion" readonly="readonly">
+                <input type="text" class="form-control" value=" {{ $event->motivo }}" name="descripcion" readonly="readonly">
               </div>
               <div class="fomr-group">
                 <label>Fecha que se realizara la consulta?</label>

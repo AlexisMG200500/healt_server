@@ -17,7 +17,8 @@ class MedicosExport implements FromView, ShouldAutoSize
     public function view(): View
     {
         $medicos = Medico::withTrashed()
-        ->join('municipios','municipios.id','=','medicos.id_municipio')
+        // leftJoin porque el municipio del medico puede venir vacio
+        ->leftJoin('municipios','municipios.id','=','medicos.id_municipio')
         ->join('especialidades','especialidades.id','=','medicos.id_especialidad')
         ->select('medicos.*','especialidades.especialidad','municipios.municipio')->get();
 

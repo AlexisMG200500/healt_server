@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Usuario;
 use App\Models\Municipio;
+use App\Models\TipoSangre;
+use App\Models\Antecedente;
+use App\Models\Consulta;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 use Session;
@@ -23,11 +26,14 @@ class UsuariosController extends Controller
         }
 
         $municipios = Municipio::orderBy('municipio')->get();
+        // Lista de tipos de sangre para el select
+        $tipos_sangre = TipoSangre::orderBy('id')->get();
 
         // return $idesigue;
         return view('login.registro')
             ->with('idesigue',$idesigue)
-            ->with('municipios',$municipios);
+            ->with('municipios',$municipios)
+            ->with('tipos_sangre',$tipos_sangre);
     }
 
     public function guarda_usuarios(Request $request){
@@ -35,10 +41,10 @@ class UsuariosController extends Controller
             'nombre'=>'required|regex:/^[A-Z][A-Z,a-z, ,á,é,í,ó,ú,ü]+$/',
             'apellido_paterno'=> 'required|regex:/^[A-Z][A-Z,a-z, ,á,é,í,ó,ú,ü,ñ]+$/',
             'apellido_materno'=> 'required|regex:/^[A-Z][A-Z,a-z, ,á,é,í,ó,ú,ü,ñ]+$/',
-            'email'=> 'required|email',
-            'edad'=> 'required',
+            'email'=> 'required|email|unique:usuarios,email', // el correo no se puede repetir
+            'fecha_nacimiento'=> 'required', // con esta fecha se calcula la edad
             'telefono'=> 'required|regex:/^[0-9]{10}$/',
-            'tipo_sangre'=>'required',
+            'id_tipo_sangre'=>'required',
             'password'=>'required',
             'id_municipio'=>'required'
         ]);
@@ -48,14 +54,13 @@ class UsuariosController extends Controller
         $usuarios->apellido_paterno = $request->apellido_paterno;
         $usuarios->apellido_materno = $request->apellido_materno;
         $usuarios->fecha_nacimiento = $request->fecha_nacimiento;
-        $usuarios->edad = $request->edad;
         $usuarios->sexo = $request->sexo;
         $usuarios->telefono = $request->telefono;
-        $usuarios->tipo_sangre = $request->tipo_sangre;
+        $usuarios->id_tipo_sangre = $request->id_tipo_sangre;
         $usuarios->email = $request->email;
         $usuarios->password = Hash::make($request->password);
         $usuarios->id_municipio = $request->id_municipio;
-        $usuarios->tipo_usuario = 'administrador'; // por ahora todos son administradores
+        $usuarios->tipo_usuario = 'paciente'; // el registro es para pacientes
         $usuarios->save();
 
         Session::flash('mensaje','Usuario creado');
@@ -67,9 +72,13 @@ class UsuariosController extends Controller
 
     public function consulta_usuarios(Request $request){
         $crit = $request['criterio'];
-        $res = DB::SELECT("SELECT usu.id, usu.nombre, usu.apellido_paterno, usu.apellido_materno, usu.edad, usu.sexo,
-        usu.tipo_sangre, usu.telefono, usu.deleted_at, usu.email FROM usuarios AS usu
-        WHERE (nombre LIKE ? OR apellido_paterno LIKE ? OR apellido_materno LIKE ?)
+        // La edad se calcula con la fecha de nacimiento y el tipo de sangre sale de la tabla tipos_sangre
+        $res = DB::SELECT("SELECT usu.id, usu.nombre, usu.apellido_paterno, usu.apellido_materno,
+        TIMESTAMPDIFF(YEAR, usu.fecha_nacimiento, CURDATE()) AS edad, usu.sexo,
+        ts.tipo AS tipo_sangre, usu.telefono, usu.deleted_at, usu.email FROM usuarios AS usu
+        LEFT JOIN tipos_sangre AS ts ON ts.id = usu.id_tipo_sangre
+        WHERE usu.tipo_usuario = 'paciente'
+        AND (nombre LIKE ? OR apellido_paterno LIKE ? OR apellido_materno LIKE ?)
         ORDER BY apellido_paterno", ['%'.$crit.'%', '%'.$crit.'%', '%'.$crit.'%']);
 
         // return $res;
@@ -90,6 +99,13 @@ class UsuariosController extends Controller
     }
 
     public function borrarusuario($idusuario){
+        // Si el paciente tiene consultas no se puede borrar
+        if(Consulta::withTrashed()->where('id_paciente',$idusuario)->count() > 0){
+            Session::flash('mensajeerror', "No se puede borrar el paciente porque tiene consultas registradas.");
+            return redirect()->back();
+        }
+        // Primero se borra su historial clinico (antecedentes) para que no falle la llave foranea
+        Antecedente::withTrashed()->where('id_paciente',$idusuario)->forceDelete();
         $usuarios = Usuario::withTrashed()->find($idusuario)->forceDelete();
         Session::flash('mensajeerror', "El paciente  ha sido borrado del sistema correctamente.");
         return redirect()->back();
@@ -108,10 +124,13 @@ class UsuariosController extends Controller
         }
 
         $municipios = Municipio::orderBy('municipio')->get();
+        // Lista de tipos de sangre para el select
+        $tipos_sangre = TipoSangre::orderBy('id')->get();
         // return $idesigue;
         return view('pacientes/altapacientes')
             ->with('idesigue',$idesigue)
-            ->with('municipios',$municipios);
+            ->with('municipios',$municipios)
+            ->with('tipos_sangre',$tipos_sangre);
     }
 
     public function guardarusuarios(Request $request){
@@ -119,10 +138,10 @@ class UsuariosController extends Controller
             'nombre'=>'required|regex:/^[A-Z][A-Z,a-z, ,á,é,í,ó,ú,ü]+$/',
             'apellido_paterno'=> 'required|regex:/^[A-Z][A-Z,a-z, ,á,é,í,ó,ú,ü,ñ]+$/',
             'apellido_materno'=> 'required|regex:/^[A-Z][A-Z,a-z, ,á,é,í,ó,ú,ü,ñ]+$/',
-            'email'=> 'required|email',
-            'edad'=> 'required',
+            'email'=> 'required|email|unique:usuarios,email', // el correo no se puede repetir
+            'fecha_nacimiento'=> 'required', // con esta fecha se calcula la edad
             'telefono'=> 'required|regex:/^[0-9]{10}$/',
-            'tipo_sangre'=>'required',
+            'id_tipo_sangre'=>'required',
             'password'=>'required',
             'id_municipio'=>'required'
         ]);
@@ -132,14 +151,13 @@ class UsuariosController extends Controller
         $usuarios->apellido_paterno = $request->apellido_paterno;
         $usuarios->apellido_materno = $request->apellido_materno;
         $usuarios->fecha_nacimiento = $request->fecha_nacimiento;
-        $usuarios->edad = $request->edad;
         $usuarios->sexo = $request->sexo;
         $usuarios->telefono = $request->telefono;
-        $usuarios->tipo_sangre = $request->tipo_sangre;
+        $usuarios->id_tipo_sangre = $request->id_tipo_sangre;
         $usuarios->email = $request->email;
         $usuarios->password = Hash::make($request->password);
         $usuarios->id_municipio = $request->id_municipio;
-        $usuarios->tipo_usuario = 'administrador'; // por ahora todos son administradores
+        $usuarios->tipo_usuario = 'paciente'; // alta de pacientes
         $usuarios->save();
 
         Session::flash('mensaje','Usuario creado');
@@ -150,16 +168,19 @@ class UsuariosController extends Controller
     public function modificausuarios($idusuario){
         $consulta = Usuario::withTrashed()
         ->join('municipios','usuarios.id_municipio', '=', 'municipios.id')
-        ->select('usuarios.id','usuarios.nombre','usuarios.apellido_paterno','usuarios.apellido_materno','usuarios.edad', 'municipios.municipio as m',
-        'usuarios.fecha_nacimiento','usuarios.telefono','usuarios.sexo','usuarios.email','usuarios.password','usuarios.tipo_sangre', 'usuarios.id_municipio')
+        ->select('usuarios.id','usuarios.nombre','usuarios.apellido_paterno','usuarios.apellido_materno', 'municipios.municipio as m',
+        'usuarios.fecha_nacimiento','usuarios.telefono','usuarios.sexo','usuarios.email','usuarios.password','usuarios.id_tipo_sangre', 'usuarios.id_municipio')
         ->where('usuarios.id',$idusuario)
         ->get();
 
         $municipios = Municipio::all();
+        // Lista de tipos de sangre para el select
+        $tipos_sangre = TipoSangre::orderBy('id')->get();
 
         return view('pacientes/modificapacientes')
         ->with('consulta',$consulta[0])
-        ->with('municipios',$municipios);
+        ->with('municipios',$municipios)
+        ->with('tipos_sangre',$tipos_sangre);
     }
 
     public function guardarcambios(Request $request){
@@ -167,10 +188,10 @@ class UsuariosController extends Controller
             'nombre'=>'required|regex:/^[A-Z][A-Z,a-z, ,á,é,í,ó,ú,ü]+$/',
             'apellido_paterno'=> 'required|regex:/^[A-Z][A-Z,a-z, ,á,é,í,ó,ú,ü,ñ]+$/',
             'apellido_materno'=> 'required|regex:/^[A-Z][A-Z,a-z, ,á,é,í,ó,ú,ü,ñ]+$/',
-            'email'=> 'required|email',
-            'edad'=> 'required',
+            'email'=> 'required|email|unique:usuarios,email,'.$request->id, // puede guardar su mismo correo
+            'fecha_nacimiento'=> 'required', // con esta fecha se calcula la edad
             'telefono'=> 'required|regex:/^[0-9]{10}$/',
-            'tipo_sangre'=>'required',
+            'id_tipo_sangre'=>'required',
             'password'=>'required',
             'id_municipio'=>'required'
         ]);
@@ -180,10 +201,9 @@ class UsuariosController extends Controller
         $usuarios->apellido_paterno = $request->apellido_paterno;
         $usuarios->apellido_materno = $request->apellido_materno;
         $usuarios->fecha_nacimiento = $request->fecha_nacimiento;
-        $usuarios->edad = $request->edad;
         $usuarios->sexo = $request->sexo;
         $usuarios->telefono = $request->telefono;
-        $usuarios->tipo_sangre = $request->tipo_sangre;
+        $usuarios->id_tipo_sangre = $request->id_tipo_sangre;
         $usuarios->email = $request->email;
         // Solo se encripta si escribieron una contraseña nueva
         // (si no la cambiaron, llega la misma ya encriptada y se deja igual)
@@ -191,7 +211,7 @@ class UsuariosController extends Controller
             $usuarios->password = Hash::make($request->password);
         }
         $usuarios->id_municipio = $request->id_municipio;
-        $usuarios->tipo_usuario = 'administrador'; // por ahora todos son administradores
+        // No se cambia el tipo_usuario al modificar
         $usuarios->save();
 
         Session::flash('mensaje','Usuario modificado');

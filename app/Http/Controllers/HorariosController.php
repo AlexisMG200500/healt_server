@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\HorarioMedico;
+use App\Models\Medico;
+use Session;
+
+class HorariosController extends Controller
+{
+    // Lista de médicos para elegir de quién ver los horarios
+    public function reportehorarios()
+    {
+        $medicos = Medico::join('especialidades', 'especialidades.id', '=', 'medicos.id_especialidad')
+            ->select('medicos.*', 'especialidades.especialidad')
+            ->orderBy('medicos.id')
+            ->get();
+
+        return view('horarios.reportehorarios')->with('medicos', $medicos);
+    }
+
+    // Lista los horarios de un médico
+    public function horarios($id)
+    {
+        $medico = Medico::where('id', $id)->get();
+
+        $consulta = HorarioMedico::where('id_medico', $id)
+            ->orderBy('dia_semana')
+            ->orderBy('hora_inicio')
+            ->get();
+
+        // nombres de los días (1 = lunes ... 7 = domingo)
+        $dias = [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado', 7 => 'Domingo'];
+
+        return view('horarios.horarios')
+            ->with('medico', $medico[0])
+            ->with('consulta', $consulta)
+            ->with('dias', $dias);
+    }
+
+    // Muestra el formulario de alta de horario para un médico
+    public function altahorario($id)
+    {
+        $medico = Medico::where('id', $id)->get();
+        $dias = [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado', 7 => 'Domingo'];
+
+        return view('horarios.altahorario')
+            ->with('medico', $medico[0])
+            ->with('dias', $dias);
+    }
+
+    // Guarda un horario nuevo
+    public function guardarhorario(Request $request)
+    {
+        $request->validate([
+            'id_medico' => 'required|numeric',
+            'dia_semana' => 'required|integer|between:1,7',
+            'hora_inicio' => 'required',
+            'hora_fin' => 'required|after:hora_inicio',
+        ]);
+
+        $horario = new HorarioMedico;
+        $horario->id_medico = $request->id_medico;
+        $horario->dia_semana = $request->dia_semana;
+        $horario->hora_inicio = $request->hora_inicio;
+        $horario->hora_fin = $request->hora_fin;
+        $horario->save();
+
+        Session::flash('mensaje', "El horario ha sido dado de alta correctamente.");
+        return redirect()->route('horarios', ['id' => $request->id_medico]);
+    }
+
+    // Borra un horario
+    public function borrarhorario($id)
+    {
+        $horario = HorarioMedico::withTrashed()->find($id);
+        $id_medico = $horario->id_medico;
+        $horario->forceDelete();
+
+        Session::flash('mensaje', "El horario ha sido borrado correctamente.");
+        return redirect()->route('horarios', ['id' => $id_medico]);
+    }
+}

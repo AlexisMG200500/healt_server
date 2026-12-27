@@ -11,11 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('prueba', function (Blueprint $table) {
+        // Catálogo de medicamentos (fase 3)
+        Schema::create('medicamentos', function (Blueprint $table) {
             $table->increments('id');
-            $table->string('email', 80);
-            $table->string('password', 80);
+            $table->string('nombre', 100)->comment('Ej. Paracetamol 500 mg');
+            $table->string('presentacion', 50)->comment('Tableta, jarabe, crema, gotas...');
+            $table->decimal('precio', 10, 2)->default(0);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
@@ -24,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('prueba');
+        Schema::dropIfExists('medicamentos');
     }
 };

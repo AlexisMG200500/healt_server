@@ -11,5 +11,5 @@ class Evento extends Model
 
     protected $table = 'eventos';
     protected $primaryKey = 'id';
-    protected $fillable = ['id', 'titulo', 'descripcion', 'fecha', 'created_at', 'updated_at'];
+    protected $fillable = ['id', 'id_medico', 'titulo', 'descripcion', 'fecha_inicio', 'fecha_fin', 'created_at', 'updated_at'];
 }

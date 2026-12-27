@@ -41,10 +41,4 @@
     </div>
 </div>
 </form>
-<style>
-    .required
-    {
-        color: red;
-    }
-</style>
 @endsection

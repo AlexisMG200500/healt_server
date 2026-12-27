@@ -145,6 +145,17 @@
 .observaciones{
     float: left;
 }
+.tablamed{
+    width: 95%;
+    border-collapse: collapse;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 14px;
+}
+.tablamed th, .tablamed td{
+    border-bottom: 1px solid #999999;
+    padding: 4px;
+    text-align: left;
+}
 p{
     font-family: 'Courier New', Courier, monospace;
     font-size: 18px;
@@ -177,10 +188,26 @@ p{
     <div class="padre">
         <img src="../public/img/clinicalogo1.png" height="250" class="fondo">
         <div class="hijo">
-            <p class="medicamento">Medicamento: {{$c->medicamento}}</p>
-            <p class="dosis">Dosis:{{$c->dosis}}</p> <br> <br>
-            <p class="periodo">Periodo: {{$c->periodo}}</p> <br> <br>
-            <p class="observaciones">Observaciones:<br><br> {{$c->observacion}}</p> <br>
+            <!-- Lista de medicamentos de la receta -->
+            <table class="tablamed">
+                <tr>
+                    <th>Medicamento</th>
+                    <th>Cant.</th>
+                    <th>Dosis</th>
+                    <th>Periodo</th>
+                </tr>
+                @foreach($detalles as $d)
+                <tr>
+                    <td>{{$d->medicamento}} ({{$d->presentacion}})</td>
+                    <td>{{$d->cantidad}}</td>
+                    <td>{{$d->dosis}}</td>
+                    <td>{{$d->periodo}}</td>
+                </tr>
+                @endforeach
+            </table>
+            <br>
+            <p class="observaciones">Indicaciones:<br><br> {{$c->indicaciones}}</p> <br><br><br><br>
+            <p class="observaciones">Total a pagar: ${{$c->total}}</p> <br>
         </div> 
         <br><br><br>
 
