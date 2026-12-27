@@ -38,7 +38,7 @@
         <ul class="nav">
         <?php $sessiontipom = session('sessiontipom'); ?>
         <?php $sessiontipou = session('sessiontipo'); ?>
-          @if($sessiontipom=="medico")
+          {{-- Por ahora sin roles: el mismo menu para todos --}}
           <li class="nav-item active">
             <a class="nav-link" href="{{route('reporte_medicos')}}">
               <i class="material-icons">person</i>
@@ -70,40 +70,6 @@
               <p>Encuenta Covid</p>
             </a>
           </li>
-          @else
-          <li class="nav-item active">
-            <a class="nav-link" href="#">
-              <i class="material-icons">person</i>
-              <p>Médicos y consultorios</p>
-            </a>
-          </li>
-          
-          <li class="nav-item active">
-            <a class="nav-link" href="#">
-              <i class="material-icons">content_paste</i>
-              <p>Calendario</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_consultas')}}">
-              <i class="material-icons">dashboard</i>
-              <p>Consultas</p>
-            </a>
-          </li>
-          <!--<li class="nav-item active">
-            <a class="nav-link" href="#">
-              <i class="material-icons">dashboard</i>
-              <p>Encuenta Covid</p>
-            </a>
-          </li> -->
-          <li class="nav-item active">
-            <a class="nav-link" href="{{ route ('encuesta_covid') }}">
-              <i class="material-icons">dashboard</i>
-              <p>Encuesta Covid</p>
-            </a>
-          </li> 
-          
-          @endif
           
           
         </ul>
