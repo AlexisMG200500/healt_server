@@ -109,7 +109,7 @@
                 <div class="form-group">
                   <label class="bmd-label-floating">Seleccione su municipio</label>
                   <select class="custom-select" name="id_municipio">
-                    <option selected="selected" class="txtselect"> Selecciona un municipio</option>
+                    <option selected="selected" class="txtselect" value=""> Selecciona un municipio</option>
                       @foreach ($municipios as $mun)
                         <option value="{{$mun->id}}">{{$mun->municipio}}</option>
                       @endforeach

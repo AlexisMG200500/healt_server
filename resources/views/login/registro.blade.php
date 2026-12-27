@@ -49,7 +49,7 @@
 					<p class="text-danger">{{$errors->first('nombre')}}</ide>
 					@endif
 					<div class="wrap-input100">
-						<input class="input100" type="text" name="nombre" placeholder="Nombre">
+						<input class="input100" type="text" name="nombre" value="{{old('nombre')}}" placeholder="Nombre">
 						<span class="focus-input100"></span>
 						<span class="symbol-input100">
 							<i class="fa fa-user" aria-hidden="true"></i>
@@ -60,7 +60,7 @@
 					<p class="text-danger">{{$errors->first('apellido_paterno')}}</ide>
 					@endif
           			<div class="wrap-input100">
-						<input class="input100" type="text" name="apellido_paterno" placeholder="Apellido paterno">
+						<input class="input100" type="text" name="apellido_paterno" value="{{old('apellido_paterno')}}" placeholder="Apellido paterno">
 						<span class="focus-input100"></span>
 						<span class="symbol-input100">
 							<i class="fa fa-user" aria-hidden="true"></i>
@@ -71,7 +71,7 @@
 					<p class="text-danger">{{$errors->first('apellido_materno')}}</ide>
 					@endif
           			<div class="wrap-input100">
-						<input class="input100" type="text" name="apellido_materno" placeholder="Apellido materno">
+						<input class="input100" type="text" name="apellido_materno" value="{{old('apellido_materno')}}" placeholder="Apellido materno">
 						<span class="focus-input100"></span>
 						<span class="symbol-input100">
 							<i class="fa fa-user" aria-hidden="true"></i>
@@ -82,7 +82,7 @@
 					<p class="text-danger">{{$errors->first('fecha')}}</ide>
 					@endif
           			<div class="wrap-input100">
-					  <input type="date" class="input100" id="fechanacimiento" name="fecha_nacimiento" min="1930-01-01" max="2021-12-31">
+					  <input type="date" class="input100" id="fechanacimiento" name="fecha_nacimiento" value="{{old('fecha_nacimiento')}}" min="1930-01-01" max="2021-12-31">
 						<span class="focus-input100"></span>
 						<span class="symbol-input100">
 							<i class="fa fa-user" aria-hidden="true"></i>
@@ -93,7 +93,7 @@
 					<p class="text-danger">{{$errors->first('edad')}}</ide>
 					@endif
           			<div class="wrap-input100">
-						<input class="input100" type="text" name="edad" id="edad" placeholder="Edad" readonly="readonly">
+						<input class="input100" type="text" name="edad" id="edad" value="{{old('edad')}}" placeholder="Edad" readonly="readonly">
 						<span class="focus-input100"></span>
 						<span class="symbol-input100">
 							<i class="fa fa-user" aria-hidden="true"></i>
@@ -114,6 +114,9 @@
 						</span>
 					</div>
 
+					@if($errors->first('tipo_sangre'))
+					<p class="text-danger">{{$errors->first('tipo_sangre')}}</p>
+					@endif
 					<div class="wrap-input100">
 						<select class="input100" name="tipo_sangre">
 							<option selected="selected" class="txtselect" value=""> Selecciona un tipo de sangre</option>
@@ -136,7 +139,7 @@
 					<p class="text-danger">{{$errors->first('telefono')}}</ide>
 					@endif
           			<div class="wrap-input100">
-						<input class="input100" type="text" name="telefono" placeholder="Ingresa tu telefono.">
+						<input class="input100" type="text" name="telefono" value="{{old('telefono')}}" placeholder="Ingresa tu telefono.">
 						<span class="focus-input100"></span>
 						<span class="symbol-input100">
 							<i class="fa fa-mobile" aria-hidden="true"></i>
@@ -152,7 +155,7 @@
 					<p class="text-danger">{{$errors->first('email')}}</ide>
 					@endif
 					<div class="wrap-input100">
-						<input class="input100" type="text" name="email" placeholder="Correo electrónico">
+						<input class="input100" type="text" name="email" value="{{old('email')}}" placeholder="Correo electrónico">
 						<span class="focus-input100"></span>
 						<span class="symbol-input100">
 							<i class="fa fa-envelope" aria-hidden="true"></i>
@@ -170,9 +173,12 @@
 						</span>
 					</div>
 
+					@if($errors->first('id_municipio'))
+					<p class="text-danger">{{$errors->first('id_municipio')}}</p>
+					@endif
 					<div class="wrap-input100">
 						<select class="input100" name="id_municipio">
-              <option selected="selected" class="txtselect"> Selecciona un municipio</option>
+              <option selected="selected" class="txtselect" value=""> Selecciona un municipio</option>
               @foreach ($municipios as $mun)
                 <option value="{{$mun->id}}">{{$mun->municipio}}</option>
               @endforeach
