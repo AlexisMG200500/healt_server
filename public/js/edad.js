@@ -1,6 +1,6 @@
 // Calcula la edad del paciente con su fecha de nacimiento
-// Necesita los inputs con id="fechanacimiento" y id="edad"
-const fechanacimiento=document.getElementById("fechanacimiento");
+// Necesita los inputs con id="fecha_nacimiento" y id="edad"
+const fechanacimiento=document.getElementById("fecha_nacimiento");
 const edad=document.getElementById("edad");
 
 const calcularEdad=(fechanacimiento)=>{

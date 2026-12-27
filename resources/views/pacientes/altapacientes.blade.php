@@ -57,7 +57,7 @@
               <div class="col-md-3">
                 <div class="form-group">
                   <label class="bmd-label">Fecha de nacimiento</label>
-                  <input type="date" class="form-control" value="{{old('fecha_nacimiento')}}" id="fechanacimiento" name="fecha_nacimiento">
+                  <input type="date" class="form-control" value="{{old('fecha_nacimiento')}}" id="fecha_nacimiento" name="fecha_nacimiento">
                   @if($errors->first('fecha_nacimiento'))
                     <p class="text-danger">{{$errors->first('fecha_nacimiento')}}</p>
                   @endif
