@@ -88,12 +88,18 @@ class ConsultasController extends Controller
         ->get();
 
         $status = Status::orderBy('status','asc')->get();
-
-        // return $status;
         return view('consultas.ver_consulta')->with('consulta',$consulta)->with('status',$status);
     }
 
-    public function modificar_consulta(){
+    public function modificar_consulta($id){
+        $consulta = Consulta::withTrashed()
+        ->join('medicos','consultas.id_medico','=','medicos.id')
+        ->join('status','consultas.id_status','=','status.id')
+        ->join('especialidades','consultas.id_especialidad','=','especialidades.id')
+        ->where('consultas.id','=',$id)
+        ->get();
+        // return $consulta;
+        return view('consultas.modificar_consulta')->with('consulta',$consulta);        
     }
 
 }

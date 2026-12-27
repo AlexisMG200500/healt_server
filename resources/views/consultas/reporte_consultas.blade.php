@@ -96,7 +96,7 @@
                     <td>{{$consulta->status}}</td>
                     <td>
                     
-                              <a href="#"
+                              <a href="{{route('modificar_consulta',$consulta->id)}}"
                               <button type="button" class="btn btn-info btn-sm">Modificar</button>
                               </a>
                               <a href="{{route('activar_consulta',$consulta->id)}}"
