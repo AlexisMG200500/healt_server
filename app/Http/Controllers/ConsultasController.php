@@ -50,12 +50,50 @@ class ConsultasController extends Controller
     }
 
     public function reporte_consultas(){
-        $consultas = Consulta::join('especialidades','consultas.id_especialidad','=','especialidades.id')
+        $consultas = Consulta::withTrashed()
+        ->join('especialidades','consultas.id_especialidad','=','especialidades.id')
         ->join('medicos','consultas.id_medico','=','medicos.id')
         ->join('status','consultas.id_status','=','status.id')
         ->get();
         // return $consultas;
         return view('consultas.reporte_consultas')->with('consultas',$consultas);
+    }
+
+    public function desactivar_consulta($id){
+        $consulta = Consulta::find($id);
+        $consulta->delete();
+        Session::flash('mensajedesactiva','La consulta ha sido desactivada');
+        return redirect()->route('reporte_consultas');
+    }
+
+    public function activar_consulta($id){
+        $consulta = Consulta::withTrashed()->where('id','=',$id)->restore();
+        Session::flash('mensaje','La consulta se ha restaruado');
+        return redirect()->route('reporte_consultas');
+
+    }
+
+    public function borrar_consulta($id){
+        $consulta = Consulta::withTrashed()->where('id','=',$id)->forceDelete();
+        Session::flash('mensajeborrar','La consulta se ha restaruado');
+        return redirect()->route('reporte_consultas');
+    }
+
+    public function ver_consulta($id){
+        $consulta = Consulta::withTrashed()
+        ->join('medicos','consultas.id_medico','=','medicos.id')
+        ->join('status','consultas.id_status','=','status.id')
+        ->join('especialidades','consultas.id_especialidad','=','especialidades.id')
+        ->where('consultas.id','=',$id)
+        ->get();
+
+        $status = Status::orderBy('status','asc')->get();
+
+        // return $status;
+        return view('consultas.ver_consulta')->with('consulta',$consulta)->with('status',$status);
+    }
+
+    public function modificar_consulta(){
     }
 
 }

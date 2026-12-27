@@ -99,20 +99,19 @@
                               <a href="#"
                               <button type="button" class="btn btn-info btn-sm">Modificar</button>
                               </a>
-                              <a href="#"
+                              <a href="{{route('activar_consulta',$consulta->id)}}"
                               <button type="button" class="btn btn-success btn-sm">Activar</button>
                               <?php $sessiontipou = session('sessiontipo'); ?>
                               
+                              <a href="{{route('borrar_consulta',$consulta->id)}}"
                               <button type="button" class="btn btn-danger btn-sm">Borrar</button>
-                              </a>
-                              
-                              
-                      
-                              <a href="#"
+                              </a>                                                            
+
+                              <a href="{{route('desactivar_consulta',$consulta->id)}}"
                               <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
                               </a>
                               
-                              <a href="#"
+                              <a href="{{route('ver_consulta',$consulta->id)}}"
                               <button type="button" class="btn btn-success btn-sm">Ver consulta</button>
                               </a>
                              
