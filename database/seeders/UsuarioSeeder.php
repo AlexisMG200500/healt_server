@@ -28,7 +28,7 @@ class UsuarioSeeder extends Seeder
                 'tipo_sangre' => $tiposSangre[$i],
                 'email' => 'usuario'.($i + 1).'@health.com',
                 'password' => $password,
-                'tipo_usuario' => 'usuario',
+                'tipo_usuario' => 'administrador',
                 'id_municipio' => $i + 1,
             ]);
         }

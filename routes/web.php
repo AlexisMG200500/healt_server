@@ -36,13 +36,14 @@ Route::get('medicos_export',[LoginMedicosController::class,'medicos_export'])->n
 
 
 // ! consultas
+Route::get('reporte_consultas', [ConsultasController::class,'reporte_consultas'])->name('reporte_consultas');
 Route::get('consulta_alta/{id}', [ConsultasController::class,'consulta_alta'])->name('consulta_alta');
 Route::post('consulta_guardar', [ConsultasController::class,'consulta_guardar'])->name('consulta_guardar');
 
-
-    Route::name('Calendar/event')->get('Calendar/event',[EventosController::class, 'index']);
-    Route::name('Calendar/event')->get('Calendar/event/{month}',[EventosController::class, 'index_month']);
-    Route::name('Evento/details')->get('Evento/details/{idconsulta}',[EventosController::Class, 'details']);
-    Route::name('/Evento/index')->get('Evento/index',[EventosController::class, 'index']);
-    Route::name('Evento/index')->get('Evento/index/{month}',[EventosController::class, 'index_month']);
-    Route::name('Evento/calendario')->post('Evento/calendario',[EventosController::class, 'calendario']);
+// ! Calendario
+Route::name('Calendar/event')->get('Calendar/event',[EventosController::class, 'index']);
+Route::name('Calendar/event')->get('Calendar/event/{month}',[EventosController::class, 'index_month']);
+Route::name('Evento/details')->get('Evento/details/{idconsulta}',[EventosController::Class, 'details']);
+Route::name('/Evento/index')->get('Evento/index',[EventosController::class, 'index']);
+Route::name('Evento/index')->get('Evento/index/{month}',[EventosController::class, 'index_month']);
+Route::name('Evento/calendario')->post('Evento/calendario',[EventosController::class, 'calendario']);
