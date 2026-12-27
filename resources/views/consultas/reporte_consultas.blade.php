@@ -77,7 +77,7 @@
                 <th> Clave </th>
                 <th> Fecha </th>
                 <th> Paciente </th>
-                <th> Hora </th>
+                
                 <th> Área </th>
                 <th> Médico </th>
                 <th> Estatus </th>
@@ -88,9 +88,8 @@
                 @foreach($consultas as $consulta)
                   <tr>
                     <td>{{$consulta->id}}</td>
-                    <td>{{$consulta->fecha_consulta}}</td>
-                    <td>{{$consulta->paciente}}</td>
-                    <td>{{$consulta->hora_consulta}}</td>
+                    <td>{{$consulta->fecha}}</td>
+                    <td>{{$consulta->paciente}}</td>                    
                     <td>{{$consulta->especialidad}}</td>
                     <td>{{$consulta->nombre}} {{$consulta->apellido_paterno}} {{$consulta->apellido_materno}}</td>
                     <td>{{$consulta->status}}</td>
