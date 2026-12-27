@@ -21,7 +21,12 @@ class RecetasController extends Controller
     }
 
     // Formulario para dar de alta una receta
-    public function vistareceta(){
+    public function vista_receta(){
+        // Roles: solo el administrador o el medico
+        if(!in_array(session('sessiontipo'), ['administrador','medico'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         // Buscamos la ultima receta para mostrar el numero que sigue
         $consulta = Receta::withTrashed()->orderBy('id','DESC')->take(1)->get();
 
@@ -39,13 +44,17 @@ class RecetasController extends Controller
         ->select('consultas.*','usuarios.nombre as paciente','usuarios.apellido_paterno as paciente_paterno',
         'medicos.nombre as medico','medicos.apellido_paterno as medico_paterno',
         'medicos.precio_consulta as precio_consulta','status.status as status')
-        ->orderBy('consultas.id','desc')
-        ->get();
+        ->orderBy('consultas.id','desc');
+        // el medico solo hace recetas de sus consultas
+        if(session('sessiontipo') == 'medico'){
+            $consultas = $consultas->where('consultas.id_medico','=',session('sessionidmedico'));
+        }
+        $consultas = $consultas->get();
 
         // Catalogo de medicamentos activos para los select
         $medicamentos = Medicamento::orderBy('nombre','asc')->get();
 
-        return view('recetas.altarecetas')
+        return view('recetas.alta_recetas')
         ->with('idreceta',$idesigue)
         ->with('consultas',$consultas)
         ->with('medicamentos',$medicamentos);
@@ -54,6 +63,11 @@ class RecetasController extends Controller
     // Guarda la receta y despues sus medicamentos (detalles)
     public function guardar_receta(Request $request)
     {
+        // Roles: solo el administrador o el medico
+        if(!in_array(session('sessiontipo'), ['administrador','medico'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $request->validate([
             'consulta'=>'required',
             'txtfecha'=>'required',
@@ -122,6 +136,11 @@ class RecetasController extends Controller
     // Reporte de todas las recetas
     public function reporte_recetas()
     {
+        // Roles: solo el administrador o el medico o el paciente
+        if(!in_array(session('sessiontipo'), ['administrador','medico','paciente'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $consulta = Receta::join('consultas','recetas.id_consulta','=','consultas.id')
         ->join('usuarios','consultas.id_paciente','=','usuarios.id')
         ->join('medicos','consultas.id_medico','=','medicos.id')
@@ -129,14 +148,26 @@ class RecetasController extends Controller
         ->leftJoin('pagos','pagos.id_receta','=','recetas.id')
         ->select('recetas.*','usuarios.nombre as paciente','usuarios.apellido_paterno as paciente_paterno',
         'medicos.nombre as medico','medicos.apellido_paterno as medico_paterno','pagos.id as id_pago')
-        ->orderBy('recetas.id','desc')
-        ->get();
-        return view('recetas.reporterecetas')
+        ->orderBy('recetas.id','desc');
+        // Solo sus datos: el paciente ve sus recetas y el medico las de sus consultas
+        if(session('sessiontipo') == 'paciente'){
+            $consulta = $consulta->where('consultas.id_paciente','=',session('sessionidusuario'));
+        }
+        if(session('sessiontipo') == 'medico'){
+            $consulta = $consulta->where('consultas.id_medico','=',session('sessionidmedico'));
+        }
+        $consulta = $consulta->get();
+        return view('recetas.reporte_recetas')
         ->with('consulta',$consulta);
     }
 
     // Borra la receta definitivamente (sus medicamentos se borran en cascada)
-    public function borrarreceta($idreceta){
+    public function borrar_receta($idreceta){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         // Si la receta ya tiene un pago no se puede borrar
         $pagos = Pago::withTrashed()->where('id_receta', $idreceta)->get();
         if (count($pagos) > 0) {
@@ -149,7 +180,12 @@ class RecetasController extends Controller
     }
 
     // PDF con todas las recetas
-    public function getPdfRecetas(){
+    public function recetas_pdf(){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         set_time_limit(300);
         $pdfrecetas = Receta::join('consultas','recetas.id_consulta','=','consultas.id')
         ->join('usuarios','consultas.id_paciente','=','usuarios.id')
@@ -163,22 +199,43 @@ class RecetasController extends Controller
     }
 
     // Excel con todas las recetas
-    public function exportrecetas(){
+    public function recetas_export(){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         return $this->excel->download(new RecetasExport, 'Recetas.xlsx');
     }
 
     // ---------------------------------IMPRIMIR RECETA CON ID---------------------------------
-    public function unicareceta($idreceta)
+    public function receta_pdf($idreceta)
     {
+        // Roles: solo el administrador o el medico o el paciente
+        if(!in_array(session('sessiontipo'), ['administrador','medico','paciente'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         set_time_limit(300);
         $receta = Receta::join('consultas','recetas.id_consulta','=','consultas.id')
         ->join('usuarios','consultas.id_paciente','=','usuarios.id')
         ->join('medicos','consultas.id_medico','=','medicos.id')
         ->select('recetas.*','usuarios.nombre as paciente','usuarios.apellido_paterno as paciente_paterno',
         'usuarios.apellido_materno as paciente_materno','medicos.nombre as medico',
-        'medicos.apellido_paterno as medico_paterno','medicos.apellido_materno as medico_materno')
+        'medicos.apellido_paterno as medico_paterno','medicos.apellido_materno as medico_materno',
+        'consultas.id_paciente','consultas.id_medico')
         ->where('recetas.id','=',$idreceta)
         ->get();
+
+        // Solo sus datos: el paciente solo sus recetas y el medico las de sus consultas
+        if(session('sessiontipo') == 'paciente' and count($receta) > 0 and $receta[0]->id_paciente != session('sessionidusuario')){
+            Session::flash('mensajeerror', 'No tienes permiso para ver ese registro.');
+            return redirect('reporte_recetas');
+        }
+        if(session('sessiontipo') == 'medico' and count($receta) > 0 and $receta[0]->id_medico != session('sessionidmedico')){
+            Session::flash('mensajeerror', 'No tienes permiso para ver ese registro.');
+            return redirect('reporte_recetas');
+        }
 
         // Medicamentos de la receta
         $detalles = RecetaDetalle::join('medicamentos','receta_detalles.id_medicamento','=','medicamentos.id')

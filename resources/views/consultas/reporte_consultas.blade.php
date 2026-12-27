@@ -13,12 +13,14 @@
         <div>
         
           
+          {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
           <a href="{{route('consultas_pdf')}}">
             <img src="{{ asset('pdf.png') }}" width="55" height="55" style="float: right"/>
           </a>
           <a href="{{route('consultas_export')}}">
             <img src="{{ asset('excel.png') }}" width="55" height="55" style="float: right"/>
           </a> 
+          @endif
           
           
         </div>
@@ -58,9 +60,12 @@
                     <td>{{$consulta->status}}</td>
                     <td>
                     
+                              {{-- Roles --}} @if(in_array(session('sessiontipo'), ['administrador','medico']))
                               <a href="{{route('modificar_consulta',$consulta->id)}}"
                               <button type="button" class="btn btn-info btn-sm">Modificar</button>
                               </a>
+                              @endif
+                              {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
                               <a href="{{route('activar_consulta',$consulta->id)}}"
                               <button type="button" class="btn btn-success btn-sm">Activar</button>
                               <?php $sessiontipou = session('sessiontipo'); ?>
@@ -72,6 +77,7 @@
                               <a href="{{route('desactivar_consulta',$consulta->id)}}"
                               <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
                               </a>
+                              @endif
                               
                               <a href="{{route('ver_consulta',$consulta->id)}}"
                               <button type="button" class="btn btn-success btn-sm">Ver consulta</button>

@@ -15,6 +15,11 @@ class EncuestaController extends Controller
     // Muestra la encuesta (si no hay paciente en sesión se manda la lista de usuarios para elegir)
     public function encuesta_covid ()
     {
+        // Roles: solo el administrador o el paciente
+        if(!in_array(session('sessiontipo'), ['administrador','paciente'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         // Solo los pacientes
         $usuarios = Usuario::where('tipo_usuario', 'paciente')->orderBy('nombre')->get();
         // Preguntas activas (sin las desactivadas) ordenadas por orden
@@ -28,6 +33,11 @@ class EncuestaController extends Controller
     // Guarda las respuestas de la encuesta
     public function guardar_encuesta(Request $request)
     {
+        // Roles: solo el administrador o el paciente
+        if(!in_array(session('sessiontipo'), ['administrador','paciente'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         // Todas las preguntas activas deben contestarse con si o no
         $preguntas = Pregunta::orderBy('orden')->get();
         $reglas = ['id_usuario' => 'required|numeric'];
@@ -37,7 +47,7 @@ class EncuestaController extends Controller
         $request->validate($reglas);
 
         // Si el paciente inició sesión se usa su id, si no el que se eligió en la lista
-        if (session('sessionidusuario') != '') {
+        if (session('sessiontipo') == 'paciente') {
             $idusuario = session('sessionidusuario');
         } else {
             $idusuario = $request->id_usuario;
@@ -77,6 +87,11 @@ class EncuestaController extends Controller
     // Lista las encuestas con el nombre del paciente
     public function reporte_encuestas()
     {
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $consulta = EncuestaCovid::join('usuarios', 'encuestas_covid.id_usuario', '=', 'usuarios.id')
             ->leftJoin('respuestas', 'encuestas_covid.id', '=', 'respuestas.id_encuesta')
             ->select('encuestas_covid.id', 'encuestas_covid.fecha', 'encuestas_covid.resultado', 'usuarios.nombre', 'usuarios.apellido_paterno', 'usuarios.apellido_materno',
@@ -91,6 +106,11 @@ class EncuestaController extends Controller
     // Detalle de una encuesta: cada pregunta con su respuesta
     public function ver_encuesta($id)
     {
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $consulta = EncuestaCovid::join('usuarios', 'encuestas_covid.id_usuario', '=', 'usuarios.id')
             ->select('encuestas_covid.*', 'usuarios.nombre', 'usuarios.apellido_paterno', 'usuarios.apellido_materno')
             ->where('encuestas_covid.id', $id)
@@ -111,6 +131,11 @@ class EncuestaController extends Controller
     // Borra una encuesta (sus respuestas se borran en cascada)
     public function borrar_encuesta($id)
     {
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $encuesta = EncuestaCovid::find($id);
         $encuesta->delete();
 

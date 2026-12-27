@@ -46,11 +46,11 @@
       <div class="row header-calendar"  >
 
         <div class="col" style="display: flex; justify-content: space-between; padding: 10px;">
-          <a  href="{{ asset('/Calendar/event/') }}/<?= $data['last']; ?>" style="margin:10px;">
+          <a  href="{{ asset('/calendario_mes/') }}/<?= $data['last']; ?>" style="margin:10px;">
             <i class="fas fa-chevron-circle-left" style="font-size:30px;color:white;"></i>
           </a>
           <h2 style="font-weight:bold;margin:10px;"><?= $mespanish; ?> <small><?= $data['year']; ?></small></h2>
-          <a  href="{{ asset('/Calendar/event/') }}/<?= $data['next']; ?>" style="margin:10px;">
+          <a  href="{{ asset('/calendario_mes/') }}/<?= $data['next']; ?>" style="margin:10px;">
             <i class="fas fa-chevron-circle-right" style="font-size:30px;color:white;"></i>
           </a>
         </div>
@@ -76,8 +76,8 @@
               {{ $dayweek['dia']  }}
               <!-- evento -->
               @foreach  ($dayweek['consulta'] as $event) 
-                  <a class="badge badge-primary" href="{{ asset('/Evento/details/') }}/{{ $event->id }}">
-                    {{ $event->paciente_nombre }} {{ $event->paciente_apellido_paterno }} <br>
+                  <a class="badge badge-primary" href="{{ asset('/evento_detalles/') }}/{{ $event->id }}">
+                    {{ $event->paciente_nombre }} {{ $event->paciente_apellido_paterno }} {{ $event->paciente_apellido_materno }} <br>
                     {{ \Carbon\Carbon::parse($event->fecha)->format('d/m/Y') }} <br>
                     {{ \Carbon\Carbon::parse($event->fecha)->format('H:i') }}
                   </a>

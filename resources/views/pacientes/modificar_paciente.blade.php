@@ -10,7 +10,7 @@
           <p class="card-category">Completa este formulario</p>
         </div>
         <div class="card-body">
-          <form action="{{ route ('guardarcambios')}}" method="POST" enctype = 'multipart/form-data'>
+          <form action="{{ route ('guardar_cambios_paciente')}}" method="POST" enctype = 'multipart/form-data'>
             {{csrf_field()}}
             <div class="row">
               <div class="col-md-2">

@@ -71,7 +71,7 @@
                   <div class="form-group">
                     <label class="bmd-label-floating">Paciente:</label>
                     <?php $sessionidusuario = session('sessionidusuario'); ?>
-                    @if($sessionidusuario)
+                    @if(session('sessiontipo') == 'paciente')
                       {{-- el paciente que inicio sesion --}}
                       <input type="text" class="form-control" value="{{$sessionnombre}}" readonly="readonly">
                     @else

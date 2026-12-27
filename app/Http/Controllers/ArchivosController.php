@@ -11,6 +11,11 @@ use Session;
 class ArchivosController extends Controller
 {
     public function archivo_guardar(Request $request){
+        // Roles: solo el administrador o el medico
+        if(!in_array(session('sessiontipo'), ['administrador','medico'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $request->validate([
             'id_consulta' => 'required|numeric',
             'archivo' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
@@ -30,6 +35,11 @@ class ArchivosController extends Controller
     }
 
     public function archivo_borrar($id){
+        // Roles: solo el administrador o el medico
+        if(!in_array(session('sessiontipo'), ['administrador','medico'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $archivo = Archivo::find($id);
         // primero se borra el archivo del disco y luego el registro
         Storage::disk('public')->delete($archivo->ruta);

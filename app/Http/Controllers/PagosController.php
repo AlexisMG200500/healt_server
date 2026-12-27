@@ -12,8 +12,13 @@ use PDF;
 class PagosController extends Controller
 {
     // Lista todos los pagos con su receta, paciente y cupón
-    public function reportepagos()
+    public function reporte_pagos()
     {
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $consulta = Pago::join('recetas', 'pagos.id_receta', '=', 'recetas.id')
             ->join('consultas', 'recetas.id_consulta', '=', 'consultas.id')
             ->join('usuarios', 'consultas.id_paciente', '=', 'usuarios.id')
@@ -24,12 +29,17 @@ class PagosController extends Controller
             ->orderBy('pagos.id', 'desc')
             ->get();
 
-        return view('pagos.reportepagos')->with('consulta', $consulta);
+        return view('pagos.reporte_pagos')->with('consulta', $consulta);
     }
 
     // Formulario para pagar una receta
-    public function altapago($id_receta)
+    public function alta_pago($id_receta)
     {
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         // Si la receta ya está pagada no se vuelve a pagar
         $pagado = Pago::where('id_receta', $id_receta)->get();
         if (count($pagado) > 0) {
@@ -44,12 +54,17 @@ class PagosController extends Controller
             ->where('recetas.id', $id_receta)
             ->get();
 
-        return view('pagos.altapago')->with('receta', $receta[0]);
+        return view('pagos.alta_pago')->with('receta', $receta[0]);
     }
 
     // Guarda el pago y, si trae cupón, aplica el descuento y lo marca como usado
-    public function guardarpago(Request $request)
+    public function guardar_pago(Request $request)
     {
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $request->validate([
             'id_receta' => 'required|numeric|exists:recetas,id',
             'metodo' => 'required|in:efectivo,tarjeta,transferencia',
@@ -120,12 +135,17 @@ class PagosController extends Controller
         }
 
         Session::flash('mensaje', "El pago de la receta $request->id_receta se guardó correctamente.");
-        return redirect()->route('reportepagos');
+        return redirect()->route('reporte_pagos');
     }
 
     // Borra el pago y, si tenía cupón, lo deja libre otra vez
-    public function borrarpago($id)
+    public function borrar_pago($id)
     {
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $pago = Pago::withTrashed()->find($id);
 
         if ($pago->id_cupon != null) {
@@ -138,12 +158,17 @@ class PagosController extends Controller
         $pago->forceDelete();
 
         Session::flash('mensaje', "El pago ha sido borrado del sistema correctamente.");
-        return redirect()->route('reportepagos');
+        return redirect()->route('reporte_pagos');
     }
 
     // Comprobante en PDF de un pago
-    public function pdfpago($id)
+    public function pago_pdf($id)
     {
+        // Roles: solo el administrador o el paciente
+        if(!in_array(session('sessiontipo'), ['administrador','paciente'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         set_time_limit(300);
         $pago = Pago::join('recetas', 'pagos.id_receta', '=', 'recetas.id')
             ->join('consultas', 'recetas.id_consulta', '=', 'consultas.id')
@@ -153,9 +178,15 @@ class PagosController extends Controller
             ->select('pagos.*', 'usuarios.nombre as paciente', 'usuarios.apellido_paterno as paciente_paterno',
                 'usuarios.apellido_materno as paciente_materno', 'medicos.nombre as medico',
                 'medicos.apellido_paterno as medico_paterno', 'cupones.codigo as cupon',
-                'cupones.porcentaje as porcentaje')
+                'cupones.porcentaje as porcentaje', 'consultas.id_paciente')
             ->where('pagos.id', $id)
             ->get();
+
+        // Solo sus datos: el paciente solo ve sus pagos
+        if (session('sessiontipo') == 'paciente' and count($pago) > 0 and $pago[0]->id_paciente != session('sessionidusuario')) {
+            Session::flash('mensajeerror', 'No tienes permiso para ver ese registro.');
+            return redirect('principal');
+        }
 
         $pdf = PDF::loadView('pagos.pago_pdf', compact('pago'));
         return $pdf->stream('Pago.pdf');

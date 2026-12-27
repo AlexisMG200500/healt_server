@@ -6,7 +6,7 @@
                     <h1>REPORTE PREGUNTAS ENCUESTA COVID</h1>
                      <br>
                   <div align="left">
-                    <a href="{{route('altapregunta')}}"><button type="button" class="btn btn-success" >Nueva pregunta</button></a>
+                    <a href="{{route('alta_pregunta')}}"><button type="button" class="btn btn-success" >Nueva pregunta</button></a>
 
 
                   @include('partials.mensajes')
@@ -30,18 +30,18 @@
                 <td>{{$c->pregunta}}</td>
 
                <td>
-                <a href="{{route('modificapregunta',['id'=>$c->id])}}">
+                <a href="{{route('modificar_pregunta',['id'=>$c->id])}}">
                   <button type="button" class="btn btn-info">Modificar</button>
                 </a>
                  @if($c->deleted_at)
-                <a href="{{route('activapregunta',['id'=>$c->id])}}">
+                <a href="{{route('activar_pregunta',['id'=>$c->id])}}">
                   <button type="button" class="btn btn-warning">Activar</button>
                 </a>
-                <a href="{{route('borrarpregunta',['id'=>$c->id])}}">
+                <a href="{{route('borrar_pregunta',['id'=>$c->id])}}">
                   <button type="button" class="btn btn-danger">Borrar</button>
                 </a>
                 @else
-                <a href="{{route('desactivapregunta',['id'=>$c->id])}}">
+                <a href="{{route('desactivar_pregunta',['id'=>$c->id])}}">
                   <button type="button" class="btn btn-danger">Desactivar</button>
                 </a>
                 @endif

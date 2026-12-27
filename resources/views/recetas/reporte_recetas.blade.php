@@ -14,15 +14,19 @@
         <div>
         </div>
         <div>
-        <a href="{{route('exportrecetas')}}">
+        {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+        <a href="{{route('recetas_export')}}">
                         <img src="{{ asset('excel.png') }}" width="55" height="55" style="float: right" />
                     </a>
-          <a href="{{route('pdfrecetas')}}">
+          <a href="{{route('recetas_pdf')}}">
                           <img src="{{ asset('pdf.png') }}" width="55" height="55" style="float: right" />
                       </a>
-          <a href="{{route ('vistareceta')}}">
+        @endif
+          {{-- Roles --}} @if(in_array(session('sessiontipo'), ['administrador','medico']))
+          <a href="{{route ('vista_receta')}}">
               <button type="submit" class="btn btn-primary pull-right">Nueva receta</button>
             </a>
+          @endif
         </div>
         <div class="col-md-8">
                     <div class="busqueda">
@@ -60,19 +64,23 @@
                     <td>{{$c->indicaciones}} </td>
                     <td>${{$c->total}}</td>
                     <td>
-                              <a href="{{route('unicareceta',['idreceta'=>$c->id])}}">
+                              <a href="{{route('receta_pdf',['idreceta'=>$c->id])}}">
                               <button type="button" class="btn btn-success btn-sm">Imprimir Receta</button>
                               </a>
-                              <a href="{{route('borrarreceta',['idreceta'=>$c->id])}}">
+                              {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+                              <a href="{{route('borrar_receta',['idreceta'=>$c->id])}}">
                               <button type="button" class="btn btn-danger btn-sm">Borrar</button>
                               </a>
+                              @endif
                               {{-- Pago de la receta --}}
                               @if($c->id_pago)
                               <span class="badge badge-success">Pagada</span>
                               @else
-                              <a href="{{route('altapago',['id_receta'=>$c->id])}}">
+                              {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+                              <a href="{{route('alta_pago',['id_receta'=>$c->id])}}">
                               <button type="button" class="btn btn-primary btn-sm">Pagar</button>
                               </a>
+                              @endif
                               @endif
                               
                               

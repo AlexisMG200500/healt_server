@@ -74,7 +74,7 @@
                     <div class="dropdown-menu" aria-labelledby="#">
                         <a class="dropdown-item" href="{{route('login_medico')}}"><span class="item-text">Médico</span></a>
                         <div class="dropdown-items-divide-hr"></div>
-                        <a class="dropdown-item" href="{{route('vistalogin')}}"><span class="item-text">Paciente</span></a>
+                        <a class="dropdown-item" href="{{route('vista_login')}}"><span class="item-text">Paciente</span></a>
                     </div>
                 </li>
                 <!-- end of dropdown menu -->

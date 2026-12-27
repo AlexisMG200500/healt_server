@@ -22,6 +22,6 @@ class RecetasExport implements FromView, ShouldAutoSize
         'medicos.nombre as medico','medicos.apellido_paterno as medico_paterno')
         ->get();
 
-        return view('recetas.exportrecetas')->with('recetas',$recetas);
+        return view('recetas.recetas_export')->with('recetas',$recetas);
     }
 }

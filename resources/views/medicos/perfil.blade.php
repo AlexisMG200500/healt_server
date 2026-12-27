@@ -89,12 +89,14 @@
                     <h4 class="card-title ">Reporte pacientes</h4>
                 </div>
                 <div>
+                    {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
                     <a href="{{route('pacientes_export')}}">
                         <img src="{{ asset('excel.png') }}" width="55" height="55" style="float: right" />
                     </a>
                     <a href="{{route('pacientes_pdf')}}">
                         <img src="{{ asset('pdf.png') }}" width="55" height="55" style="float: right" />
                     </a>
+                    @endif
                     <a href="#">
                         <button type="submit" class="btn btn-primary pull-right">Recetas</button>
                     </a>
@@ -137,20 +139,26 @@
                                     <td>{{$u->email}}</td>
 
                                     <td>
+                                        {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
                                         <a href="{{route('modificar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-info btn-sm">Modificar</button>
                                         </a>
+                                        @endif
                                         @if($u->deleted_at)
+                                        {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
                                         <a href="{{route('activar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-success btn-sm">Activar</button>
                                         </a>
                                         <a href="{{route('eliminar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-danger btn-sm">Eliminar</button>
                                         </a>
+                                        @endif
                                         @else
+                                        {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
                                         <a href="{{route('desactivar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
                                         </a>
+                                        @endif
                                         @endif
                                 </tr>
                                 @endforeach

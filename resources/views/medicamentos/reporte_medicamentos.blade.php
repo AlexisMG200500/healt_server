@@ -5,7 +5,9 @@
                     <h1>REPORTE MEDICAMENTOS</h1>
                      <br>
                   <div align="left">
-                    <a href="{{route('altamedicamento')}}"><button type="button" class="btn btn-success" >Nuevo medicamento</button></a>
+                    {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+                    <a href="{{route('alta_medicamento')}}"><button type="button" class="btn btn-success" >Nuevo medicamento</button></a>
+                    @endif
                   </div>
 
                   <!-- Buscador sencillo -->
@@ -34,20 +36,26 @@
                 <td>{{$c->presentacion}}</td>
                 <td>${{$c->precio}}</td>
                <td>
-                <a href="{{route('modificamedicamento',['id'=>$c->id])}}">
+                {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+                <a href="{{route('modificar_medicamento',['id'=>$c->id])}}">
                   <button type="button" class="btn btn-info">Modificar</button>
                 </a>
+                @endif
                  @if($c->deleted_at)
-                <a href="{{route('activamedicamento',['id'=>$c->id])}}">
+                {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+                <a href="{{route('activar_medicamento',['id'=>$c->id])}}">
                   <button type="button" class="btn btn-warning">Activar</button>
                 </a>
-                <a href="{{route('borrarmedicamento',['id'=>$c->id])}}">
+                <a href="{{route('borrar_medicamento',['id'=>$c->id])}}">
                   <button type="button" class="btn btn-danger">Borrar</button>
                 </a>
+                @endif
                 @else
-                <a href="{{route('desactivamedicamento',['id'=>$c->id])}}">
+                {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+                <a href="{{route('desactivar_medicamento',['id'=>$c->id])}}">
                   <button type="button" class="btn btn-danger">Desactivar</button>
                 </a>
+                @endif
                 @endif
                </td>
              </tr>

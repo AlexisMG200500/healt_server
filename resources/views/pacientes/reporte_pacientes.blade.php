@@ -11,15 +11,17 @@
                     <h4 class="card-title ">Reporte pacientes</h4>
                 </div>
                 <div>
+                    {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
                     <a href="{{route('pacientes_export')}}">
                         <img src="{{ asset('excel.png') }}" width="55" height="55" style="float: right" />
                     </a>
                     <a href="{{route('pacientes_pdf')}}">
                         <img src="{{ asset('pdf.png') }}" width="55" height="55" style="float: right" />
                     </a>
-                    <a href="{{route('altapacientes')}}">
+                    <a href="{{route('alta_pacientes')}}">
                         <button type="submit" class="btn btn-primary pull-right">Nuevo paciente</button>
                     </a>
+                    @endif
                 </div>
 
                 <div class="col-md-8">
@@ -59,24 +61,30 @@
                                     <td>{{$c->email}}</td>
 
                                     <td>
-                                        <a href="{{route('modificausuarios',['idusuario'=>$c->id])}}">
+                                        {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+                                        <a href="{{route('modificar_paciente',['idusuario'=>$c->id])}}">
                                             <button type="button" class="btn btn-info btn-sm">Modificar</button>
                                         </a>
+                                        @endif
                                         {{-- Historial clinico del paciente --}}
                                         <a href="{{route('antecedentes',['id_paciente'=>$c->id])}}">
                                             <button type="button" class="btn btn-primary btn-sm">Historial</button>
                                         </a>
                                         @if($c->deleted_at)
-                                        <a href="{{route('activausuario',['idusuario'=>$c->id])}}">
+                                        {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+                                        <a href="{{route('activar_paciente',['idusuario'=>$c->id])}}">
                                             <button type="button" class="btn btn-success btn-sm">Activar</button>
                                         </a>
-                                        <a href="{{route('borrarusuario',['idusuario'=>$c->id])}}">
+                                        <a href="{{route('borrar_paciente',['idusuario'=>$c->id])}}">
                                             <button type="button" class="btn btn-danger btn-sm">Eliminar</button>
                                         </a>
+                                        @endif
                                         @else
-                                        <a href="{{route('desactivausuario',['idusuario'=>$c->id])}}">
+                                        {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+                                        <a href="{{route('desactivar_paciente',['idusuario'=>$c->id])}}">
                                             <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
                                         </a>
+                                        @endif
                                         @endif
                                 </tr>
                                 @endforeach

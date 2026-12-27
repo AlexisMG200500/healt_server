@@ -60,6 +60,7 @@
         
 
         <div>
+          {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
           <a href="{{route('medicos_export')}}">
             <img src="{{ asset('excel.png') }}" width="55" height="55" style="float: right"/>
           </a>
@@ -69,6 +70,7 @@
           <a href="{{route('alta_medicos')}}">
             <button type="submit" class="btn btn-primary pull-right">Nuevo medico</button>
           </a>
+          @endif
         </div>
         <div>
 
@@ -120,28 +122,36 @@
 
 
                     <td>
+                             {{-- Roles --}} @if(in_array(session('sessiontipo'), ['administrador','paciente']))
                              <a href="{{route('consulta_alta',$medico->id)}}">
                                 <button type="button"  class="btn btn-info btn-sm">Crear cita</button>
                             </a>
+                             @endif
+                            {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
                             <a href="{{route('modificar_medicos',$medico->id)}}">
                                 <button type="button" class="btn btn-primary btn-sm">Modificar</button>
                             </a>
+                            @endif
                             @if($medico->foto)
                             <a href="{{route('descarga_imagen',$medico->foto)}}">
                                 <button type="button" class="btn btn-secondary btn-sm">Descargar foto</button>
                             </a>
                             @endif
                             @if($medico->deleted_at)
+                            {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
                             <a href="{{route('activar_medicos',$medico->id)}}">
                                 <button type="button" class="btn btn-success btn-sm">Activar</button>
                             </a>
                             <a href="{{route('eliminar_medicos',$medico->id)}}">
                                 <button type="button" class="btn btn-danger btn-sm">Eliminar</button>
                             </a>
+                            @endif
                             @else
+                            {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
                             <a href="{{route('desactivar_medicos',$medico->id)}}">
                                 <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
                             </a>
+                            @endif
                             @endif
 
                         </td>

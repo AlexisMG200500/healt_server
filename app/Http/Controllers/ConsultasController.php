@@ -28,6 +28,11 @@ class ConsultasController extends Controller
     }
 
     public function consulta_alta(Request $request, $id_medico){
+        // Roles: solo el administrador o el paciente
+        if(!in_array(session('sessiontipo'), ['administrador','paciente'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $consulta = Medico::join('especialidades','especialidades.id','=','medicos.id_especialidad')
         ->select('medicos.*','especialidades.especialidad')->where('medicos.id','=',$id_medico)->get();
 
@@ -82,6 +87,11 @@ class ConsultasController extends Controller
     }
 
     public function consulta_guardar(Request $request){
+        // Roles: solo el administrador o el paciente
+        if(!in_array(session('sessiontipo'), ['administrador','paciente'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $request->validate([
             'id_medico' => 'required|numeric',
             'fecha_consulta' => 'required|date',
@@ -89,8 +99,10 @@ class ConsultasController extends Controller
         ]);
 
         // el paciente sale de la sesion; si no hay sesion se usa el que eligieron en la lista
-        $id_paciente = session('sessionidusuario');
-        if($id_paciente == null){
+        // el paciente sale de la sesion; el administrador lo elige de la lista
+        if(session('sessiontipo') == 'paciente'){
+            $id_paciente = session('sessionidusuario');
+        }else{
             $id_paciente = $request->id_paciente;
         }
         if($id_paciente == null){
@@ -141,6 +153,11 @@ class ConsultasController extends Controller
     }
 
     public function reporte_consultas(){
+        // Roles: solo el administrador o el medico o el paciente
+        if(!in_array(session('sessiontipo'), ['administrador','medico','paciente'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $consultas = Consulta::withTrashed()
         ->join('medicos','consultas.id_medico','=','medicos.id')
         ->join('especialidades','medicos.id_especialidad','=','especialidades.id')
@@ -148,13 +165,25 @@ class ConsultasController extends Controller
         ->join('usuarios','consultas.id_paciente','=','usuarios.id')
         ->select('consultas.*','especialidades.especialidad','medicos.nombre','medicos.apellido_paterno',
         'medicos.apellido_materno','status.status','usuarios.nombre as paciente_nombre',
-        'usuarios.apellido_paterno as paciente_apellido_paterno','usuarios.apellido_materno as paciente_apellido_materno')
-        ->get();
+        'usuarios.apellido_paterno as paciente_apellido_paterno','usuarios.apellido_materno as paciente_apellido_materno');
+        // Solo sus datos: el paciente ve sus consultas y el medico las que atiende
+        if(session('sessiontipo') == 'paciente'){
+            $consultas = $consultas->where('consultas.id_paciente','=',session('sessionidusuario'));
+        }
+        if(session('sessiontipo') == 'medico'){
+            $consultas = $consultas->where('consultas.id_medico','=',session('sessionidmedico'));
+        }
+        $consultas = $consultas->get();
         // return $consultas;
         return view('consultas.reporte_consultas')->with('consultas',$consultas);
     }
 
     public function desactivar_consulta($id){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $consulta = Consulta::find($id);
         $consulta->delete();
         Session::flash('mensajedesactiva','La consulta ha sido desactivada');
@@ -162,6 +191,11 @@ class ConsultasController extends Controller
     }
 
     public function activar_consulta($id){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $consulta = Consulta::withTrashed()->where('id','=',$id)->restore();
         Session::flash('mensaje','La consulta se ha restaruado');
         return redirect()->route('reporte_consultas');
@@ -169,12 +203,22 @@ class ConsultasController extends Controller
     }
 
     public function borrar_consulta($id){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $consulta = Consulta::withTrashed()->where('id','=',$id)->forceDelete();
         Session::flash('mensajeborrar','La consulta se ha restaruado');
         return redirect()->route('reporte_consultas');
     }
 
     public function ver_consulta($id){
+        // Roles: solo el administrador o el medico o el paciente
+        if(!in_array(session('sessiontipo'), ['administrador','medico','paciente'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $consulta = Consulta::withTrashed()
         ->join('medicos','consultas.id_medico','=','medicos.id')
         ->join('status','consultas.id_status','=','status.id')
@@ -185,6 +229,16 @@ class ConsultasController extends Controller
         'usuarios.apellido_paterno as paciente_apellido_paterno','usuarios.apellido_materno as paciente_apellido_materno')
         ->where('consultas.id','=',$id)
         ->get();
+
+        // Solo sus datos: el paciente solo sus consultas y el medico solo las que atiende
+        if(session('sessiontipo') == 'paciente' and count($consulta) > 0 and $consulta[0]->id_paciente != session('sessionidusuario')){
+            Session::flash('mensajeerror', 'No tienes permiso para ver ese registro.');
+            return redirect('reporte_consultas');
+        }
+        if(session('sessiontipo') == 'medico' and count($consulta) > 0 and $consulta[0]->id_medico != session('sessionidmedico')){
+            Session::flash('mensajeerror', 'No tienes permiso para ver ese registro.');
+            return redirect('reporte_consultas');
+        }
 
         $status = Status::orderBy('status','asc')->get();
         // estudios y archivos de la consulta (fase 11)
@@ -193,6 +247,11 @@ class ConsultasController extends Controller
     }
 
     public function modificar_consulta($id){
+        // Roles: solo el administrador o el medico
+        if(!in_array(session('sessiontipo'), ['administrador','medico'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $consulta = Consulta::withTrashed()
         ->join('medicos','consultas.id_medico','=','medicos.id')
         ->join('status','consultas.id_status','=','status.id')
@@ -203,6 +262,16 @@ class ConsultasController extends Controller
         'usuarios.apellido_paterno as paciente_apellido_paterno','usuarios.apellido_materno as paciente_apellido_materno')
         ->where('consultas.id','=',$id)
         ->get();
+
+        // Solo sus datos: el paciente solo sus consultas y el medico solo las que atiende
+        if(session('sessiontipo') == 'paciente' and count($consulta) > 0 and $consulta[0]->id_paciente != session('sessionidusuario')){
+            Session::flash('mensajeerror', 'No tienes permiso para ver ese registro.');
+            return redirect('reporte_consultas');
+        }
+        if(session('sessiontipo') == 'medico' and count($consulta) > 0 and $consulta[0]->id_medico != session('sessionidmedico')){
+            Session::flash('mensajeerror', 'No tienes permiso para ver ese registro.');
+            return redirect('reporte_consultas');
+        }
 
         $especialidades = Especialidad::orderBy('especialidad','asc')->get();
         $medicos = Medico::orderBy('nombre','asc')->get();
@@ -219,6 +288,11 @@ class ConsultasController extends Controller
     }
 
     public function consulta_modificada(Request $request){
+        // Roles: solo el administrador o el medico
+        if(!in_array(session('sessiontipo'), ['administrador','medico'])){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $request->validate([
             'id_medico' => 'required|numeric',
             'id_status' => 'required|numeric',
@@ -230,6 +304,11 @@ class ConsultasController extends Controller
         ]);
 
         $consulta = Consulta::withTrashed()->find($request->id);
+        // el medico solo modifica las consultas que atiende
+        if(session('sessiontipo') == 'medico' and $consulta->id_medico != session('sessionidmedico')){
+            Session::flash('mensajeerror', 'No tienes permiso para ver ese registro.');
+            return redirect('reporte_consultas');
+        }
         // se guarda el estatus anterior para saber si cambio (fase 12)
         $statusanterior = $consulta->id_status;
         $consulta->id_medico = $request->id_medico;
@@ -275,6 +354,11 @@ class ConsultasController extends Controller
     }
 
     public function consultas_pdf(){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         $pdfconsulta = Consulta::withTrashed()
         ->join('medicos','consultas.id_medico','=','medicos.id')
         ->join('especialidades','medicos.id_especialidad','=','especialidades.id')
@@ -290,6 +374,11 @@ class ConsultasController extends Controller
     }
 
     public function consultas_export(){
+        // Roles: solo el administrador
+        if(session('sessiontipo') != 'administrador'){
+            Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+            return redirect('principal');
+        }
         return $this->excel->download(new ConsultasExport, 'Consultas.xlsx');
     }
 

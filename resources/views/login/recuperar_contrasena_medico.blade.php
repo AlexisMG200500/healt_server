@@ -31,7 +31,7 @@
 					<img src="{{ asset ('Login/images/clinicalogo.png') }}" alt="IMG">
 				</div>
 
-				<form action="{{ route ('restaurarc') }}" method="GET">
+				<form action="{{ route('restaurar_contrasena_medico')}}" method="GET">
           {{ csrf_field() }}
 					<span class="login100-form-title">
 						RESTAURACIÓN DE CONTRASEÑA
@@ -71,7 +71,7 @@
 						<span class="txt1">
 							Volver
 						</span>
-						<a class="txt2" href="{{route('/')}}">
+						<a class="txt2" href="{{route('login_medico')}}">
 							/ Volver a login
 						</a>
 					</div>
@@ -88,7 +88,7 @@
 	<script src="{{ URL::asset ('Login/vendor/jquery/jquery-3.2.1.min.js') }}"></script>
 <!--===============================================================================================-->
 	<script src="{{ URL::asset ('Login/vendor/bootstrap/js/popper.js') }}"></script>
-	<script src="vendor/bootstrap/js/bootstrap.min.js"></script>
+	<script src="{{ URL::asset ('Login/vendor/bootstrap/js/bootstrap.min.js') }}"></script>
 <!--===============================================================================================-->
 	<script src="{{ URL::asset ('Login/vendor/select2/select2.min.js') }}"></script>
 <!--===============================================================================================-->

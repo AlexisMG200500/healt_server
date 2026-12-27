@@ -7,7 +7,7 @@
       <!-- Errores del cupón -->
       @include('partials.mensajes')
 
-<form action = "{{route('guardarpago')}}" method = "POST">
+<form action = "{{route('guardar_pago')}}" method = "POST">
         {{csrf_field()}}
       <div class="x_content">
           <!-- Receta -->

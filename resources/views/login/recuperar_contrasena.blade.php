@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	<title>Clinica San Miguel</title>
+	<title>Farmicheck</title>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 <!--===============================================================================================-->
@@ -26,90 +26,56 @@
 	<div class="limiter">
 		<div class="container-login100" style="background-image: url({{url('Login/images/fondo1.jpg')}}">
 			<div class="wrap-login100">
-				<div class="login100-pic js-tilt" data-tilt><br><br><br><br>
-					<img src="{{ asset ('Login/images/vinicio.png') }}" alt="IMG">
+				<div class="login100-pic js-tilt" data-tilt>
+					<br><br>
+					<img src="{{ asset ('Login/images/clinicalogo.png') }}" alt="IMG">
 				</div>
 
-				<form action="{{ route ('valida') }}" method="POST">
+				<form action="{{ route ('restaurar_contrasena') }}" method="GET">
           {{ csrf_field() }}
 					<span class="login100-form-title">
-						Iniciar Sesión
+						RESTAURACIÓN DE CONTRASEÑA
 					</span>
-					@if (session('mensaje'))
-					<div class="alert alert-success">
-					{{ session('mensaje') }}
-					</div>
-					@endif
+          <p>
+            En este apartado tendras que ingresar tu email,<br>
+            al cual se enviara tu nueva contraseña.
+          </p>
+          <br>
+
 
 					<div class="wrap-input100 validate-input">
-						<input class="input100" type="text" name="email" placeholder="Correo electrónico">
+						<input class="input100" type="text" name="email" placeholder="Ingresa tu correo electrónico">
 						<span class="focus-input100"></span>
 						<span class="symbol-input100">
 							<i class="fa fa-envelope" aria-hidden="true"></i>
 						</span>
 					</div>
-					@if($errors->first('email'))
-					<p class="text-danger">{{$errors->first('email')}}</ide>
-					@endif
-
-
-					<div class="wrap-input100 validate-input">
-						<input class="input100" type="password" name="password" placeholder="Contraseña">
-						<span class="focus-input100"></span>
-						<span class="symbol-input100">
-							<i class="fa fa-lock" aria-hidden="true"></i>
-						</span>
-					</div>
-					@if($errors->first('password'))
-					<p class="text-danger">{{$errors->first('password')}}</ide>
-					@endif
 
 
 					<div class="container-login100-form-btn">
-						<div class="wrap-login100-form-btn">
+						<div class="wrap-login100-form-btn col-sm-10">
 							<div class="login100-form-bgbtn"></div>
 							<button class="login100-form-btn">
-								Ingresar
+								Restaurar contraseña
 							</button>
 						</div>
 					</div>
-					<!--<div class="container-login100-form-btn">
-						<button class="login100-form-btn">
-							Login
-						</button>
-					</div>-->
-
-					<div class="text-center p-t-12">
-						<span class="txt1">
-							¿Olvidaste tu contraseña?
-						</span>
-						<a class="txt2" href="{{route('restaurar')}}">
-							/ Recuperar
-						</a>
-					</div>
 					<br>
-
-					@if (session('status'))
+					@if (session('estado'))
 					<div class="alert alert-danger">
-					{{ session('status') }}
+					{{ session('estado') }}
 					</div>
 					@endif
 
-
-					<div class="text-center">
-
-						<a class="txt2" href="{{ route('/') }}">
-							<i class="fa fa-long-arrow-left m-l-5" aria-hidden="true"></i>
-							Regresar a página principal
+					<div class="text-center p-t-12">
+						<span class="txt1">
+							Volver
+						</span>
+						<a class="txt2" href="{{route('/')}}">
+							/ Volver a login
 						</a>
-						<br>
-						<a class="txt2" href="{{ route('alta_usuarios') }}">
-							Crear cuenta nueva
-							<i class="fa fa-long-arrow-right m-l-5" aria-hidden="true"></i>
-						</a>
-						<br>
-						
 					</div>
+					<br>
 				</form>
 			</div>
 		</div>

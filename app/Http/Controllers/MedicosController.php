@@ -16,6 +16,11 @@ class MedicosController extends Controller
 {
   // ! Consulta de medicos (incluye los desactivados para poder activarlos)
   public function consulta_medicos(Request $request){
+      // Roles: solo el administrador o el paciente
+      if(!in_array(session('sessiontipo'), ['administrador','paciente'])){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     $crit = $request['criterio'];
     $medicos = Medico::withTrashed()
     ->join('especialidades', 'medicos.id_especialidad', '=', 'especialidades.id')
@@ -34,6 +39,11 @@ class MedicosController extends Controller
 
   // ! Modificar medico
   public function modificar_medicos($idmedico){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     $consulta = Medico::withTrashed()
     ->leftJoin('especialidades', 'medicos.id_especialidad', '=', 'especialidades.id')
     ->leftJoin('municipios', 'medicos.id_municipio', '=', 'municipios.id')
@@ -51,11 +61,17 @@ class MedicosController extends Controller
   }
 
   public function cambio_medicos(Request $request){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     $medico = Medico::withTrashed()->find($request->id);
 
     $request->validate([
       'nombre' => 'required',
       'apellido_paterno' => 'required',
+      'apellido_materno' => 'required',
       // El correo no se repite en usuarios (puede guardar su mismo correo)
       'email' => 'required|email|unique:usuarios,email,'.$medico->id_usuario,
       'password' => 'required',
@@ -116,6 +132,11 @@ class MedicosController extends Controller
 
   // ! Activar / desactivar / eliminar
   public function desactivar_medicos($idmedico){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     $medicos = Medico::find($idmedico);
     $medicos->delete();
     // Tambien se desactiva su cuenta
@@ -125,6 +146,11 @@ class MedicosController extends Controller
   }
 
   public function activar_medicos($idmedico){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     Medico::withTrashed()->where('id', $idmedico)->restore();
     // Tambien se activa su cuenta
     $medico = Medico::find($idmedico);
@@ -134,6 +160,11 @@ class MedicosController extends Controller
   }
 
   public function eliminar_medicos($idmedico){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     $buscaconsultas = Consulta::withTrashed()->where('id_medico', $idmedico)->get();
     $cuantos = count($buscaconsultas);
     if($cuantos==0){
@@ -151,6 +182,11 @@ class MedicosController extends Controller
 
   // ! Descargar la foto del medico
   public function descarga_imagen($img){
+      // Roles: solo el administrador o el medico o el paciente
+      if(!in_array(session('sessiontipo'), ['administrador','medico','paciente'])){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     $pathtoFile = public_path('archivos/'.$img);
     return response()->download($pathtoFile);
   }

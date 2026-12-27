@@ -80,7 +80,7 @@
                 <input type="text" class="form-control" value="{{ \Carbon\Carbon::parse($event->fecha)->format('H:i') }}" name="hora" readonly="readonly">
               </div><br>
               
-              <a class="btn btn-info"  href="{{ asset('/Evento/index') }}">Atras</a>
+              <a class="btn btn-info"  href="{{ asset('/calendario') }}">Atras</a>
             </form>
           </div>
     </div>

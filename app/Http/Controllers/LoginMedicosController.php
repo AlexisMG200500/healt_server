@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
 class LoginMedicosController extends Controller
 {
   public function login_medico(){
-    return view('login.loginmedicos');
+    return view('login.login_medicos');
   }
 
   public function valida_medico(Request $request){
@@ -58,6 +58,7 @@ class LoginMedicosController extends Controller
       Session::put('sessionnombre', $consulta[0]->nombre);
       Session::put('sessiontipom', $consulta[0]->tipo);
       Session::put('sessionemail',$consulta[0]->email);
+      Session::put('sessionidmedico', $consulta[0]->id); // para ver solo sus consultas
       Session::put('sessiontipo', $cuenta[0]->tipo_usuario);
       Session::put('sessionidusuario', $cuenta[0]->id);
       // return $consulta;
@@ -66,6 +67,11 @@ class LoginMedicosController extends Controller
   }
   
   public function perfil(){
+      // Roles: solo el medico
+      if(session('sessiontipo') != 'medico'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     $sessionmedico = session('sessionmedico');
     $sessionnombre = session('sessionnombre');
     $sessiontipom = session('sessiontipom');
@@ -105,6 +111,11 @@ class LoginMedicosController extends Controller
   }
 
   public function modificar_usuario($id){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     $usuario = Usuario::select('usuarios.*','municipios.id as id_municipio','municipios.municipio')
     ->join('municipios','municipios.id','=','usuarios.id_municipio')
     ->where('usuarios.id','=',$id)->first();
@@ -112,10 +123,15 @@ class LoginMedicosController extends Controller
     // Lista de tipos de sangre para el select
     $tipos_sangre = TipoSangre::orderBy('id')->get();
     // return $usuario;
-    return view('pacientes.modifica_pacientes')->with('usuario',$usuario)->with('municipios',$municipios)->with('tipos_sangre',$tipos_sangre);
+    return view('pacientes.modificar_usuario')->with('usuario',$usuario)->with('municipios',$municipios)->with('tipos_sangre',$tipos_sangre);
   }
 
   public function usuario_modificado(Request $request){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     $request->validate([
       'nombre'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
       'apellido_paterno'=> 'required|regex:/^[A-Z][A-Z,a-z,á,é,í,ó,ú,ü,ñ, ]+$/',
@@ -152,6 +168,11 @@ class LoginMedicosController extends Controller
   }
 
   public function desactivar_usuario($id){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     $usuario = Usuario::find($id);
     $usuario->delete();
     Session::flash('mensajedesactiva','El paciente ha sido desactivado');
@@ -159,12 +180,22 @@ class LoginMedicosController extends Controller
   }
 
   public function activar_usuario($id){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     $usuario = Usuario::withTrashed()->where('id', $id)->restore();
     Session::flash('mensaje','El paciente ha sido activado');
     return redirect()->back();    
   }
   
   public function eliminar_usuario($id){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     // Si el paciente tiene consultas no se puede borrar
     if(Consulta::withTrashed()->where('id_paciente', $id)->count() > 0){
       Session::flash('mensajeerror','No se puede borrar el paciente porque tiene consultas registradas.');
@@ -184,10 +215,20 @@ class LoginMedicosController extends Controller
   }
 
   public function pacientes_export(){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     return $this->excel->download(new UsuariosExport, 'usuarios.xlsx');      
   }
 
   public function pacientes_pdf(){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     // Los pacientes son la tabla usuarios
     // El tipo de sangre sale de la tabla tipos_sangre
     $pacientes = Usuario::withTrashed()
@@ -202,6 +243,11 @@ class LoginMedicosController extends Controller
 
   // ! Medicos
   public function reporte_medicos(){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     $medicos = Medico::join('especialidades', 'medicos.id_especialidad', '=', 'especialidades.id')
     ->select('medicos.*','especialidades.especialidad')->get();
     // return $medicos;
@@ -272,6 +318,11 @@ class LoginMedicosController extends Controller
   }
 
   public function medicos_pdf(){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     $medicos = Medico::withTrashed()
     ->join('especialidades','medicos.id_especialidad','=','especialidades.id')
     ->select('medicos.*','especialidades.especialidad')
@@ -282,15 +333,20 @@ class LoginMedicosController extends Controller
   }
 
   public function medicos_export(){
+      // Roles: solo el administrador
+      if(session('sessiontipo') != 'administrador'){
+          Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
+          return redirect('principal');
+      }
     return $this->excel->download(new MedicosExport, 'Medicos.xlsx');
   }
 
   // ! Recuperar contraseña de medicos
-  public function restaurarconmed(){
-    return view('login.recuperarcontramed');
+  public function recuperar_contrasena_medico(){
+    return view('login.recuperar_contrasena_medico');
   }
 
-  public function restaurarcmed(Request $req){
+  public function restaurar_contrasena_medico(Request $req){
     $email  = $req['email'];
     $asunto = "Recuperación de contraseña";
 
@@ -305,7 +361,7 @@ class LoginMedicosController extends Controller
       // Envio de email con la nueva contraseña (los datos del correo salen del .env)
       $datos = array('destinatario'=>$email, 'nuevopw'=>$nuevopw);
 
-      Mail::send('login.contrarestaura', $datos, function($msj) use($email, $asunto){
+      Mail::send('login.correo_restaurar_contrasena', $datos, function($msj) use($email, $asunto){
         $msj->from(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
         $msj->subject($asunto);
         $msj->to($email);
@@ -314,7 +370,7 @@ class LoginMedicosController extends Controller
       Session::flash('mensaje','Revise su correo electronico');
       return redirect()->route('login_medico');
     }else{
-      return redirect('restaurarconmed')->with('estado', 'El correo no se encuentra en nuestros registros');
+      return redirect('recuperar_contrasena_medico')->with('estado', 'El correo no se encuentra en nuestros registros');
     }
   }
   

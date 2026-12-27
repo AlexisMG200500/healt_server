@@ -124,11 +124,19 @@ Los seeders crean estos usuarios (contraseña `12345` para todos):
 
 | Tipo | Dónde entrar | Correo |
 |---|---|---|
-| Paciente | `/vistalogin` | `usuario1@health.com` … `usuario10@health.com` |
-| Médico | `/login_medico` o `/vistalogin` | `medico1@health.com` … `medico10@health.com` |
-| Administrador | `/vistalogin` | `admin@health.com` |
+| Paciente | `/vista_login` | `usuario1@health.com` … `usuario10@health.com` |
+| Médico | `/login_medico` o `/vista_login` | `medico1@health.com` … `medico10@health.com` |
+| Administrador | `/vista_login` | `admin@health.com` |
 
-> Por ahora el sistema no maneja roles: todos los usuarios pueden ver todas las secciones. Los roles quedan como trabajo futuro.
+### Roles
+
+Cada usuario ve un menú distinto según su `tipo_usuario`. Los permisos se revisan con un `if` al inicio de cada método del controlador; si no tiene permiso, regresa a `principal` con un aviso.
+
+| Rol | Qué puede hacer |
+|---|---|
+| Paciente | Ver el directorio de médicos y pedir consulta; ver **solo sus** consultas, recetas, pagos e historial clínico; contestar la encuesta COVID |
+| Médico | Su perfil, calendario y eventos; ver y atender **solo sus** consultas (signos vitales, diagnóstico, archivos); hacer recetas; ver pacientes y su historial; sus horarios; ver medicamentos |
+| Administrador | Todo: médicos, pacientes, cupones, pagos, catálogos, preguntas, reportes de encuestas y PDF/Excel |
 
 ## Estructura principal
 
@@ -147,6 +155,5 @@ routes/web.php         Rutas del sistema
 
 ## Trabajo futuro
 
-- Manejo de roles (paciente, médico, administrador).
 - Validaciones y mensajes de error en español.
 - Pruebas automatizadas.
