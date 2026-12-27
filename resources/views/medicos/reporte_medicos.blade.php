@@ -73,7 +73,7 @@
         <div>
 
         
-        <form action="#" method="GET">
+        <form action="{{route('consulta_medicos')}}" method="GET">
           <div class="field" id="searchform">
                   <input type="text" id="searchterm" name="criterio" placeholder="Ingresa tu localidad" />
                   <button type="submit" id="search">Buscar!</button>
@@ -138,17 +138,26 @@
                              <a href="{{route('consulta_alta',$medico->id)}}">
                                 <button type="button"  class="btn btn-info btn-sm">Crear cita</button>
                             </a>
-                          <!--
-                            <a href="">
+                            <a href="{{route('modificar_medicos',$medico->id)}}">
+                                <button type="button" class="btn btn-primary btn-sm">Modificar</button>
+                            </a>
+                            @if($medico->img)
+                            <a href="{{route('descarga_imagen',$medico->img)}}">
+                                <button type="button" class="btn btn-secondary btn-sm">Descargar foto</button>
+                            </a>
+                            @endif
+                            @if($medico->deleted_at)
+                            <a href="{{route('activar_medicos',$medico->id)}}">
                                 <button type="button" class="btn btn-success btn-sm">Activar</button>
                             </a>
-                            <a href="">
+                            <a href="{{route('eliminar_medicos',$medico->id)}}">
                                 <button type="button" class="btn btn-danger btn-sm">Eliminar</button>
                             </a>
-
-                            <a href="">
+                            @else
+                            <a href="{{route('desactivar_medicos',$medico->id)}}">
                                 <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
-                            </a>-->
+                            </a>
+                            @endif
 
                         </td>
                   </tr>

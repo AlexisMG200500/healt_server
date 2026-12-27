@@ -92,14 +92,14 @@
                   <label class="bmd-label-floating">Tipo de sangre</label>
                   <select class="custom-select" name="tipo_sangre">
                     <option selected="selected" class="txtselect" value=""> Selecciona un tipo de sangre</option>
-                    <option class="txtselect" value="A positivo (A+)">A positivo (A+)</option>
-                    <option class="txtselect" value="A negativo (A-)">A negativo (A-)</option>
-                    <option class="txtselect" value="B positivo (B+)">B positivo (B+)</option>
-                    <option class="txtselect" value="B negativo (B-)">B negativo (B-)</option>
-                    <option class="txtselect" value="AB positivo (AB+)">AB positivo (AB+)</option>
-                    <option class="txtselect" value="AB negativo (AB-)">AB negativo (AB-)</option>
-                    <option class="txtselect" value="O positivo (O+)">O positivo (O+)</option>
-                    <option class="txtselect" value="O negativo (O-)">O negativo (O-)</option>
+                    <option class="txtselect" value="A+">A positivo (A+)</option>
+                    <option class="txtselect" value="A-">A negativo (A-)</option>
+                    <option class="txtselect" value="B+">B positivo (B+)</option>
+                    <option class="txtselect" value="B-">B negativo (B-)</option>
+                    <option class="txtselect" value="AB+">AB positivo (AB+)</option>
+                    <option class="txtselect" value="AB-">AB negativo (AB-)</option>
+                    <option class="txtselect" value="O+">O positivo (O+)</option>
+                    <option class="txtselect" value="O-">O negativo (O-)</option>
                   </select>
 
                 </div>

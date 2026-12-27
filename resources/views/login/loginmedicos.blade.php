@@ -56,7 +56,7 @@
           </div>
           <div class="text-center p-t-12">
             <span class="txt1">¿Olvidaste tu contraseña?</span>
-						<a class="txt2" href="#">/ Recuperar</a>
+						<a class="txt2" href="{{ route('restaurarconmed') }}">/ Recuperar</a>
           </div>
           <br>
           @if (session('status'))
@@ -70,7 +70,7 @@
               Regresar a página principal
             </a>
             <br>
-            <a class="txt2" href="#">
+            <a class="txt2" href="{{ route('alta_medicos') }}">
               Crear cuenta nueva
               <i class="fa fa-long-arrow-right m-l-5" aria-hidden="true"></i>
             </a>

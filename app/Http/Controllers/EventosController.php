@@ -12,6 +12,26 @@ class EventosController extends Controller
      public function form(){
       return view("calendario/form");
     }
+
+    // Guarda el evento del formulario calendario/form en la tabla eventos
+    // (en el proyecto viejo la ruta existia pero faltaba este metodo)
+    public function create(Request $request){
+      $request->validate([
+        'titulo' => 'required|max:255',
+        'descripcion' => 'required|max:100',
+        'fecha' => 'required|date',
+        'hora' => 'required',
+      ]);
+
+      $evento = new Evento;
+      $evento->titulo = $request->titulo;
+      $evento->descripcion = $request->descripcion;
+      // en la tabla nueva fecha es datetime: se junta fecha y hora
+      $evento->fecha = $request->fecha . ' ' . $request->hora;
+      $evento->save();
+
+      return back()->with('success', 'Evento guardado correctamente');
+    }
     
     public function details($idconsulta){
 

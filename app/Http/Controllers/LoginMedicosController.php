@@ -228,6 +228,38 @@ class LoginMedicosController extends Controller
   public function medicos_export(){
     return $this->excel->download(new MedicosExport, 'Medicos.xlsx');
   }
+
+  // ! Recuperar contraseña de medicos
+  public function restaurarconmed(){
+    return view('login.recuperarcontramed');
+  }
+
+  public function restaurarcmed(Request $req){
+    $email  = $req['email'];
+    $asunto = "Recuperación de contraseña";
+
+    $medico = Medico::where('email', $email)->first();
+    if($medico != null){
+      $letras = "abcdefghijklmnopqrstuvwxyz0123456789";
+      $nuevopw = substr(str_shuffle($letras),0,8);
+      $medico->password = Hash::make($nuevopw);
+      $medico->save();
+
+      // Envio de email con la nueva contraseña (los datos del correo salen del .env)
+      $datos = array('destinatario'=>$email, 'nuevopw'=>$nuevopw);
+
+      Mail::send('login.contrarestaura', $datos, function($msj) use($email, $asunto){
+        $msj->from(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
+        $msj->subject($asunto);
+        $msj->to($email);
+      });
+
+      Session::flash('mensaje','Revise su correo electronico');
+      return redirect()->route('login_medico');
+    }else{
+      return redirect('restaurarconmed')->with('estado', 'El correo no se encuentra en nuestros registros');
+    }
+  }
   
 
 }

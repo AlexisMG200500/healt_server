@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
             MunicipioSeeder::class,
             EspecialidadSeeder::class,
             StatusSeeder::class,
+            TipoSangreSeeder::class,
             UsuarioSeeder::class,
             MedicoSeeder::class,
             MedicoActualSeeder::class,

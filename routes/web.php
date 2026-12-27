@@ -7,6 +7,9 @@ use App\Http\Controllers\ConsultasController;
 use App\Http\Controllers\EventosController;
 use App\Http\Controllers\EncuestaController;
 use App\Http\Controllers\UsuariosController;
+use App\Http\Controllers\MedicosController;
+use App\Http\Controllers\RecetasController;
+use App\Http\Controllers\TipoSangreController;
 
 
 /* Route::get('/', function () {
@@ -69,6 +72,41 @@ Route::get('borrarusuario/{idusuario}',[UsuariosController::class,'borrarusuario
 
 // ! Encuesta COVID
 Route::get('encuesta_covid', [EncuestaController::class,'encuesta_covid'])->name('encuesta_covid');
+
+// ! Recetas
+Route::get('vistareceta', [RecetasController::class,'vistareceta'])->name('vistareceta');
+Route::post('guardar_receta', [RecetasController::class,'guardar_receta'])->name('guardar_receta');
+Route::get('reporte_recetas', [RecetasController::class,'reporte_recetas'])->name('reporte_recetas');
+Route::get('borrarreceta/{idreceta}', [RecetasController::class,'borrarreceta'])->name('borrarreceta');
+Route::get('pdfrecetas', [RecetasController::class,'getPdfRecetas'])->name('pdfrecetas');
+Route::get('exportrecetas', [RecetasController::class,'exportrecetas'])->name('exportrecetas');
+Route::get('unicareceta/{idreceta}', [RecetasController::class,'unicareceta'])->name('unicareceta');
+
+// ! Tipos de sangre
+Route::get('altatiposangre',[TipoSangreController::class,'altatiposangre'])->name('altatiposangre');
+Route::post('guardartiposan',[TipoSangreController::class,'guardartiposan'])->name('guardartiposan');
+Route::get('reportetiposan',[TipoSangreController::class,'reportetiposan'])->name('reportetiposan');
+Route::get('desactivatiposangre/{id}',[TipoSangreController::class,'desactivatiposangre'])->name('desactivatiposangre');
+Route::get('activatiposangre/{id}',[TipoSangreController::class,'activatiposangre'])->name('activatiposangre');
+Route::get('borrartiposangre/{id}',[TipoSangreController::class,'borrartiposangre'])->name('borrartiposangre');
+Route::get('modificatiposangre/{id}',[TipoSangreController::class,'modificatiposangre'])->name('modificatiposangre');
+Route::post('guardacambiostiposangre',[TipoSangreController::class,'guardacambiostiposangre'])->name('guardacambiostiposangre');
+
+// ! Medicos
+Route::get('consulta_medicos', [MedicosController::class,'consulta_medicos'])->name('consulta_medicos');
+Route::get('modificar_medicos/{idmedico}', [MedicosController::class,'modificar_medicos'])->name('modificar_medicos');
+Route::post('cambio_medicos', [MedicosController::class,'cambio_medicos'])->name('cambio_medicos');
+Route::get('desactivar_medicos/{idmedico}', [MedicosController::class,'desactivar_medicos'])->name('desactivar_medicos');
+Route::get('activar_medicos/{idmedico}', [MedicosController::class,'activar_medicos'])->name('activar_medicos');
+Route::get('eliminar_medicos/{idmedico}', [MedicosController::class,'eliminar_medicos'])->name('eliminar_medicos');
+Route::get('descarga_imagen/{img}', [MedicosController::class,'descarga_imagen'])->name('descarga_imagen');
+Route::get('restaurarconmed', [LoginMedicosController::class,'restaurarconmed'])->name('restaurarconmed');
+Route::get('restaurarcmed', [LoginMedicosController::class,'restaurarcmed'])->name('restaurarcmed');
+
+// ! Citas y eventos
+// Crear eventos del calendario
+Route::name('Evento/Form')->get('Evento/Form',[EventosController::class, 'form']);
+Route::name('Evento/create')->post('Evento/create',[EventosController::class, 'create']);
 
 // ! Calendario
 Route::name('Calendar/event')->get('Calendar/event',[EventosController::class, 'index']);

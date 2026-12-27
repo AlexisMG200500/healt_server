@@ -40,7 +40,7 @@
         <?php $sessiontipou = session('sessiontipo'); ?>
           {{-- Por ahora sin roles: el mismo menu para todos --}}
           <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_medicos')}}">
+            <a class="nav-link" href="{{route('consulta_medicos')}}">
               <i class="material-icons">person</i>
               <p>Médicos y consultorios</p>
             </a>
@@ -54,9 +54,28 @@
           </li>
 
           <li class="nav-item active">
+            <a class="nav-link" href="{{route('reporte_recetas')}}">
+              <i class="material-icons">receipt</i>
+              <p>Recetas</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('reportetiposan')}}">
+              <i class="material-icons">opacity</i>
+              <p>Tipos de sangre</p>
+            </a>
+          </li>
+
+          <li class="nav-item active">
             <a class="nav-link" href="{{route ('/Evento/index')}}">
               <i class="material-icons">content_paste</i>
               <p>Calendario</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('Evento/Form')}}">
+              <i class="material-icons">event</i>
+              <p>Nuevo evento</p>
             </a>
           </li>
           <li class="nav-item active">
