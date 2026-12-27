@@ -8,12 +8,20 @@ use App\Models\Especialidad;
 use App\Models\Municipio;
 use App\Models\Consulta;
 use App\Models\Status;
+use Maatwebsite\Excel\Excel;
+use PDF;
+use App\Exports\ConsultasExport;
 use Carbon\Carbon;
 use Session;
 
 
 class ConsultasController extends Controller
 {
+    private $excel;
+    public function __construct(Excel $excel){
+        $this->excel = $excel;
+    }
+
     public function consulta_alta($id_medico){
         $consulta = Medico::join('especialidades','especialidades.id','=','medicos.id_especialidad')
         ->select('medicos.*','especialidades.especialidad')->where('medicos.id','=',$id_medico)->get();
@@ -127,6 +135,23 @@ class ConsultasController extends Controller
 
         Session::flash('mensajemodifica',"La consulta ha sido modificada correctamente");
         return redirect()->route('reporte_consultas');
+    }
+
+    public function consultas_pdf(){
+        $pdfconsulta = Consulta::withTrashed()
+        ->join('especialidades','consultas.id_especialidad','=','especialidades.id')
+        ->join('medicos','consultas.id_medico','=','medicos.id')
+        ->join('status','consultas.id_status','=','status.id')
+        ->select('consultas.*','especialidades.especialidad','medicos.nombre','medicos.apellido_paterno',
+        'medicos.apellido_materno','status.status')
+        ->get();
+
+        $pdf = PDF::loadView('consultas.consultas_pdf',compact('pdfconsulta'));
+        return $pdf->stream('pdf_consultas.pdf');
+    }
+
+    public function consultas_export(){
+        return $this->excel->download(new ConsultasExport, 'Consultas.xlsx');
     }
 
 }

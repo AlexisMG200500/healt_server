@@ -26,15 +26,12 @@
         <div>
         
           
-          <a href="{{url('pdfconsultas')}}">
+          <a href="{{route('consultas_pdf')}}">
             <img src="{{ asset('pdf.png') }}" width="55" height="55" style="float: right"/>
           </a>
-          <?php $sessiontipou = session('sessiontipo'); ?>
-          @if($sessiontipou=="administrador")
-          <a href="{{url('export')}}">
+          <a href="{{route('consultas_export')}}">
             <img src="{{ asset('excel.png') }}" width="55" height="55" style="float: right"/>
           </a> 
-          @endif
           
           
         </div>
