@@ -38,14 +38,34 @@
         <ul class="nav">
         <?php $sessiontipom = session('sessiontipom'); ?>
         <?php $sessiontipou = session('sessiontipo'); ?>
-          @if($sessiontipom=="medico")
+          {{-- Por ahora sin roles: el mismo menu para todos --}}
           <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_medicos')}}">
+            <a class="nav-link" href="{{route('consulta_medicos')}}">
               <i class="material-icons">person</i>
               <p>Médicos y consultorios</p>
             </a>
           </li>
           
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('consulta_usuarios')}}">
+              <i class="material-icons">people</i>
+              <p>Pacientes</p>
+            </a>
+          </li>
+
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('reporte_recetas')}}">
+              <i class="material-icons">receipt</i>
+              <p>Recetas</p>
+            </a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{route('reportetiposan')}}">
+              <i class="material-icons">opacity</i>
+              <p>Tipos de sangre</p>
+            </a>
+          </li>
+
           <li class="nav-item active">
             <a class="nav-link" href="{{route ('/Evento/index')}}">
               <i class="material-icons">content_paste</i>
@@ -53,35 +73,9 @@
             </a>
           </li>
           <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_consultas')}}">
-              <i class="material-icons">dashboard</i>
-              <p>Consultas</p>
-            </a>
-          </li>
-          <!--<li class="nav-item active">
-            <a class="nav-link" href="#">
-              <i class="material-icons">dashboard</i>
-              <p>Encuenta Covid</p>
-            </a>
-          </li> -->
-          <li class="nav-item active">
-            <a class="nav-link" href="#">
-              <i class="material-icons">dashboard</i>
-              <p>Encuenta Covid</p>
-            </a>
-          </li>
-          @else
-          <li class="nav-item active">
-            <a class="nav-link" href="#">
-              <i class="material-icons">person</i>
-              <p>Médicos y consultorios</p>
-            </a>
-          </li>
-          
-          <li class="nav-item active">
-            <a class="nav-link" href="#">
-              <i class="material-icons">content_paste</i>
-              <p>Calendario</p>
+            <a class="nav-link" href="{{route('Evento/Form')}}">
+              <i class="material-icons">event</i>
+              <p>Nuevo evento</p>
             </a>
           </li>
           <li class="nav-item active">
@@ -97,13 +91,11 @@
             </a>
           </li> -->
           <li class="nav-item active">
-            <a class="nav-link" href="#">
+            <a class="nav-link" href="{{ route ('encuesta_covid') }}">
               <i class="material-icons">dashboard</i>
-              <p>Encuesta Covid</p>
+              <p>Encuenta Covid</p>
             </a>
-          </li> 
-          
-          @endif
+          </li>
           
           
         </ul>

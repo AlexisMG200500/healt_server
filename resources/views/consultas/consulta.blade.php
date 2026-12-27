@@ -39,22 +39,12 @@
                 </div>
               </div>
               <?php $sessiontipou = session('sessiontipo'); ?>
-              @if($sessiontipou=="administrador")
                 <div class="col-md-5">
                   <div class="form-group">
                     <label class="bmd-label-floating">Paciente:</label>
                       <input type="text" class="form-control" value="" name="paciente" id="paciente">
                   </div>
                 </div>
-              @else
-              
-                <div class="col-md-5">
-                  <div class="form-group">
-                    <label class="bmd-label-floating">Paciente:</label>
-                      <input type="text" class="form-control" value="<?php echo $sessionnombre?>" name="paciente" id="paciente" readonly="readonly">
-                  </div>
-                </div>
-              @endif
 
 
 

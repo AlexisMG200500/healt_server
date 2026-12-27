@@ -26,15 +26,12 @@
         <div>
         
           
-          <a href="{{url('pdfconsultas')}}">
+          <a href="{{route('consultas_pdf')}}">
             <img src="{{ asset('pdf.png') }}" width="55" height="55" style="float: right"/>
           </a>
-          <?php $sessiontipou = session('sessiontipo'); ?>
-          @if($sessiontipou=="administrador")
-          <a href="{{url('export')}}">
+          <a href="{{route('consultas_export')}}">
             <img src="{{ asset('excel.png') }}" width="55" height="55" style="float: right"/>
           </a> 
-          @endif
           
           
         </div>
@@ -77,7 +74,7 @@
                 <th> Clave </th>
                 <th> Fecha </th>
                 <th> Paciente </th>
-                <th> Hora </th>
+                
                 <th> Área </th>
                 <th> Médico </th>
                 <th> Estatus </th>
@@ -88,15 +85,14 @@
                 @foreach($consultas as $consulta)
                   <tr>
                     <td>{{$consulta->id}}</td>
-                    <td>{{$consulta->fecha_consulta}}</td>
-                    <td>{{$consulta->paciente}}</td>
-                    <td>{{$consulta->hora_consulta}}</td>
+                    <td>{{$consulta->fecha}}</td>
+                    <td>{{$consulta->paciente}}</td>                    
                     <td>{{$consulta->especialidad}}</td>
                     <td>{{$consulta->nombre}} {{$consulta->apellido_paterno}} {{$consulta->apellido_materno}}</td>
                     <td>{{$consulta->status}}</td>
                     <td>
                     
-                              <a href="#"
+                              <a href="{{route('modificar_consulta',$consulta->id)}}"
                               <button type="button" class="btn btn-info btn-sm">Modificar</button>
                               </a>
                               <a href="{{route('activar_consulta',$consulta->id)}}"

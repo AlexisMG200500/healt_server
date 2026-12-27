@@ -13,9 +13,10 @@ use App\Models\Paciente;
 class UsuariosExport implements ShouldAutoSize, FromView
 {
     public function view(): View{
-        $pacientes = Paciente::withTrashed()
-        ->select('pacientes.id','pacientes.nombre','pacientes.apellido_paterno','pacientes.apellido_materno','pacientes.sexo','pacientes.tipo_sangre',
-        'pacientes.telefono','pacientes.email')->get();        
+        // Los pacientes son la tabla usuarios
+        $pacientes = Usuario::withTrashed()
+        ->select('usuarios.id','usuarios.nombre','usuarios.apellido_paterno','usuarios.apellido_materno','usuarios.sexo','usuarios.tipo_sangre',
+        'usuarios.telefono','usuarios.email')->get();        
         
         return view('pacientes.pacientes_export')->with('pacientes',$pacientes);
     }

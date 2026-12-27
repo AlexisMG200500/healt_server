@@ -84,7 +84,7 @@
                     <div class="dropdown-menu" aria-labelledby="#">
                         <a class="dropdown-item" href="{{route('alta_medicos')}}"><span class="item-text">Médico</span></a>
                         <div class="dropdown-items-divide-hr"></div>
-                        <a class="dropdown-item" href="#"><span class="item-text">Paciente</span></a>
+                        <a class="dropdown-item" href="{{route('alta_usuarios')}}"><span class="item-text">Paciente</span></a>
                     </div>
                 </li>
                 <!-- end of dropdown menu -->               

@@ -8,12 +8,20 @@ use App\Models\Especialidad;
 use App\Models\Municipio;
 use App\Models\Consulta;
 use App\Models\Status;
+use Maatwebsite\Excel\Excel;
+use PDF;
+use App\Exports\ConsultasExport;
 use Carbon\Carbon;
 use Session;
 
 
 class ConsultasController extends Controller
 {
+    private $excel;
+    public function __construct(Excel $excel){
+        $this->excel = $excel;
+    }
+
     public function consulta_alta($id_medico){
         $consulta = Medico::join('especialidades','especialidades.id','=','medicos.id_especialidad')
         ->select('medicos.*','especialidades.especialidad')->where('medicos.id','=',$id_medico)->get();
@@ -54,6 +62,8 @@ class ConsultasController extends Controller
         ->join('especialidades','consultas.id_especialidad','=','especialidades.id')
         ->join('medicos','consultas.id_medico','=','medicos.id')
         ->join('status','consultas.id_status','=','status.id')
+        ->select('consultas.*','especialidades.especialidad','medicos.nombre','medicos.apellido_paterno',
+        'medicos.apellido_materno','status.status')
         ->get();
         // return $consultas;
         return view('consultas.reporte_consultas')->with('consultas',$consultas);
@@ -88,12 +98,60 @@ class ConsultasController extends Controller
         ->get();
 
         $status = Status::orderBy('status','asc')->get();
-
-        // return $status;
         return view('consultas.ver_consulta')->with('consulta',$consulta)->with('status',$status);
     }
 
-    public function modificar_consulta(){
+    public function modificar_consulta($id){
+        $consulta = Consulta::withTrashed()
+        ->join('medicos','consultas.id_medico','=','medicos.id')
+        ->join('status','consultas.id_status','=','status.id')
+        ->join('especialidades','consultas.id_especialidad','=','especialidades.id')
+        ->select('consultas.*','especialidades.especialidad','medicos.nombre','medicos.apellido_paterno',
+        'medicos.apellido_materno','status.status')
+        ->where('consultas.id','=',$id)
+        ->get();
+
+        $especialidades = Especialidad::orderBy('especialidad','asc')->get();
+        $medicos = Medico::orderBy('nombre','asc')->get();
+        $status = Status::orderBy('status','asc')->get();
+        // return $consulta;
+        return view('consultas.modificar_consulta')
+        ->with('consulta',$consulta)
+        ->with('especialidades',$especialidades)
+        ->with('medicos',$medicos)
+        ->with('status',$status);
+    }
+
+    public function consulta_modificada(Request $request){
+        $consulta = Consulta::withTrashed()->find($request->id);
+        $consulta->id_medico = $request->id_medico;
+        $consulta->id_especialidad = $request->id_especialidad;
+        $consulta->fecha = $request->fecha;
+        $consulta->peso = $request->peso;
+        $consulta->observaciones = $request->observaciones;
+        $consulta->id_status = $request->id_status;
+        $consulta->save();
+        // return $request;
+
+        Session::flash('mensajemodifica',"La consulta ha sido modificada correctamente");
+        return redirect()->route('reporte_consultas');
+    }
+
+    public function consultas_pdf(){
+        $pdfconsulta = Consulta::withTrashed()
+        ->join('especialidades','consultas.id_especialidad','=','especialidades.id')
+        ->join('medicos','consultas.id_medico','=','medicos.id')
+        ->join('status','consultas.id_status','=','status.id')
+        ->select('consultas.*','especialidades.especialidad','medicos.nombre','medicos.apellido_paterno',
+        'medicos.apellido_materno','status.status')
+        ->get();
+
+        $pdf = PDF::loadView('consultas.consultas_pdf',compact('pdfconsulta'));
+        return $pdf->stream('pdf_consultas.pdf');
+    }
+
+    public function consultas_export(){
+        return $this->excel->download(new ConsultasExport, 'Consultas.xlsx');
     }
 
 }
