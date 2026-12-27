@@ -57,6 +57,16 @@ Route::put('consulta_modificada', [ConsultasController::class,'consulta_modifica
 Route::get('consultas_pdf', [ConsultasController::class,'consultas_pdf'])->name('consultas_pdf');
 Route::get('consultas_export', [ConsultasController::class,'consultas_export'])->name('consultas_export');
 
+// ! CRUD Pacientes (los pacientes son la tabla usuarios)
+Route::get('consulta_usuarios',[UsuariosController::class,'consulta_usuarios'])->name('consulta_usuarios');
+Route::get('altapacientes',[UsuariosController::class,'altausuarios'])->name('altapacientes');
+Route::post('guardarusuarios',[UsuariosController::class,'guardarusuarios'])->name('guardarusuarios');
+Route::get('modificausuarios/{idusuario}',[UsuariosController::class,'modificausuarios'])->name('modificausuarios');
+Route::post('guardarcambios',[UsuariosController::class,'guardarcambios'])->name('guardarcambios');
+Route::get('desactivausuario/{idusuario}',[UsuariosController::class,'desactivausuario'])->name('desactivausuario');
+Route::get('activausuario/{idusuario}',[UsuariosController::class,'activausuario'])->name('activausuario');
+Route::get('borrarusuario/{idusuario}',[UsuariosController::class,'borrarusuario'])->name('borrarusuario');
+
 // ! Encuesta COVID
 Route::get('encuesta_covid', [EncuestaController::class,'encuesta_covid'])->name('encuesta_covid');
 

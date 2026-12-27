@@ -47,6 +47,13 @@
           </li>
           
           <li class="nav-item active">
+            <a class="nav-link" href="{{route('consulta_usuarios')}}">
+              <i class="material-icons">people</i>
+              <p>Pacientes</p>
+            </a>
+          </li>
+
+          <li class="nav-item active">
             <a class="nav-link" href="{{route ('/Evento/index')}}">
               <i class="material-icons">content_paste</i>
               <p>Calendario</p>

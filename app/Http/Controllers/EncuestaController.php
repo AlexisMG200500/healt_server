@@ -8,6 +8,6 @@ class EncuestaController extends Controller
 {
     public function encuesta_covid ()
     {
-        return view('Sistema/Encuesta_covid/encuesta_covid');
+        return view('encuesta_covid/encuesta_covid');
     }
 }
