@@ -10,8 +10,9 @@
           <p class="card-category">Modifica tus datos.</p>
         </div>
         <div class="card-body">
-          <form action="#" method="POST">
+          <form action="{{route('consulta_modificada')}}" method="POST">
             {{csrf_field()}}
+            {{method_field('PUT')}}
             <?php $sessiontipou = session('sessiontipo'); ?>
           
             <div class="row">
@@ -33,15 +34,12 @@
               <div class="col-md-3">
                 <div class="form-group">
                   <label class="bmd-label-floating">Área de especialización</label>
-                  <select class="form-control" name="idesp">
-                     <option selected="selected" class="txtselect"value="{{$consulta[0]->id_especialidad}}">{{$consulta[0]->especialidad}}</option>
-                        {{--@foreach($especialidades as $esp)
-                          <option value="{{$esp->idesp}}">{{$esp->especialidad}}</option>
-                        @endforeach--}}
+                  <select class="form-control" name="id_especialidad">
+                     <option selected="selected" class="txtselect" value="{{$consulta[0]->id_especialidad}}">{{$consulta[0]->especialidad}}</option>
+                        @foreach($especialidades as $esp)
+                          <option value="{{$esp->id}}">{{$esp->especialidad}}</option>
+                        @endforeach
                   </select>
-                   @if($errors->first('idesp'))
-                   <p class='text-danger'>{{$errors->first('idesp')}}</p>
-                  @endif
                 </div>
               </div>
 
@@ -50,13 +48,10 @@
                   <label class="bmd-label-floating">Médico</label>
                   <select class="form-control" name="id_medico">
                     <option selected="selected" value="{{$consulta[0]->id_medico}}" class="txtselect">{{$consulta[0]->nombre}} {{$consulta[0]->apellido_paterno}} {{$consulta[0]->apellido_materno}}</option>
-                      {{--@foreach($Medico as $medico)
-                      <option value="{{$medico->idmedico}}">{{$medico->nombre}} {{$medico->appaterno}} {{$medico->apmaterno}}</option>
-                      @endforeach--}}
+                      @foreach($medicos as $medico)
+                      <option value="{{$medico->id}}">{{$medico->nombre}} {{$medico->apellido_paterno}} {{$medico->apellido_materno}}</option>
+                      @endforeach
                   </select>
-                  @if($errors->first('idmedico'))
-                   <p class='text-danger'>{{$errors->first('idmedico')}}</p>
-                  @endif
                 </div>
               </div>
 
@@ -103,21 +98,16 @@
               <div class="form-group">
                 <label class="bmd-label-floating">Estatus</label>
                 <select class="form-control" name="id_status">
-                    <option selected="selected" class="txtselect"value="{{$consulta[0]->id_status}}">{{$consulta[0]->status}}</option>
-                        {{--@foreach($statuses as $stat)
-                            <option value="{{$stat->idstatus}}">{{$stat->nombre}}</option>
-                        @endforeach--}}
+                    <option selected="selected" class="txtselect" value="{{$consulta[0]->id_status}}">{{$consulta[0]->status}}</option>
+                        @foreach($status as $stat)
+                            <option value="{{$stat->id}}">{{$stat->status}}</option>
+                        @endforeach
                 </select>
-                @if($errors->first('idstatus'))
-                    <p class="text-danger">{{$errors->first('idstatus')}}</p>
-                  @endif
               </div>
             </div>
             <input type="submit" value="Guardar datos" class="btn btn-primary pull-right" tabindex="7"
                 title="Guardar datos ingresados">
-                <a href="{{route('reporte_consultas')}}"
-                  <button type="submit" class="btn btn-primary pull-right">Salir</button>
-                </a>
+                <a href="{{route('reporte_consultas')}}" class="btn btn-primary pull-right">Salir</a>
             <div class="clearfix"></div>
           </form>
         </div>

@@ -54,6 +54,8 @@ class ConsultasController extends Controller
         ->join('especialidades','consultas.id_especialidad','=','especialidades.id')
         ->join('medicos','consultas.id_medico','=','medicos.id')
         ->join('status','consultas.id_status','=','status.id')
+        ->select('consultas.*','especialidades.especialidad','medicos.nombre','medicos.apellido_paterno',
+        'medicos.apellido_materno','status.status')
         ->get();
         // return $consultas;
         return view('consultas.reporte_consultas')->with('consultas',$consultas);
@@ -96,10 +98,35 @@ class ConsultasController extends Controller
         ->join('medicos','consultas.id_medico','=','medicos.id')
         ->join('status','consultas.id_status','=','status.id')
         ->join('especialidades','consultas.id_especialidad','=','especialidades.id')
+        ->select('consultas.*','especialidades.especialidad','medicos.nombre','medicos.apellido_paterno',
+        'medicos.apellido_materno','status.status')
         ->where('consultas.id','=',$id)
         ->get();
+
+        $especialidades = Especialidad::orderBy('especialidad','asc')->get();
+        $medicos = Medico::orderBy('nombre','asc')->get();
+        $status = Status::orderBy('status','asc')->get();
         // return $consulta;
-        return view('consultas.modificar_consulta')->with('consulta',$consulta);        
+        return view('consultas.modificar_consulta')
+        ->with('consulta',$consulta)
+        ->with('especialidades',$especialidades)
+        ->with('medicos',$medicos)
+        ->with('status',$status);
+    }
+
+    public function consulta_modificada(Request $request){
+        $consulta = Consulta::withTrashed()->find($request->id);
+        $consulta->id_medico = $request->id_medico;
+        $consulta->id_especialidad = $request->id_especialidad;
+        $consulta->fecha = $request->fecha;
+        $consulta->peso = $request->peso;
+        $consulta->observaciones = $request->observaciones;
+        $consulta->id_status = $request->id_status;
+        $consulta->save();
+        // return $request;
+
+        Session::flash('mensajemodifica',"La consulta ha sido modificada correctamente");
+        return redirect()->route('reporte_consultas');
     }
 
 }

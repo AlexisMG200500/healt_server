@@ -44,6 +44,7 @@ Route::get('activar_consulta/{id}', [ConsultasController::class,'activar_consult
 Route::get('borrar_consulta/{id}', [ConsultasController::class,'borrar_consulta'])->name('borrar_consulta');
 Route::get('ver_consulta/{id}', [ConsultasController::class,'ver_consulta'])->name('ver_consulta');
 Route::get('modificar_consulta/{id}', [ConsultasController::class,'modificar_consulta'])->name('modificar_consulta');
+Route::put('consulta_modificada', [ConsultasController::class,'consulta_modificada'])->name('consulta_modificada');
 
 // ! Calendario
 Route::name('Calendar/event')->get('Calendar/event',[EventosController::class, 'index']);
