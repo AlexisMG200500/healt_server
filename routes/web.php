@@ -5,6 +5,8 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LoginMedicosController;
 use App\Http\Controllers\ConsultasController;
 use App\Http\Controllers\EventosController;
+use App\Http\Controllers\EncuestaController;
+use App\Http\Controllers\UsuariosController;
 
 
 /* Route::get('/', function () {
@@ -14,6 +16,13 @@ use App\Http\Controllers\EventosController;
 
 Route::get('/',[LoginController::class,'pagina'])->name('/');
 Route::get('vistalogin',[LoginController::class,'vistalogin'])->name('vistalogin');
+Route::post('valida',[LoginController::class,'valida'])->name('valida');
+Route::get('principal',[LoginController::class,'principal'])->name('principal');
+Route::get('logout',[LoginController::class,'logout'])->name('logout');
+Route::get('restaurar',[LoginController::class,'restaurar'])->name('restaurar');
+Route::get('restaurarc',[LoginController::class,'restaurarc'])->name('restaurarc');
+Route::get('alta_usuarios',[UsuariosController::class,'alta_usuarios'])->name('alta_usuarios');
+Route::post('guarda_usuarios',[UsuariosController::class,'guarda_usuarios'])->name('guarda_usuarios');
 Route::get('plantilla',[LoginController::class,'plantilla'])->name('plantilla');
 
 Route::get('login_medico',[LoginMedicosController::class,'login_medico'])->name('login_medico');
@@ -47,6 +56,9 @@ Route::get('modificar_consulta/{id}', [ConsultasController::class,'modificar_con
 Route::put('consulta_modificada', [ConsultasController::class,'consulta_modificada'])->name('consulta_modificada');
 Route::get('consultas_pdf', [ConsultasController::class,'consultas_pdf'])->name('consultas_pdf');
 Route::get('consultas_export', [ConsultasController::class,'consultas_export'])->name('consultas_export');
+
+// ! Encuesta COVID
+Route::get('encuesta_covid', [EncuestaController::class,'encuesta_covid'])->name('encuesta_covid');
 
 // ! Calendario
 Route::name('Calendar/event')->get('Calendar/event',[EventosController::class, 'index']);

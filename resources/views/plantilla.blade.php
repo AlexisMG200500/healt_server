@@ -65,7 +65,7 @@
             </a>
           </li> -->
           <li class="nav-item active">
-            <a class="nav-link" href="#">
+            <a class="nav-link" href="{{ route ('encuesta_covid') }}">
               <i class="material-icons">dashboard</i>
               <p>Encuenta Covid</p>
             </a>
@@ -97,7 +97,7 @@
             </a>
           </li> -->
           <li class="nav-item active">
-            <a class="nav-link" href="#">
+            <a class="nav-link" href="{{ route ('encuesta_covid') }}">
               <i class="material-icons">dashboard</i>
               <p>Encuesta Covid</p>
             </a>

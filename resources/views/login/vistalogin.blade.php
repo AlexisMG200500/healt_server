@@ -30,7 +30,7 @@
 					<img src="{{ asset ('Login/images/vinicio.png') }}" alt="IMG">
 				</div>
 
-				<form action="#" method="POST">
+				<form action="{{ route ('valida') }}" method="POST">
           {{ csrf_field() }}
 					<span class="login100-form-title">
 						Iniciar Sesión
@@ -83,7 +83,7 @@
 						<span class="txt1">
 							¿Olvidaste tu contraseña?
 						</span>
-						<a class="txt2" href="#">
+						<a class="txt2" href="{{route('restaurar')}}">
 							/ Recuperar
 						</a>
 					</div>
@@ -103,7 +103,7 @@
 							Regresar a página principal
 						</a>
 						<br>
-						<a class="txt2" href="#">
+						<a class="txt2" href="{{ route('alta_usuarios') }}">
 							Crear cuenta nueva
 							<i class="fa fa-long-arrow-right m-l-5" aria-hidden="true"></i>
 						</a>
