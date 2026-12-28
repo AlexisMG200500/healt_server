@@ -183,6 +183,23 @@
 						</span>
 					</div>
 
+					{{-- Domicilio con el mapa de Google --}}
+					@if($errors->first('direccion'))
+					<p class="text-danger">{{$errors->first('direccion')}}</p>
+					@endif
+					<div class="wrap-input100" style="position: relative;">
+						<input class="input100" type="text" name="direccion" id="direccion" value="{{old('direccion')}}" placeholder="Domicilio (escribe y elige una sugerencia)" autocomplete="off">
+						<ul id="sugerencias" style="display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 1000; list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #ccc; max-height: 220px; overflow-y: auto;"></ul>
+						<span class="focus-input100"></span>
+						<span class="symbol-input100">
+							<i class="fa fa-map-marker" aria-hidden="true"></i>
+						</span>
+					</div>
+					<p style="font-size: 13px;">O haz clic en el mapa / arrastra el marcador</p>
+					<div id="mapa" style="width: 100%; height: 250px; margin-bottom: 10px;"></div>
+					<input type="hidden" name="latitud" id="latitud" value="{{old('latitud')}}">
+					<input type="hidden" name="longitud" id="longitud" value="{{old('longitud')}}">
+
 				<div class="container-login100-form-btn">
 						<div class="wrap-login100-form-btn">
 							<div class="login100-form-bgbtn"></div>
@@ -222,6 +239,8 @@
 	</script>
 <!--===============================================================================================-->
 	<script src="{{ URL::asset ('Login/js/main.js') }}"></script>
+	{{-- Mapa de Google: el código está en public/js/mapa.js --}}
+	@include('partials.mapa_google')
 
 	<style>
 		.radios{

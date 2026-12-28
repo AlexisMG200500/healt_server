@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Cupon;
 use App\Models\Usuario;
-use App\Models\Consulta;
+use App\Models\Pago;
 use Session;
 
 class CuponesController extends Controller
@@ -28,12 +28,10 @@ class CuponesController extends Controller
         }
 
         $usuarios = Usuario::where('tipo_usuario', 'paciente')->orderBy('nombre')->get();
-        $consultas = Consulta::orderBy('id')->get();
 
         return view('cupones.alta_cupon')
             ->with('idsigue', $idsigue)
-            ->with('usuarios', $usuarios)
-            ->with('consultas', $consultas);
+            ->with('usuarios', $usuarios);
     }
 
     // Guarda un cupón nuevo
@@ -50,7 +48,6 @@ class CuponesController extends Controller
             'descripcion' => 'nullable|max:255',
             'fecha_vencimiento' => 'required|date',
             'id_usuario' => 'nullable|numeric',
-            'id_consulta' => 'nullable|numeric',
         ]);
 
         $cupon = new Cupon;
@@ -60,9 +57,7 @@ class CuponesController extends Controller
         $cupon->descripcion = $request->descripcion;
         $cupon->fecha_vencimiento = $request->fecha_vencimiento;
         $cupon->id_usuario = $request->id_usuario;
-        // El checkbox solo se envía si está marcado
-        $cupon->usado = $request->has('usado');
-        $cupon->id_consulta = $request->id_consulta;
+        // Si ya fue usado se sabe por el pago (pagos.id_cupon)
         $cupon->save();
 
         Session::flash('mensaje', "El cupón $request->codigo ha sido dado de alta correctamente.");
@@ -81,7 +76,10 @@ class CuponesController extends Controller
 
         $consulta = Cupon::withTrashed()
             ->leftJoin('usuarios', 'cupones.id_usuario', '=', 'usuarios.id')
-            ->select('cupones.*', 'usuarios.nombre', 'usuarios.apellido_paterno', 'usuarios.apellido_materno')
+            // Si hay un pago con este cupón entonces ya fue usado
+            ->leftJoin('pagos', 'pagos.id_cupon', '=', 'cupones.id')
+            ->select('cupones.*', 'usuarios.nombre', 'usuarios.apellido_paterno', 'usuarios.apellido_materno',
+                'pagos.id as id_pago')
             ->where('cupones.codigo', 'like', '%' . $buscar . '%')
             ->orderBy('cupones.id')
             ->get();
@@ -118,7 +116,7 @@ class CuponesController extends Controller
         return redirect()->route('reporte_cupones');
     }
 
-    // Solo se borra si el cupón no se ha usado en una consulta
+    // Solo se borra si el cupón no se ha usado en un pago
     public function borrar_cupon($id)
     {
         // Roles: solo el administrador
@@ -127,13 +125,14 @@ class CuponesController extends Controller
             return redirect('principal');
         }
         $cupon = Cupon::withTrashed()->find($id);
+        $pagos = Pago::withTrashed()->where('id_cupon', $id)->get();
 
-        if ($cupon->usado == false && $cupon->id_consulta == null) {
+        if (count($pagos) == 0) {
             $cupon->forceDelete();
             Session::flash('mensaje', "El cupón ha sido borrado del sistema correctamente.");
             return redirect()->route('reporte_cupones');
         } else {
-            Session::flash('mensaje2', "El cupón no puede eliminarse del sistema porque ya fue usado en una consulta.");
+            Session::flash('mensaje2', "El cupón no puede eliminarse del sistema porque ya fue usado en un pago.");
             return redirect()->route('reporte_cupones');
         }
     }
@@ -147,12 +146,10 @@ class CuponesController extends Controller
         }
         $consulta = Cupon::withTrashed()->where('id', $id)->get();
         $usuarios = Usuario::where('tipo_usuario', 'paciente')->orderBy('nombre')->get();
-        $consultas = Consulta::orderBy('id')->get();
 
         return view('cupones.modificar_cupon')
             ->with('consulta', $consulta[0])
-            ->with('usuarios', $usuarios)
-            ->with('consultas', $consultas);
+            ->with('usuarios', $usuarios);
     }
 
     public function guardar_cambios_cupon(Request $request)
@@ -170,7 +167,6 @@ class CuponesController extends Controller
             'descripcion' => 'nullable|max:255',
             'fecha_vencimiento' => 'required|date',
             'id_usuario' => 'nullable|numeric',
-            'id_consulta' => 'nullable|numeric',
         ]);
 
         $cupon = Cupon::withTrashed()->find($request->id);
@@ -179,8 +175,6 @@ class CuponesController extends Controller
         $cupon->descripcion = $request->descripcion;
         $cupon->fecha_vencimiento = $request->fecha_vencimiento;
         $cupon->id_usuario = $request->id_usuario;
-        $cupon->usado = $request->has('usado');
-        $cupon->id_consulta = $request->id_consulta;
         $cupon->save();
 
         Session::flash('mensaje', "El cupón $request->codigo ha sido modificado correctamente.");

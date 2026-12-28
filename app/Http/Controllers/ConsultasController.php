@@ -33,8 +33,11 @@ class ConsultasController extends Controller
             Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
             return redirect('principal');
         }
+        // nombre y telefono del medico vienen de su cuenta en usuarios
         $consulta = Medico::join('especialidades','especialidades.id','=','medicos.id_especialidad')
-        ->select('medicos.*','especialidades.especialidad')->where('medicos.id','=',$id_medico)->get();
+        ->join('usuarios','medicos.id_usuario','=','usuarios.id')
+        ->select('medicos.*','especialidades.especialidad','usuarios.nombre','usuarios.apellido_paterno',
+        'usuarios.apellido_materno','usuarios.telefono')->where('medicos.id','=',$id_medico)->get();
 
         // lista de pacientes por si no hay sesion de paciente
         // solo cuentas de tipo paciente (no administrador ni medico)
@@ -160,11 +163,13 @@ class ConsultasController extends Controller
         }
         $consultas = Consulta::withTrashed()
         ->join('medicos','consultas.id_medico','=','medicos.id')
+        // nombre del medico desde su cuenta de usuario (alias um)
+        ->join('usuarios as um','medicos.id_usuario','=','um.id')
         ->join('especialidades','medicos.id_especialidad','=','especialidades.id')
         ->join('status','consultas.id_status','=','status.id')
         ->join('usuarios','consultas.id_paciente','=','usuarios.id')
-        ->select('consultas.*','especialidades.especialidad','medicos.nombre','medicos.apellido_paterno',
-        'medicos.apellido_materno','status.status','usuarios.nombre as paciente_nombre',
+        ->select('consultas.*','especialidades.especialidad','um.nombre','um.apellido_paterno',
+        'um.apellido_materno','status.status','usuarios.nombre as paciente_nombre',
         'usuarios.apellido_paterno as paciente_apellido_paterno','usuarios.apellido_materno as paciente_apellido_materno');
         // Solo sus datos: el paciente ve sus consultas y el medico las que atiende
         if(session('sessiontipo') == 'paciente'){
@@ -221,11 +226,13 @@ class ConsultasController extends Controller
         }
         $consulta = Consulta::withTrashed()
         ->join('medicos','consultas.id_medico','=','medicos.id')
+        // nombre del medico desde su cuenta de usuario (alias um)
+        ->join('usuarios as um','medicos.id_usuario','=','um.id')
         ->join('status','consultas.id_status','=','status.id')
         ->join('especialidades','medicos.id_especialidad','=','especialidades.id')
         ->join('usuarios','consultas.id_paciente','=','usuarios.id')
-        ->select('consultas.*','especialidades.especialidad','medicos.nombre','medicos.apellido_paterno',
-        'medicos.apellido_materno','status.status','usuarios.nombre as paciente_nombre',
+        ->select('consultas.*','especialidades.especialidad','um.nombre','um.apellido_paterno',
+        'um.apellido_materno','status.status','usuarios.nombre as paciente_nombre',
         'usuarios.apellido_paterno as paciente_apellido_paterno','usuarios.apellido_materno as paciente_apellido_materno')
         ->where('consultas.id','=',$id)
         ->get();
@@ -254,11 +261,13 @@ class ConsultasController extends Controller
         }
         $consulta = Consulta::withTrashed()
         ->join('medicos','consultas.id_medico','=','medicos.id')
+        // nombre del medico desde su cuenta de usuario (alias um)
+        ->join('usuarios as um','medicos.id_usuario','=','um.id')
         ->join('status','consultas.id_status','=','status.id')
         ->join('especialidades','medicos.id_especialidad','=','especialidades.id')
         ->join('usuarios','consultas.id_paciente','=','usuarios.id')
-        ->select('consultas.*','especialidades.especialidad','medicos.nombre','medicos.apellido_paterno',
-        'medicos.apellido_materno','status.status','usuarios.nombre as paciente_nombre',
+        ->select('consultas.*','especialidades.especialidad','um.nombre','um.apellido_paterno',
+        'um.apellido_materno','status.status','usuarios.nombre as paciente_nombre',
         'usuarios.apellido_paterno as paciente_apellido_paterno','usuarios.apellido_materno as paciente_apellido_materno')
         ->where('consultas.id','=',$id)
         ->get();
@@ -274,7 +283,10 @@ class ConsultasController extends Controller
         }
 
         $especialidades = Especialidad::orderBy('especialidad','asc')->get();
-        $medicos = Medico::orderBy('nombre','asc')->get();
+        // lista de medicos con su nombre de la tabla usuarios
+        $medicos = Medico::join('usuarios','medicos.id_usuario','=','usuarios.id')
+        ->select('medicos.*','usuarios.nombre','usuarios.apellido_paterno','usuarios.apellido_materno')
+        ->orderBy('usuarios.nombre','asc')->get();
         $status = Status::orderBy('status','asc')->get();
         // estudios y archivos de la consulta (fase 11)
         $archivos = Archivo::where('id_consulta','=',$id)->orderBy('created_at','desc')->get();
@@ -327,7 +339,10 @@ class ConsultasController extends Controller
         // Aviso por correo al paciente si la consulta se confirma (2) o se cancela (5) (fase 12)
         if($statusanterior != $request->id_status && ($request->id_status == 2 || $request->id_status == 5)){
             $paciente = Usuario::find($consulta->id_paciente);
-            $medico = Medico::find($consulta->id_medico);
+            // el nombre del medico esta en su cuenta de usuarios
+            $medico = Medico::join('usuarios','medicos.id_usuario','=','usuarios.id')
+            ->select('medicos.*','usuarios.nombre','usuarios.apellido_paterno','usuarios.apellido_materno')
+            ->where('medicos.id','=',$consulta->id_medico)->first();
             $estatus = Status::find($request->id_status);
             $email = $paciente->email;
             $asunto = "Tu consulta fue ".$estatus->status;
@@ -361,11 +376,13 @@ class ConsultasController extends Controller
         }
         $pdfconsulta = Consulta::withTrashed()
         ->join('medicos','consultas.id_medico','=','medicos.id')
+        // nombre del medico desde su cuenta de usuario (alias um)
+        ->join('usuarios as um','medicos.id_usuario','=','um.id')
         ->join('especialidades','medicos.id_especialidad','=','especialidades.id')
         ->join('status','consultas.id_status','=','status.id')
         ->join('usuarios','consultas.id_paciente','=','usuarios.id')
-        ->select('consultas.*','especialidades.especialidad','medicos.nombre','medicos.apellido_paterno',
-        'medicos.apellido_materno','status.status','usuarios.nombre as paciente_nombre',
+        ->select('consultas.*','especialidades.especialidad','um.nombre','um.apellido_paterno',
+        'um.apellido_materno','status.status','usuarios.nombre as paciente_nombre',
         'usuarios.apellido_paterno as paciente_apellido_paterno','usuarios.apellido_materno as paciente_apellido_materno')
         ->get();
 

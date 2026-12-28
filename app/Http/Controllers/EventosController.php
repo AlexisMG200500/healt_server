@@ -18,7 +18,10 @@ class EventosController extends Controller
              return redirect('principal');
          }
       // lista de medicos para el evento (es opcional)
-      $medicos = Medico::orderBy('nombre','asc')->get();
+      // el nombre del medico esta en la tabla usuarios
+      $medicos = Medico::join('usuarios','medicos.id_usuario','=','usuarios.id')
+      ->select('medicos.*','usuarios.nombre','usuarios.apellido_paterno','usuarios.apellido_materno')
+      ->orderBy('usuarios.nombre','asc')->get();
       return view("calendario/form")->with('medicos',$medicos);
     }
 

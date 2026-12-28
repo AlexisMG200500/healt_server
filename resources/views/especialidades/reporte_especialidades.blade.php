@@ -1,0 +1,91 @@
+@extends('plantilla')
+
+@section('contenido')
+@include('partials.estilos_tabla')
+
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header card-header-primary">
+          <h4 class="card-title ">Reporte Especialidades</h4>
+        </div>
+        <div>
+          <a href="{{route('alta_especialidad')}}">
+            <button type="button" class="btn btn-primary pull-right">Nueva especialidad</button>
+          </a>
+        </div>
+        <div class="col-md-8">
+          <div class="busqueda">
+            <input id="filtrar" type="text" class="form-control" placeholder="BUSCAR ...">
+          </div>
+        </div>
+
+        <!--Sesiones Flash -->
+        <div class="mensaje" name="mensaje" id="mensaje">
+          @include('partials.mensajes')
+        </div>
+
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table">
+              <thead class=" text-primary">
+                <th> Clave </th>
+                <th> Especialidad </th>
+                <th> Médicos </th>
+                <th> Estado </th>
+                <th> Operaciones </th>
+              </thead>
+
+              <tbody class="buscar">
+                @foreach($consulta as $c)
+                  <tr>
+                    <td>{{$c->id}}</td>
+                    <td>{{$c->especialidad}}</td>
+                    <td>{{$c->total_medicos}}</td>
+                    <td>
+                      @if($c->deleted_at)
+                      Desactivada
+                      @else
+                      Activa
+                      @endif
+                    </td>
+                    <td>
+                      <a href="{{route('modificar_especialidad',['id'=>$c->id])}}">
+                        <button type="button" class="btn btn-info btn-sm">Modificar</button>
+                      </a>
+                      @if($c->deleted_at)
+                      <a href="{{route('activar_especialidad',['id'=>$c->id])}}">
+                        <button type="button" class="btn btn-success btn-sm">Activar</button>
+                      </a>
+                      <a href="{{route('borrar_especialidad',['id'=>$c->id])}}" onclick="return confirm('¿Seguro que deseas borrarlo?')">
+                        <button type="button" class="btn btn-danger btn-sm">Borrar</button>
+                      </a>
+                      @else
+                      <a href="{{route('desactivar_especialidad',['id'=>$c->id])}}">
+                        <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
+                      </a>
+                      @endif
+                    </td>
+                  </tr>
+                @endforeach
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<head>
+<script src="http://code.jquery.com/jquery-2.1.4.min.js" type="text/javascript"></script>
+      <script src="{{ URL::asset ('js/filtrar.js') }}"></script>
+      <script type="text/javascript">
+        $("document").ready(function(){
+          setTimeout(function(){
+          $("#mensaje").remove();
+        }, 2000 );
+        });
+      </script>
+</head>
+@stop

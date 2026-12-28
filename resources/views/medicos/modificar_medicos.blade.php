@@ -3,7 +3,7 @@
 @section('contenido')
 <div class="container-fluid">
   <div class="row">
-    <div class="col-md-11 ml-auto mr-auto">
+    <div class="col-12 col-md-11 ml-auto mr-auto">
       <div class="card">
         <div class="card-header card-header-primary">
           <h4 class="card-title">Modificar Medico</h4>
@@ -13,7 +13,7 @@
           <form action="{{ route('cambio_medicos')}}" method="POST" enctype = 'multipart/form-data'>
             {{csrf_field()}}
             <div class="row">
-              <div class="col-md-2">
+              <div class="col-12 col-md-2">
                 <div class="form-group">
                   <label class="bmd-label-floating">Clave Medico</label>
                  @if($errors->first('id'))
@@ -23,7 +23,7 @@
                 </div>
               </div>
 
-              <div class="col-md-3">
+              <div class="col-12 col-md-3">
                 <div class="form-group">
                   <label class="bmd-label-floating">Nombre</label>
                     <input type="text" class="form-control" value="{{$consulta->nombre}}" name="nombre">
@@ -33,7 +33,7 @@
                 </div>
               </div>
 
-              <div class="col-md-3">
+              <div class="col-12 col-md-3">
                 <div class="form-group">
                   <label class="bmd-label-floating">Apellido Paterno</label>
                     <input type="text" class="form-control" value="{{$consulta->apellido_paterno}}" name="apellido_paterno">
@@ -43,7 +43,7 @@
                 </div>
               </div>
 
-              <div class="col-md-3">
+              <div class="col-12 col-md-2">
                 <div class="form-group">
                   <label class="bmd-label-floating">Apellido Materno</label>
                     <input type="text" class="form-control" value="{{$consulta->apellido_materno}}" name="apellido_materno">
@@ -52,12 +52,13 @@
                   @endif
                 </div>
               </div>
-              <div class="col-md-1">
+              <div class="col-12 col-md-2">
                 <div class="form-group">
-                  <label class="bmd-label-floating">Edad</label>
-                    <input type="text" class="form-control" value="{{$consulta->edad}}" name="edad">
-                  @if($errors->first('edad'))
-                    <p class="text-danger">{{$errors->first('edad')}}</p>
+                  {{-- Se guarda en su cuenta de usuarios; la edad se calcula con esta fecha --}}
+                  <label class="">Fecha de nacimiento</label>
+                    <input type="date" class="form-control" value="{{old('fecha_nacimiento', $consulta->fecha_nacimiento)}}" name="fecha_nacimiento">
+                  @if($errors->first('fecha_nacimiento'))
+                    <p class="text-danger">{{$errors->first('fecha_nacimiento')}}</p>
                   @endif
                 </div>
               </div>
@@ -68,7 +69,7 @@
 
             <div class="row">
 
-              <div class="col-md-4">
+              <div class="col-12 col-md-4">
                 <div class="form-group">
                   <label class="bmd-label-floating">Telefono</label>
                     <input type="text" class="form-control" value="{{$consulta->telefono}}" name="telefono">
@@ -78,7 +79,7 @@
                 </div>
               </div>
 
-              <div class="col-md-4">
+              <div class="col-12 col-md-4">
                 <div class="form-group">
                   <label class="bmd-label-floating">Correo Electronico</label>
                     <input class="form-control" name="email" value="{{$consulta->email}}" type="email">
@@ -87,7 +88,7 @@
                   @endif
                 </div>
               </div>
-              <div class="col-md-4">
+              <div class="col-12 col-md-4">
                 <div class="form-group">
                   <label class="bmd-label-floating">Contraseña</label>
                     <input class="form-control" name="password" type="password" value="{{$consulta->password}}">
@@ -97,7 +98,7 @@
                 </div>
               </div>
 
-              <div class="col-md-3">
+              <div class="col-12 col-md-3">
                 <div class="form-group">
                    @if($consulta->sexo=='F')
                         <div id="gender" class="btn-group" data-toggle="buttons">
@@ -121,42 +122,35 @@
 
             </div>
 
+            {{-- Direccion: se busca o se elige en el mapa de Google --}}
             <div class="row">
 
-                <div class="col-md-4">
-                  <div class="form-group">
-                    <label class="bmd-label-floating">Calle</label>
-                        <input type="text" class="form-control" value="{{$consulta->calle}}" name="calle">
-                    @if($errors->first('calle'))
-                          <p class="text-danger"> {{$errors->first('calle')}} </p>
+                <div class="col-12 col-md-6">
+                  <div class="form-group" style="position: relative;">
+                    <label class="bmd-label-floating">Direccion de la clinica</label>
+                        <input type="text" class="form-control" value="{{$consulta->direccion}}" name="direccion" id="direccion" autocomplete="off">
+                        {{-- Aqui salen las sugerencias de Google al escribir --}}
+                        <ul id="sugerencias" style="display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 1000; list-style: none; margin: 0; padding: 0; background: #fff; border: 1px solid #ccc; max-height: 220px; overflow-y: auto;"></ul>
+                    @if($errors->first('direccion'))
+                          <p class="text-danger"> {{$errors->first('direccion')}} </p>
                           @endif
                   </div>
                 </div>
 
-                <div class="col-md-4">
+                <div class="col-12 col-md-3">
                   <div class="form-group">
-                    <label class="bmd-label-floating">Numero Exterior</label>
-                        <input type="text" class="form-control" value="{{$consulta->numero_exterior}}" name="numero_exterior">
-                    @if($errors->first('numero_exterior'))
-                          <p class="text-danger"> {{$errors->first('numero_exterior')}} </p>
-                          @endif
-                  </div>
-                </div>
-
-                <div class="col-md-4">
-                  <div class="form-group">
-                    <label class="bmd-label-floating">Numero Interior</label>
-                        <input type="text" class="form-control" value="{{$consulta->numero_interior}}" name="numero_interior">
+                    <label class="bmd-label-floating">Numero Interior / Consultorio</label>
+                        <input type="text" class="form-control" value="{{$consulta->numero_interior}}" name="numero_interior" id="numero_interior">
                     @if($errors->first('numero_interior'))
                       <p class="text-danger">{{$errors->first('numero_interior')}}</p>
                     @endif
                   </div>
                 </div>
 
-                <div class="col-md-4">
+                <div class="col-12 col-md-3">
                     <div class="form-group">
                       <label class="bmd-label-floating">Municipio</label>
-              <select name='id_municipio' class="custom-select">
+              <select name='id_municipio' id="id_municipio" class="custom-select">
                              <option value="{{$consulta->id_municipio}}">{{$consulta->m}}</option>
                              @foreach ($municipios as $m)
                              <option value="{{$m->id}}">{{$m->municipio}}</option>
@@ -168,7 +162,18 @@
                     </div>
                   </div>
 
-                  <div class="col-md-4">
+                {{-- Mapa: clic o arrastrar el marcador cambia la direccion --}}
+                <div class="col-12">
+                  <p class="text-muted">Busca la dirección arriba o haz clic en el mapa / arrastra el marcador. El municipio se elige solo (lo puedes cambiar).</p>
+                  <div id="mapa" style="width: 100%; height: 300px; margin-bottom: 15px;"></div>
+                  <input type="hidden" name="latitud" id="latitud" value="{{$consulta->latitud}}">
+                  <input type="hidden" name="longitud" id="longitud" value="{{$consulta->longitud}}">
+                </div>
+            </div>
+
+            <div class="row">
+
+                  <div class="col-12 col-md-4">
                     <div class="form-group">
                       <label class="bmd-label-floating">Especialidad</label>
                     <select name='id_especialidad' class="custom-select">
@@ -183,57 +188,18 @@
                     </div>
                   </div>
 
-            </div>
-
-            <div class="row">
-
-                <div class="col-md-5">
+                {{-- Los horarios se manejan por dia en la seccion "Horarios" --}}
+                <div class="col-12 col-md-8">
                   <div class="form-group">
-                    <label class="bmd-label-floating">Colonia</label>
-                        <input type="text" class="form-control" value="{{$consulta->colonia}}" name="colonia">
-
-                    @if($errors->first('colonia'))
-                          <p class="text-danger"> {{$errors->first('colonia')}} </p>
-                          @endif
-                  </div>
-                </div>
-
-
-
-                <div class="col-md-3">
-                  <div class="form-group">
-                    <label class="">Hora de entrada</label>
-                        <input class="form-control" name="hora_entrada" type="time" value="{{$consulta->hora_entrada}}">
-                    @if($errors->first('hora_entrada'))
-                          <p class="text-danger"> {{$errors->first('hora_entrada')}} </p>
-                          @endif
-                  </div>
-                </div>
-
-                <div class="col-md-3">
-                  <div class="form-group">
-                    <label class="">Hora de salidad</label>
-                    <input class="form-control" name="hora_salida" type="time" value="{{$consulta->hora_salida}}">
-                    @if($errors->first('hora_salida'))
-                      <p class="text-danger">{{$errors->first('hora_salida')}}</p>
-                    @endif
+                    <label class="">Horarios de atención</label>
+                    <p class="text-muted">Los horarios se registran por día en <a href="{{ route('horarios', $consulta->id) }}">Horarios</a>.</p>
                   </div>
                 </div>
             </div>
 
             <div class="row">
 
-                <div class="col-md-3">
-                  <div class="form-group">
-                    <label class="bmd-label-floating">Localidad</label>
-                        <input type="text" class="form-control" value="{{$consulta->localidad}}" name="localidad">
-                    @if($errors->first('localidad'))
-                          <p class="text-danger"> {{$errors->first('localidad')}} </p>
-                          @endif
-                  </div>
-                </div>
-
-                <div class="col-md-3">
+                <div class="col-12 col-md-4">
                   <div class="form-group">
                     <label class="bmd-label-floating">Cedula</label>
                         <input type="text" class="form-control" value="{{$consulta->cedula}}" name="cedula">
@@ -243,7 +209,7 @@
                   </div>
                 </div>
 
-                <div class="col-md-3">
+                <div class="col-12 col-md-4">
                   <div class="form-group">
                     <label class="bmd-label-floating">Precio de la consulta</label>
                         <input type="number" step="0.01" min="0" class="form-control" value="{{$consulta->precio_consulta}}" name="precio_consulta">
@@ -256,43 +222,10 @@
 
             <div class="row">
 
-                <div class="col-md-6">
-                  <div class="form-group">
-                    <label class="bmd-label-floating">Direccion de la clinica</label>
-                        <input type="text" class="form-control" value="{{$consulta->direccion_clinica}}" name="direccion_clinica">
-                    @if($errors->first('direccion_clinica'))
-                          <p class="text-danger"> {{$errors->first('direccion_clinica')}} </p>
-                          @endif
-                  </div>
-                </div>
-
-                <div class="col-md-3">
-                  <div class="form-group">
-                    <label class="bmd-label-floating">Latitud (opcional)</label>
-                        <input type="text" class="form-control" value="{{$consulta->latitud}}" name="latitud">
-                    @if($errors->first('latitud'))
-                          <p class="text-danger"> {{$errors->first('latitud')}} </p>
-                          @endif
-                  </div>
-                </div>
-
-                <div class="col-md-3">
-                  <div class="form-group">
-                    <label class="bmd-label-floating">Longitud (opcional)</label>
-                        <input type="text" class="form-control" value="{{$consulta->longitud}}" name="longitud">
-                    @if($errors->first('longitud'))
-                          <p class="text-danger"> {{$errors->first('longitud')}} </p>
-                          @endif
-                  </div>
-                </div>
-            </div>
-
-            <div class="row">
-
-                <div class="col-md-4">
+                <div class="col-12 col-md-4">
                   <div class="form-group">
                     <label class="bmd-label-floating">Foto de perfil</label>
-                    <img src="{{ asset('archivos/'. $consulta->foto)}}" height="150" witd="150">
+                    <img src="{{ asset('archivos/'. $consulta->foto)}}" height="150" style="max-width: 100%;">
                         @if($errors->first('foto'))
                         <p class="text-danger"> {{$errors->first('foto')}} </p>
                         @endif
@@ -302,7 +235,7 @@
             </div>
 
 
-            {{-- <div class="col-md-4">
+            {{-- <div class="col-12 col-md-4">
               <div class="form-group">
                 <label class="bmd-label-floating">Estatus</label>
                 <select class="form-control" name="idstatus" >
@@ -321,6 +254,9 @@
             <a href="{{route('consulta_medicos')}}" class="btn btn-primary pull-right">Salir</a>
             <div class="clearfix"></div>
           </form>
+
+          {{-- Mapa de Google: el código está en public/js/mapa.js --}}
+          @include('partials.mapa_google')
         </div>
       </div>
     </div>

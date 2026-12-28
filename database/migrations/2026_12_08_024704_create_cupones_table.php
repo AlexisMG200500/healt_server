@@ -20,9 +20,7 @@ return new class extends Migration
             $table->date('fecha_vencimiento');
             $table->integer('id_usuario')->unsigned()->nullable();
             $table->foreign('id_usuario')->references('id')->on('usuarios');
-            $table->boolean('usado')->default(false)->comment('Un cupón solo se usa una vez');
-            $table->integer('id_consulta')->unsigned()->nullable();
-            $table->foreign('id_consulta')->references('id')->on('consultas');
+            // Si el cupon ya se uso se sabe por pagos.id_cupon (un cupon solo se usa una vez)
             $table->timestamps();
             $table->softDeletes();
         });

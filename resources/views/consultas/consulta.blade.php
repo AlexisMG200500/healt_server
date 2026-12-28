@@ -124,9 +124,9 @@
                 <div class="col-md-4">
                   <div class="form-group">
                     <label class="bmd-label-floating">Direccion</label>
-                        <input type="text" class="form-control" value="{{$consulta[0]->direccion_clinica}}" name="direccion" readonly="readonly">
-                        @if($errors->first('direccion_clinica'))
-                          <p class="text-danger"> {{$errors->first('direccion_clinica')}} </p>
+                        <input type="text" class="form-control" value="{{$consulta[0]->direccion}} {{$consulta[0]->numero_interior}}" name="direccion" readonly="readonly">
+                        @if($errors->first('direccion'))
+                          <p class="text-danger"> {{$errors->first('direccion')}} </p>
                           @endif
                   </div>
                 </div>

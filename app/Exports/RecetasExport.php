@@ -18,8 +18,10 @@ class RecetasExport implements FromView, ShouldAutoSize
         $recetas = Receta::join('consultas','recetas.id_consulta','=','consultas.id')
         ->join('usuarios','consultas.id_paciente','=','usuarios.id')
         ->join('medicos','consultas.id_medico','=','medicos.id')
+        // El nombre del medico esta en su usuario (alias um)
+        ->join('usuarios as um','medicos.id_usuario','=','um.id')
         ->select('recetas.*','usuarios.nombre as paciente','usuarios.apellido_paterno as paciente_paterno',
-        'medicos.nombre as medico','medicos.apellido_paterno as medico_paterno')
+        'um.nombre as medico','um.apellido_paterno as medico_paterno')
         ->get();
 
         return view('recetas.recetas_export')->with('recetas',$recetas);

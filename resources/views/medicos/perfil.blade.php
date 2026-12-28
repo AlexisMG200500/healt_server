@@ -58,6 +58,8 @@
                         Apellido materno: <input type="text" name="nombre" value="{{$c->apellido_materno}}"  class="form-control" readonly> 
                         Telefono: <input type="text" name="nombre" value="{{$c->telefono}}"  class="form-control" readonly> 
                         Correo electronico: <input type="text" name="nombre" value="{{$c->email}}"  class="form-control" readonly> 
+                        {{-- La edad se calcula con la fecha de nacimiento de su cuenta --}}
+                        Edad: <input type="text" name="nombre" value="{{ $c->fecha_nacimiento ? \Carbon\Carbon::parse($c->fecha_nacimiento)->age : '' }}"  class="form-control" readonly> 
                         Especialidad: <input type="text" name="nombre" value="{{$c->especialidad}}"  class="form-control" readonly> 
                     </div> 
                     </div>

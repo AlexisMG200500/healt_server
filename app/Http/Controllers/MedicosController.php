@@ -11,6 +11,7 @@ use App\Models\Especialidad;
 use App\Models\Municipio;
 use App\Models\Consulta;
 use App\Models\Usuario;
+use App\Models\HorarioMedico;
 
 class MedicosController extends Controller
 {
@@ -24,17 +25,26 @@ class MedicosController extends Controller
     $crit = $request['criterio'];
     $medicos = Medico::withTrashed()
     ->join('especialidades', 'medicos.id_especialidad', '=', 'especialidades.id')
-    ->select('medicos.*', 'especialidades.especialidad')
+    // leftJoin porque el municipio puede venir vacio
+    ->leftJoin('municipios', 'medicos.id_municipio', '=', 'municipios.id')
+    // Nombre, telefono, email, etc. del medico estan en su cuenta de usuarios
+    ->join('usuarios', 'medicos.id_usuario', '=', 'usuarios.id')
+    ->select('medicos.*', 'especialidades.especialidad', 'municipios.municipio',
+      'usuarios.nombre', 'usuarios.apellido_paterno', 'usuarios.apellido_materno', 'usuarios.sexo',
+      'usuarios.telefono', 'usuarios.email', 'usuarios.fecha_nacimiento')
     ->where(function($q) use ($crit){
-      $q->where('medicos.nombre', 'LIKE', '%'.$crit.'%')
-        ->orWhere('medicos.apellido_paterno', 'LIKE', '%'.$crit.'%')
-        ->orWhere('medicos.apellido_materno', 'LIKE', '%'.$crit.'%')
-        ->orWhere('medicos.localidad', 'LIKE', '%'.$crit.'%')
-        ->orWhere('medicos.direccion_clinica', 'LIKE', '%'.$crit.'%');
+      $q->where('usuarios.nombre', 'LIKE', '%'.$crit.'%')
+        ->orWhere('usuarios.apellido_paterno', 'LIKE', '%'.$crit.'%')
+        ->orWhere('usuarios.apellido_materno', 'LIKE', '%'.$crit.'%')
+        ->orWhere('medicos.direccion', 'LIKE', '%'.$crit.'%')
+        ->orWhere('municipios.municipio', 'LIKE', '%'.$crit.'%');
     })
-    ->orderBy('medicos.apellido_paterno')
+    ->orderBy('usuarios.apellido_paterno')
+    ->orderBy('usuarios.nombre')
     ->get();
-    return view('medicos.reporte_medicos')->with('medicos', $medicos)->with('crit', $crit);
+    // Horarios por dia de cada medico (tabla horarios_medico)
+    $horarios = HorarioMedico::orderBy('dia_semana')->orderBy('hora_inicio')->get()->groupBy('id_medico');
+    return view('medicos.reporte_medicos')->with('medicos', $medicos)->with('crit', $crit)->with('horarios', $horarios);
   }
 
   // ! Modificar medico
@@ -47,9 +57,11 @@ class MedicosController extends Controller
     $consulta = Medico::withTrashed()
     ->leftJoin('especialidades', 'medicos.id_especialidad', '=', 'especialidades.id')
     ->leftJoin('municipios', 'medicos.id_municipio', '=', 'municipios.id')
-    // La contraseña del medico esta en su cuenta de usuarios
+    // Los datos personales y la contraseña del medico estan en su cuenta de usuarios
     ->leftJoin('usuarios', 'medicos.id_usuario', '=', 'usuarios.id')
-    ->select('medicos.*', 'especialidades.especialidad as especi', 'municipios.municipio as m', 'usuarios.password')
+    ->select('medicos.*', 'especialidades.especialidad as especi', 'municipios.municipio as m', 'usuarios.password',
+      'usuarios.nombre', 'usuarios.apellido_paterno', 'usuarios.apellido_materno', 'usuarios.sexo',
+      'usuarios.telefono', 'usuarios.email', 'usuarios.fecha_nacimiento')
     ->where('medicos.id', $idmedico)
     ->first();
     $municipios = Municipio::orderBy('municipio')->get();
@@ -74,8 +86,12 @@ class MedicosController extends Controller
       'apellido_materno' => 'required',
       // El correo no se repite en usuarios (puede guardar su mismo correo)
       'email' => 'required|email|unique:usuarios,email,'.$medico->id_usuario,
+      'fecha_nacimiento' => 'required|date', // con esta fecha se calcula la edad
       'password' => 'required',
       'precio_consulta' => 'required|numeric', // costo de la consulta
+      'direccion' => 'required', // se llena con el mapa
+      'latitud' => 'nullable|numeric',
+      'longitud' => 'nullable|numeric',
     ]);
 
     // Foto: solo se cambia si suben una nueva
@@ -88,35 +104,25 @@ class MedicosController extends Controller
       $medico->foto = $img2;
     }
 
-    $medico->nombre = $request->nombre;
-    $medico->apellido_paterno = $request->apellido_paterno;
-    $medico->apellido_materno = $request->apellido_materno;
-    $medico->edad = $request->edad;
-    $medico->telefono = $request->telefono;
-    $medico->email = $request->email;
-    $medico->sexo = $request->sexo;
-    $medico->calle = $request->calle;
-    $medico->numero_exterior = $request->numero_exterior;
+    // En medicos solo quedan los datos del consultorio
+    // Direccion completa que llena el mapa de Google
+    $medico->direccion = $request->direccion;
     $medico->numero_interior = $request->numero_interior;
     $medico->id_municipio = $request->id_municipio;
     $medico->id_especialidad = $request->id_especialidad;
-    $medico->colonia = $request->colonia;
-    $medico->hora_entrada = $request->hora_entrada;
-    $medico->hora_salida = $request->hora_salida;
-    $medico->localidad = $request->localidad;
     $medico->cedula = $request->cedula;
     $medico->precio_consulta = $request->precio_consulta;
-    $medico->direccion_clinica = $request->direccion_clinica;
     // Latitud y longitud son opcionales
     $medico->latitud = $request->latitud;
     $medico->longitud = $request->longitud;
     $medico->save();
 
-    // Tambien se actualiza su cuenta de usuarios
+    // Los datos personales se guardan solo en su cuenta de usuarios
     $usuario = Usuario::withTrashed()->find($medico->id_usuario);
     $usuario->nombre = $request->nombre;
     $usuario->apellido_paterno = $request->apellido_paterno;
     $usuario->apellido_materno = $request->apellido_materno;
+    $usuario->fecha_nacimiento = $request->fecha_nacimiento;
     $usuario->sexo = $request->sexo;
     $usuario->telefono = $request->telefono;
     $usuario->email = $request->email;
