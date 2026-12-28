@@ -32,19 +32,21 @@
                   <td>{{$c->id}}</td>
                   <td>{{$c->tipo}}</td>
                   <td>
+                    {{-- Activo (deleted_at vacio): Modificar y Desactivar --}}
+                    @if($c->deleted_at == null)
                     <a href="{{route('modificar_tipo_sangre',['id'=>$c->id])}}">
                       <button type="button" class="btn btn-info btn-sm">Modificar</button>
                     </a>
-                    @if($c->deleted_at)
+                    <a href="{{route('desactivar_tipo_sangre',['id'=>$c->id])}}">
+                      <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
+                    </a>
+                    {{-- Desactivado (deleted_at con fecha): solo Activar y Borrar --}}
+                    @else
                     <a href="{{route('activar_tipo_sangre',['id'=>$c->id])}}">
                       <button type="button" class="btn btn-success btn-sm">Activar</button>
                     </a>
                     <a href="{{route('borrar_tipo_sangre',['id'=>$c->id])}}">
                       <button type="button" class="btn btn-danger btn-sm">Borrar</button>
-                    </a>
-                    @else
-                    <a href="{{route('desactivar_tipo_sangre',['id'=>$c->id])}}">
-                      <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
                     </a>
                     @endif
                   </td>

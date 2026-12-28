@@ -61,24 +61,14 @@
                         {{-- La edad se calcula con la fecha de nacimiento de su cuenta --}}
                         Edad: <input type="text" name="nombre" value="{{ $c->fecha_nacimiento ? \Carbon\Carbon::parse($c->fecha_nacimiento)->age : '' }}"  class="form-control" readonly> 
                         Especialidad: <input type="text" name="nombre" value="{{$c->especialidad}}"  class="form-control" readonly> 
-                    </div> 
                     </div>
-                    
-                </col-sm-6>
+                    </div>
                 </div>
             </div>
         </div>
-
-        <!-- reportes -->
-        
-</div>
-        
-<!-- perfil -->
-                    
-
+                    @endforeach
                 </div>
             </div>
-            @endforeach 
         </div>
     </div>
 </div>
@@ -141,27 +131,28 @@
                                     <td>{{$u->email}}</td>
 
                                     <td>
+                                        {{-- Activo (deleted_at vacio): Modificar y Desactivar --}}
+                                        @if($u->deleted_at == null)
                                         {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
                                         <a href="{{route('modificar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-info btn-sm">Modificar</button>
                                         </a>
+                                        <a href="{{route('desactivar_usuario',$u->id)}}">
+                                            <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
+                                        </a>
                                         @endif
-                                        @if($u->deleted_at)
+                                        {{-- Desactivado (deleted_at con fecha): solo Activar y Borrar --}}
+                                        @else
                                         {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
                                         <a href="{{route('activar_usuario',$u->id)}}">
                                             <button type="button" class="btn btn-success btn-sm">Activar</button>
                                         </a>
                                         <a href="{{route('eliminar_usuario',$u->id)}}">
-                                            <button type="button" class="btn btn-danger btn-sm">Eliminar</button>
-                                        </a>
-                                        @endif
-                                        @else
-                                        {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
-                                        <a href="{{route('desactivar_usuario',$u->id)}}">
-                                            <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
+                                            <button type="button" class="btn btn-danger btn-sm">Borrar</button>
                                         </a>
                                         @endif
                                         @endif
+                                    </td>
                                 </tr>
                                 @endforeach
                             </tbody> 
@@ -171,6 +162,7 @@
             </div>
         </div>
     </div>
+</div>
 
     <script src="https://code.jquery.com/jquery-2.1.4.min.js" type="text/javascript"></script>
       <script src="{{ URL::asset ('js/filtrar.js') }}"></script>

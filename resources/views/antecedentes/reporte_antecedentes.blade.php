@@ -42,24 +42,26 @@
                   <td>{{$c->descripcion}}</td>
                   <td>{{$c->created_at}}</td>
                   <td>
+                    {{-- Activo (deleted_at vacio): Modificar y Desactivar --}}
+                    @if($c->deleted_at == null)
                     {{-- Roles --}} @if(in_array(session('sessiontipo'), ['administrador','medico']))
                     <a href="{{route('modificar_antecedente',['id'=>$c->id])}}">
                       <button type="button" class="btn btn-info btn-sm">Modificar</button>
                     </a>
                     @endif
-                    @if($c->deleted_at)
+                    {{-- Roles --}} @if(in_array(session('sessiontipo'), ['administrador','medico']))
+                    <a href="{{route('desactivar_antecedente',['id'=>$c->id])}}">
+                      <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
+                    </a>
+                    @endif
+                    {{-- Desactivado (deleted_at con fecha): solo Activar y Borrar --}}
+                    @else
                     {{-- Roles --}} @if(in_array(session('sessiontipo'), ['administrador','medico']))
                     <a href="{{route('activar_antecedente',['id'=>$c->id])}}">
                       <button type="button" class="btn btn-success btn-sm">Activar</button>
                     </a>
                     <a href="{{route('borrar_antecedente',['id'=>$c->id])}}">
                       <button type="button" class="btn btn-danger btn-sm">Borrar</button>
-                    </a>
-                    @endif
-                    @else
-                    {{-- Roles --}} @if(in_array(session('sessiontipo'), ['administrador','medico']))
-                    <a href="{{route('desactivar_antecedente',['id'=>$c->id])}}">
-                      <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
                     </a>
                     @endif
                     @endif

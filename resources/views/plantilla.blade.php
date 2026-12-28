@@ -413,16 +413,40 @@
 
   <script>
     $(document).ready(function() {
-      // Abrir o cerrar una seccion del menu al darle clic a su titulo
-      $('.menu-seccion-titulo').click(function(e) {
+      // Recalcular la barra de scroll del menu (solo si la plantilla la activo)
+      function actualizarScrollMenu() {
+        if ($('.sidebar .sidebar-wrapper').hasClass('ps')) {
+          $('.sidebar .sidebar-wrapper').perfectScrollbar('update');
+        }
+      }
+
+      // Si ninguna seccion se abrio por la pagina actual, abrir la ultima que el usuario abrio
+      var guardada = sessionStorage.getItem('menuSeccion');
+      if ($('.menu-seccion-lista:visible').length == 0 && guardada && $('#' + guardada).length) {
+        $('#' + guardada).show();
+        $('a[href="#' + guardada + '"]').removeClass('collapsed');
+      }
+
+      // Abrir o cerrar una seccion del menu al darle clic a su titulo (tipo acordeon)
+      $('.menu-seccion-titulo').off('click').on('click', function(e) {
         e.preventDefault();
-        $(this).toggleClass('collapsed');
-        $(this).next('.menu-seccion-lista').slideToggle(200, function() {
-          // Recalcular la barra de scroll del menu (solo si la plantilla la activo)
-          if ($('.sidebar .sidebar-wrapper').hasClass('ps')) {
-            $('.sidebar .sidebar-wrapper').perfectScrollbar('update');
-          }
-        });
+        var lista = $(this).next('.menu-seccion-lista');
+        // Si todavia se esta moviendo, ignorar el clic (evita que se abra y se cierre solo)
+        if (lista.is(':animated')) return;
+
+        if (lista.is(':visible')) {
+          // Estaba abierta: se cierra
+          $(this).addClass('collapsed');
+          lista.slideUp(200, actualizarScrollMenu);
+          sessionStorage.removeItem('menuSeccion');
+        } else {
+          // Cerrar las otras secciones abiertas y abrir esta
+          $('.menu-seccion-lista:visible').not(lista).slideUp(200);
+          $('.menu-seccion-titulo').not(this).addClass('collapsed');
+          $(this).removeClass('collapsed');
+          lista.slideDown(200, actualizarScrollMenu);
+          sessionStorage.setItem('menuSeccion', lista.attr('id'));
+        }
       });
 
       // Javascript method's body can be found in assets/js/demos.js

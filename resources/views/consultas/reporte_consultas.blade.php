@@ -60,28 +60,35 @@
                     <td>{{$consulta->status}}</td>
                     <td>
                     
-                              {{-- Roles --}} @if(in_array(session('sessiontipo'), ['administrador','medico']))
-                              <a href="{{route('modificar_consulta',$consulta->id)}}"
-                              <button type="button" class="btn btn-info btn-sm">Modificar</button>
-                              </a>
-                              @endif
-                              {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
-                              <a href="{{route('activar_consulta',$consulta->id)}}"
-                              <button type="button" class="btn btn-success btn-sm">Activar</button>
-                              <?php $sessiontipou = session('sessiontipo'); ?>
-                              
-                              <a href="{{route('borrar_consulta',$consulta->id)}}"
-                              <button type="button" class="btn btn-danger btn-sm">Borrar</button>
-                              </a>                                                            
+                              {{-- Consulta activa (deleted_at vacio): Modificar, Ver consulta y Desactivar --}}
+                              @if($consulta->deleted_at == null)
+                                {{-- Roles --}} @if(in_array(session('sessiontipo'), ['administrador','medico']))
+                                <a href="{{route('modificar_consulta',$consulta->id)}}">
+                                <button type="button" class="btn btn-info btn-sm">Modificar</button>
+                                </a>
+                                @endif
 
-                              <a href="{{route('desactivar_consulta',$consulta->id)}}"
-                              <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
-                              </a>
+                                <a href="{{route('ver_consulta',$consulta->id)}}">
+                                <button type="button" class="btn btn-success btn-sm">Ver consulta</button>
+                                </a>
+
+                                {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+                                <a href="{{route('desactivar_consulta',$consulta->id)}}">
+                                <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
+                                </a>
+                                @endif
+                              {{-- Consulta desactivada (deleted_at con fecha): solo Activar y Borrar --}}
+                              @else
+                                {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+                                <a href="{{route('activar_consulta',$consulta->id)}}">
+                                <button type="button" class="btn btn-success btn-sm">Activar</button>
+                                </a>
+
+                                <a href="{{route('borrar_consulta',$consulta->id)}}">
+                                <button type="button" class="btn btn-danger btn-sm">Borrar</button>
+                                </a>
+                                @endif
                               @endif
-                              
-                              <a href="{{route('ver_consulta',$consulta->id)}}"
-                              <button type="button" class="btn btn-success btn-sm">Ver consulta</button>
-                              </a>
                              
                       
                     </td>

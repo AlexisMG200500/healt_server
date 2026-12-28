@@ -103,9 +103,10 @@
             </form>
           </div>
     </div>
-        <div>
-        </div>
-        <div>
+      </div>
+    </div>
+  </div>
+</div>
 
   <style>
     .formulario{

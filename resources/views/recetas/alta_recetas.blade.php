@@ -154,15 +154,12 @@
                             </div>
                         </div>
             <button type="submit" class="btn btn-primary pull-right" name="boton" id="boton">Guardar Receta </button>
+            <div class="clearfix"></div>
+                </div>
         </form>
-            <div class="clearfix">
             </div>
-
         </div>
     </div>
-</div>
-
-</div>
 </div>
 
     <script type="text/javascript">

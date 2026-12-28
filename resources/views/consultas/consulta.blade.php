@@ -183,8 +183,8 @@
             
 
             <button type="submit" class="btn btn-primary pull-right">Guardar consulta</button>
-            <a href="{{route('reporte_medicos')}}"
-              <button type="submit" class="btn btn-primary pull-right">Salir</button>
+            <a href="{{route('consulta_medicos')}}">
+              <button type="button" class="btn btn-primary pull-right">Salir</button>
             </a>
             <div class="clearfix"></div>
           </form>

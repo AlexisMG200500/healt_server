@@ -44,20 +44,22 @@
                     <td>{{$c->status}}</td>
                     <td>{{$c->total_consultas}}</td>
                     <td>
+                              {{-- Activo (deleted_at vacio): Modificar y Desactivar --}}
+                              @if($c->deleted_at == null)
                               <a href="{{route('modificar_status',['id'=>$c->id])}}">
                               <button type="button" class="btn btn-info btn-sm">Modificar</button>
                               </a>
-                              @if($c->deleted_at)
+                              <a href="{{route('desactivar_status',['id'=>$c->id])}}">
+                              <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
+                              </a>
+                              {{-- Desactivado (deleted_at con fecha): solo Activar y Borrar --}}
+                              @else
                               <a href="{{route('activar_status',['id'=>$c->id])}}">
                               <button type="button" class="btn btn-success btn-sm">Activar</button>
                               </a>
                               {{-- Solo se borra si ninguna consulta lo usa (lo revisa el controlador) --}}
                               <a href="{{route('borrar_status',['id'=>$c->id])}}" onclick="return confirm('¿Seguro que deseas borrarlo?')">
                               <button type="button" class="btn btn-danger btn-sm">Borrar</button>
-                              </a>
-                              @else
-                              <a href="{{route('desactivar_status',['id'=>$c->id])}}">
-                              <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
                               </a>
                               @endif
                     </td>

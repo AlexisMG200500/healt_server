@@ -363,3 +363,34 @@ a.cal-item:hover {
         word-wrap: break-word;
     }
 }
+
+/* --- Formularios: la etiqueta queda fija arriba del campo --- */
+/* Antes la etiqueta "flotaba" y al escribir brincaba hacia arriba, se encimaba con
+   el encabezado verde y las etiquetas largas tapaban el campo. Ahora siempre esta arriba. */
+.card-body .form-group,
+.card-body .bmd-form-group {
+    padding-top: 0 !important;
+    margin-top: 12px;
+}
+.card-body .form-group label,
+.card-body .form-group .bmd-label-floating,
+.card-body .form-group .bmd-label-static,
+.card-body .form-group.is-focused .bmd-label-floating,
+.card-body .form-group.is-filled .bmd-label-floating {
+    position: static !important;
+    display: block;
+    top: auto !important;
+    left: auto !important;
+    transform: none !important;
+    font-size: 0.8rem !important;
+    line-height: 1.3;
+    margin-bottom: 2px;
+    white-space: normal;
+    pointer-events: auto;
+}
+/* Los checkbox y radio conservan su etiqueta normal */
+.card-body .form-check label {
+    position: relative !important;
+    display: inline-block;
+    font-size: 0.875rem !important;
+}

@@ -162,8 +162,8 @@
                             @endif
                         </div>
                     </div>
-                    <a href="{{route('reporte_consultas')}}" <button type="submit"
-                        class="btn btn-primary pull-right">Regresar a reporte</button>
+                    <a href="{{route('reporte_consultas')}}">
+                        <button type="button" class="btn btn-primary pull-right">Regresar a reporte</button>
                     </a>
                     <div class="clearfix"></div>
 

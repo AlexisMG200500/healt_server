@@ -44,24 +44,26 @@
                   <td>{{$c->presentacion}}</td>
                   <td>${{$c->precio}}</td>
                   <td>
+                    {{-- Activo (deleted_at vacio): Modificar y Desactivar --}}
+                    @if($c->deleted_at == null)
                     {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
                     <a href="{{route('modificar_medicamento',['id'=>$c->id])}}">
                       <button type="button" class="btn btn-info btn-sm">Modificar</button>
                     </a>
                     @endif
-                    @if($c->deleted_at)
+                    {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+                    <a href="{{route('desactivar_medicamento',['id'=>$c->id])}}">
+                      <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
+                    </a>
+                    @endif
+                    {{-- Desactivado (deleted_at con fecha): solo Activar y Borrar --}}
+                    @else
                     {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
                     <a href="{{route('activar_medicamento',['id'=>$c->id])}}">
                       <button type="button" class="btn btn-success btn-sm">Activar</button>
                     </a>
                     <a href="{{route('borrar_medicamento',['id'=>$c->id])}}">
                       <button type="button" class="btn btn-danger btn-sm">Borrar</button>
-                    </a>
-                    @endif
-                    @else
-                    {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
-                    <a href="{{route('desactivar_medicamento',['id'=>$c->id])}}">
-                      <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
                     </a>
                     @endif
                     @endif

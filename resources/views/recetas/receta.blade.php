@@ -228,6 +228,7 @@ p{
             <h4>Tel. 7228032683</h4>
         </div>
     </div>
+    </div>
     @endforeach
 </body>
 
