@@ -12,5 +12,5 @@ class Cupon extends Model
 
     protected $table = 'cupones';
     protected $primaryKey = 'id';
-    protected $fillable = ['id', 'codigo', 'porcentaje', 'descripcion', 'fecha_vencimiento', 'id_usuario', 'usado', 'id_consulta', 'created_at', 'updated_at', 'deleted_at'];
+    protected $fillable = ['id', 'codigo', 'porcentaje', 'descripcion', 'fecha_vencimiento', 'id_usuario', 'created_at', 'updated_at', 'deleted_at'];
 }

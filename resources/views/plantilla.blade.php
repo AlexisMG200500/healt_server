@@ -24,6 +24,8 @@
   <link href="{{URL::asset ('Plantilla/assets/demo/demo.css') }}" rel="stylesheet" />
   <!-- Estilos propios que se repetian en varias vistas -->
   <link href="{{URL::asset ('css/estilos.css') }}" rel="stylesheet" />
+  <!-- Estilos para celular y tablet -->
+  <link href="{{URL::asset ('css/responsivo.css') }}" rel="stylesheet" />
 
   <script src="{{URL::asset ('Modulos/jquery-3.6.0.min.js') }}"></script>
   <script src="//ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
@@ -40,192 +42,266 @@
         <ul class="nav">
         <?php $sessiontipom = session('sessiontipom'); ?>
         <?php $sessiontipou = session('sessiontipo'); ?>
+          {{-- Menu por secciones: cada titulo abre/cierra su grupo, solo se abre el de la pagina actual --}}
           {{-- Menu del paciente --}}
           @if($sessiontipou == 'paciente')
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('principal')}}">
-              <i class="material-icons">home</i>
-              <p>Inicio</p>
-            </a>
+          <?php $abrir = request()->routeIs('principal', 'consulta_medicos', 'consulta_alta', 'mi_perfil'); ?>
+          <li class="menu-seccion">
+            <a class="menu-seccion-titulo {{ $abrir ? '' : 'collapsed' }}" href="#pac_inicio">Inicio <b class="caret"></b></a>
+            <div class="menu-seccion-lista" id="pac_inicio" @if(!$abrir) style="display:none" @endif>
+              <ul class="nav">
+                <li class="nav-item active {{ request()->routeIs('principal') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('principal')}}">
+                    <i class="material-icons">home</i>
+                    <p>Inicio</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('consulta_medicos') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('consulta_medicos')}}">
+                    <i class="material-icons">person</i>
+                    <p>Médicos y consultorios</p>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('consulta_medicos')}}">
-              <i class="material-icons">person</i>
-              <p>Médicos y consultorios</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_consultas')}}">
-              <i class="material-icons">dashboard</i>
-              <p>Mis consultas</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_recetas')}}">
-              <i class="material-icons">receipt</i>
-              <p>Mis recetas</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('antecedentes', session('sessionidusuario'))}}">
-              <i class="material-icons">history</i>
-              <p>Mi historial clínico</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{ route ('encuesta_covid') }}">
-              <i class="material-icons">dashboard</i>
-              <p>Encuenta Covid</p>
-            </a>
+          <?php $abrir = request()->routeIs('reporte_consultas', 'ver_consulta', 'modificar_consulta', '*receta*', '*antecedente*', 'encuesta_covid'); ?>
+          <li class="menu-seccion">
+            <a class="menu-seccion-titulo {{ $abrir ? '' : 'collapsed' }}" href="#pac_salud">Mi salud <b class="caret"></b></a>
+            <div class="menu-seccion-lista" id="pac_salud" @if(!$abrir) style="display:none" @endif>
+              <ul class="nav">
+                <li class="nav-item active {{ request()->routeIs('reporte_consultas') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_consultas')}}">
+                    <i class="material-icons">dashboard</i>
+                    <p>Mis consultas</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('reporte_recetas') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_recetas')}}">
+                    <i class="material-icons">receipt</i>
+                    <p>Mis recetas</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('antecedentes') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('antecedentes', session('sessionidusuario'))}}">
+                    <i class="material-icons">history</i>
+                    <p>Mi historial clínico</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('encuesta_covid') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{ route ('encuesta_covid') }}">
+                    <i class="material-icons">dashboard</i>
+                    <p>Encuesta Covid</p>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </li>
           @endif
 
           {{-- Menu del medico --}}
           @if($sessiontipou == 'medico')
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('perfil')}}">
-              <i class="material-icons">person</i>
-              <p>Mi perfil</p>
-            </a>
+          <?php $abrir = request()->routeIs('perfil', '*horario*', 'calendario*', 'evento_*'); ?>
+          <li class="menu-seccion">
+            <a class="menu-seccion-titulo {{ $abrir ? '' : 'collapsed' }}" href="#med_consultorio">Mi consultorio <b class="caret"></b></a>
+            <div class="menu-seccion-lista" id="med_consultorio" @if(!$abrir) style="display:none" @endif>
+              <ul class="nav">
+                <li class="nav-item active {{ request()->routeIs('perfil') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('perfil')}}">
+                    <i class="material-icons">person</i>
+                    <p>Mi perfil</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('horarios') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('horarios', session('sessionidmedico'))}}">
+                    <i class="material-icons">schedule</i>
+                    <p>Mis horarios</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('calendario') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route ('calendario')}}">
+                    <i class="material-icons">content_paste</i>
+                    <p>Calendario</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('evento_formulario') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('evento_formulario')}}">
+                    <i class="material-icons">event</i>
+                    <p>Nuevo evento</p>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route ('calendario')}}">
-              <i class="material-icons">content_paste</i>
-              <p>Calendario</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('evento_formulario')}}">
-              <i class="material-icons">event</i>
-              <p>Nuevo evento</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_consultas')}}">
-              <i class="material-icons">dashboard</i>
-              <p>Mis consultas</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_recetas')}}">
-              <i class="material-icons">receipt</i>
-              <p>Recetas</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('consulta_usuarios')}}">
-              <i class="material-icons">people</i>
-              <p>Pacientes</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_medicamentos')}}">
-              <i class="material-icons">medication</i>
-              <p>Medicamentos</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('horarios', session('sessionidmedico'))}}">
-              <i class="material-icons">schedule</i>
-              <p>Mis horarios</p>
-            </a>
+          <?php $abrir = request()->routeIs('reporte_consultas', 'ver_consulta', 'modificar_consulta', 'consulta_alta', '*receta*', 'consulta_usuarios', '*paciente*', '*usuario*', 'antecedentes', '*antecedente*', '*medicamento*'); ?>
+          <li class="menu-seccion">
+            <a class="menu-seccion-titulo {{ $abrir ? '' : 'collapsed' }}" href="#med_atencion">Atención <b class="caret"></b></a>
+            <div class="menu-seccion-lista" id="med_atencion" @if(!$abrir) style="display:none" @endif>
+              <ul class="nav">
+                <li class="nav-item active {{ request()->routeIs('reporte_consultas') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_consultas')}}">
+                    <i class="material-icons">dashboard</i>
+                    <p>Mis consultas</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('reporte_recetas') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_recetas')}}">
+                    <i class="material-icons">receipt</i>
+                    <p>Recetas</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('consulta_usuarios') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('consulta_usuarios')}}">
+                    <i class="material-icons">people</i>
+                    <p>Pacientes</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('reporte_medicamentos') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_medicamentos')}}">
+                    <i class="material-icons">medication</i>
+                    <p>Medicamentos</p>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </li>
           @endif
 
           {{-- Menu del administrador: ve todo --}}
           @if($sessiontipou == 'administrador')
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('consulta_medicos')}}">
-              <i class="material-icons">person</i>
-              <p>Médicos y consultorios</p>
-            </a>
+          <?php $abrir = request()->routeIs('*medicos*', '*horario*', 'consulta_usuarios', '*paciente*', '*usuario*', 'antecedentes', '*antecedente*'); ?>
+          <li class="menu-seccion">
+            <a class="menu-seccion-titulo {{ $abrir ? '' : 'collapsed' }}" href="#adm_personas">Personas <b class="caret"></b></a>
+            <div class="menu-seccion-lista" id="adm_personas" @if(!$abrir) style="display:none" @endif>
+              <ul class="nav">
+                <li class="nav-item active {{ request()->routeIs('consulta_medicos') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('consulta_medicos')}}">
+                    <i class="material-icons">person</i>
+                    <p>Médicos y consultorios</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('reporte_horarios') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_horarios')}}">
+                    <i class="material-icons">schedule</i>
+                    <p>Horarios de médicos</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('consulta_usuarios') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('consulta_usuarios')}}">
+                    <i class="material-icons">people</i>
+                    <p>Pacientes</p>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </li>
-          
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_horarios')}}">
-              <i class="material-icons">schedule</i>
-              <p>Horarios de médicos</p>
-            </a>
+          <?php $abrir = request()->routeIs('reporte_consultas', 'consulta_alta', '*_consulta', 'consultas_*', 'calendario*', 'evento_*', '*receta*', '*pago*'); ?>
+          <li class="menu-seccion">
+            <a class="menu-seccion-titulo {{ $abrir ? '' : 'collapsed' }}" href="#adm_consultas">Consultas <b class="caret"></b></a>
+            <div class="menu-seccion-lista" id="adm_consultas" @if(!$abrir) style="display:none" @endif>
+              <ul class="nav">
+                <li class="nav-item active {{ request()->routeIs('reporte_consultas') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_consultas')}}">
+                    <i class="material-icons">dashboard</i>
+                    <p>Consultas</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('calendario') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route ('calendario')}}">
+                    <i class="material-icons">content_paste</i>
+                    <p>Calendario</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('evento_formulario') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('evento_formulario')}}">
+                    <i class="material-icons">event</i>
+                    <p>Nuevo evento</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('reporte_recetas') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_recetas')}}">
+                    <i class="material-icons">receipt</i>
+                    <p>Recetas</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('reporte_pagos') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_pagos')}}">
+                    <i class="material-icons">payments</i>
+                    <p>Pagos</p>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('consulta_usuarios')}}">
-              <i class="material-icons">people</i>
-              <p>Pacientes</p>
-            </a>
+          <?php $abrir = request()->routeIs('*medicamento*', '*tipo_sangre*', '*tipos_sangre*', '*cupon*', '*especialidad*', 'reporte_especialidades', '*municipio*', '*status*'); ?>
+          <li class="menu-seccion">
+            <a class="menu-seccion-titulo {{ $abrir ? '' : 'collapsed' }}" href="#adm_catalogos">Catálogos <b class="caret"></b></a>
+            <div class="menu-seccion-lista" id="adm_catalogos" @if(!$abrir) style="display:none" @endif>
+              <ul class="nav">
+                <li class="nav-item active {{ request()->routeIs('reporte_medicamentos') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_medicamentos')}}">
+                    <i class="material-icons">medication</i>
+                    <p>Medicamentos</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('reporte_tipos_sangre') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_tipos_sangre')}}">
+                    <i class="material-icons">opacity</i>
+                    <p>Tipos de sangre</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('reporte_cupones') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_cupones')}}">
+                    <i class="material-icons">local_offer</i>
+                    <p>Cupones</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('reporte_especialidades') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_especialidades')}}">
+                    <i class="material-icons">medical_services</i>
+                    <p>Especialidades</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('reporte_municipios') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_municipios')}}">
+                    <i class="material-icons">place</i>
+                    <p>Municipios</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('reporte_status') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_status')}}">
+                    <i class="material-icons">fact_check</i>
+                    <p>Estatus de consulta</p>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </li>
-
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_recetas')}}">
-              <i class="material-icons">receipt</i>
-              <p>Recetas</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_medicamentos')}}">
-              <i class="material-icons">medication</i>
-              <p>Medicamentos</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_tipos_sangre')}}">
-              <i class="material-icons">opacity</i>
-              <p>Tipos de sangre</p>
-            </a>
-          </li>
-
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route ('calendario')}}">
-              <i class="material-icons">content_paste</i>
-              <p>Calendario</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('evento_formulario')}}">
-              <i class="material-icons">event</i>
-              <p>Nuevo evento</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_consultas')}}">
-              <i class="material-icons">dashboard</i>
-              <p>Consultas</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_cupones')}}">
-              <i class="material-icons">local_offer</i>
-              <p>Cupones</p>
-            </a>
-          </li>
-          <!--<li class="nav-item active">
-            <a class="nav-link" href="#">
-              <i class="material-icons">dashboard</i>
-              <p>Encuenta Covid</p>
-            </a>
-          </li> -->
-          <li class="nav-item active">
-            <a class="nav-link" href="{{ route ('encuesta_covid') }}">
-              <i class="material-icons">dashboard</i>
-              <p>Encuenta Covid</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_encuestas')}}">
-              <i class="material-icons">assignment</i>
-              <p>Reporte encuestas</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_preguntas')}}">
-              <i class="material-icons">help</i>
-              <p>Preguntas encuesta</p>
-            </a>
-          </li>
-          <li class="nav-item active">
-            <a class="nav-link" href="{{route('reporte_pagos')}}">
-              <i class="material-icons">payments</i>
-              <p>Pagos</p>
-            </a>
+          <?php $abrir = request()->routeIs('encuesta_covid', '*encuesta*', '*pregunta*'); ?>
+          <li class="menu-seccion">
+            <a class="menu-seccion-titulo {{ $abrir ? '' : 'collapsed' }}" href="#adm_encuesta">Encuesta COVID <b class="caret"></b></a>
+            <div class="menu-seccion-lista" id="adm_encuesta" @if(!$abrir) style="display:none" @endif>
+              <ul class="nav">
+                <li class="nav-item active {{ request()->routeIs('encuesta_covid') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{ route ('encuesta_covid') }}">
+                    <i class="material-icons">dashboard</i>
+                    <p>Encuesta Covid</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('reporte_encuestas') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_encuestas')}}">
+                    <i class="material-icons">assignment</i>
+                    <p>Reporte encuestas</p>
+                  </a>
+                </li>
+                <li class="nav-item active {{ request()->routeIs('reporte_preguntas') ? 'actual' : '' }}">
+                  <a class="nav-link" href="{{route('reporte_preguntas')}}">
+                    <i class="material-icons">help</i>
+                    <p>Preguntas encuesta</p>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </li>
           @endif
         </ul>
@@ -245,22 +321,30 @@
             <span class="navbar-toggler-icon icon-bar"></span>
           </button>
           <div class="collapse navbar-collapse justify-content-end">
-            
+            <!-- El JS de la plantilla busca este form para armar el menu en celular -->
+            <form class="navbar-form"></form>
+            <?php
+              // Quien esta logueado (el medico guarda su nombre en sessionmedico, los demas en sessionnombre)
+              $nombreLogueado = session('sessionmedico') != '' ? session('sessionmedico') : session('sessionnombre');
+              $roles = ['paciente' => 'Paciente', 'medico' => 'Médico', 'administrador' => 'Administrador'];
+              $rolLogueado = $roles[$sessiontipou] ?? '';
+              // El medico tiene su perfil en /perfil, los demas en /mi_perfil
+              $urlPerfil = $sessiontipou == 'medico' ? route('perfil') : url('mi_perfil');
+            ?>
             <ul class="navbar-nav">
-
-
               <li class="nav-item dropdown">
                 <a class="nav-link" href="" id="navbarDropdownProfile" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                   <i class="material-icons">person</i>
-                  <p class="d-lg-none d-md-block">
-                    Account
-                  </p>
+                  <span class="usuario-nombre">{{ $nombreLogueado }}</span>
                 </a>
                 <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdownProfile">
-                 
-                  <!--<a class="dropdown-item" href="#">Ser nuevo Paciente</a> -->
-                  <div class="dropdown-divider">                                
+                  <!-- Datos del usuario logueado -->
+                  <div class="usuario-datos">
+                    <strong>{{ $nombreLogueado }}</strong><br>
+                    <small>{{ $rolLogueado }}</small>
                   </div>
+                  <div class="dropdown-divider"></div>
+                  <a class="dropdown-item" href="{{ $urlPerfil }}">Mi perfil</a>
                   <a class="dropdown-item" href="{{route('cerrar_sesion')}}">Cerrar Sesión</a>
                 </div>
               </li>
@@ -329,6 +413,18 @@
 
   <script>
     $(document).ready(function() {
+      // Abrir o cerrar una seccion del menu al darle clic a su titulo
+      $('.menu-seccion-titulo').click(function(e) {
+        e.preventDefault();
+        $(this).toggleClass('collapsed');
+        $(this).next('.menu-seccion-lista').slideToggle(200, function() {
+          // Recalcular la barra de scroll del menu (solo si la plantilla la activo)
+          if ($('.sidebar .sidebar-wrapper').hasClass('ps')) {
+            $('.sidebar .sidebar-wrapper').perfectScrollbar('update');
+          }
+        });
+      });
+
       // Javascript method's body can be found in assets/js/demos.js
       md.initDashboardPageCharts();
 

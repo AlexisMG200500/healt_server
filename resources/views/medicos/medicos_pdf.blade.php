@@ -27,6 +27,7 @@
                 </tr>
             </thead>
             <tbody>
+                @php $dias = [1=>'Lun', 2=>'Mar', 3=>'Mié', 4=>'Jue', 5=>'Vie', 6=>'Sáb', 7=>'Dom']; @endphp
                 @foreach($medicos as $medico)
                 <tr>
                 <td>{{ $medico->id}}</td>
@@ -34,7 +35,12 @@
                 <td>{{ $medico->telefono}}</td>
                 <td>{{ $medico->email}}</td>
                 <td>{{ $medico->especialidad }}</td>
-                <td>{{ $medico->hora_entrada}} {{$medico->hora_salida}}</td>
+                <td>
+                    {{-- Horarios por dia (tabla horarios_medico) --}}
+                    @foreach(($horarios[$medico->id] ?? []) as $h)
+                      {{ $dias[$h->dia_semana] ?? '' }} {{ substr($h->hora_inicio,0,5) }}-{{ substr($h->hora_fin,0,5) }}<br>
+                    @endforeach
+                </td>
                 <td>${{ $medico->precio_consulta}}</td>
                 </tr>
                 @endforeach

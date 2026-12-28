@@ -68,16 +68,10 @@
                 <li class="nav-item">
                     <a class="nav-link page-scroll" href="#intro">SOBRE NOSOTROS</a>
                 </li>
-                <!-- Dropdown Menu -->          
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle page-scroll" href="#" id="#" role="button" aria-haspopup="true" aria-expanded="false">INICIAR SESIÓN</a>
-                    <div class="dropdown-menu" aria-labelledby="#">
-                        <a class="dropdown-item" href="{{route('login_medico')}}"><span class="item-text">Médico</span></a>
-                        <div class="dropdown-items-divide-hr"></div>
-                        <a class="dropdown-item" href="{{route('vista_login')}}"><span class="item-text">Paciente</span></a>
-                    </div>
+                <!-- Un solo login para pacientes, medicos y administrador -->
+                <li class="nav-item">
+                    <a class="nav-link page-scroll" href="{{route('vista_login')}}">INICIAR SESIÓN</a>
                 </li>
-                <!-- end of dropdown menu -->
                 <!-- Dropdown Menu -->          
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle page-scroll" href="#" id="#" role="button" aria-haspopup="true" aria-expanded="false">REGISTRARSE</a>

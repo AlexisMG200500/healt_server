@@ -1,0 +1,365 @@
+/* Estilos responsivos (celular y tablet) */
+/* Cada seccion tiene su comentario, agregar reglas abajo sin borrar las demas */
+
+/* ===== Plantilla y menu ===== */
+
+/* Titulos de las secciones del menu (no son botones verdes) */
+.sidebar .nav li.menu-seccion > a.menu-seccion-titulo {
+    display: block;
+    margin: 18px 15px 0;
+    padding: 4px 10px;
+    color: #999999;
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: transparent;
+    box-shadow: none;
+}
+.sidebar .nav li.menu-seccion > a.menu-seccion-titulo:hover {
+    color: #3C4858;
+    background: transparent;
+}
+.sidebar .nav li.menu-seccion .caret {
+    margin-top: 7px;
+    right: 20px;
+    transition: transform .2s;
+}
+/* Flecha hacia la derecha cuando la seccion esta cerrada */
+.sidebar .nav li.menu-seccion > a.collapsed .caret {
+    transform: rotate(-90deg);
+}
+/* La lista de adentro no lleva el margen de arriba del menu */
+.sidebar .nav li.menu-seccion .nav {
+    margin-top: 0;
+}
+
+/* Usuario logueado (arriba a la derecha) */
+.usuario-nombre {
+    font-size: 13px;
+    margin-left: 4px;
+    vertical-align: middle;
+}
+.usuario-datos {
+    padding: 8px 20px;
+    line-height: 1.3;
+    font-size: 13px;
+    color: #3C4858;
+}
+
+/* Tablet y celular: el menu se abre con el boton de 3 rayas */
+@media (max-width: 991px) {
+    /* En el menu del celular el nombre se ve completo */
+    .sidebar .nav-mobile-menu .usuario-nombre {
+        white-space: normal;
+        display: inline-block;
+        max-width: 170px;
+    }
+    .sidebar .nav-mobile-menu .usuario-datos {
+        padding: 5px 25px;
+    }
+    .main-panel > .content {
+        padding: 30px 5px;
+    }
+    .navbar .navbar-brand {
+        font-size: 1rem;
+    }
+}
+
+/* Tablet (iPad parado 768px): el menu sigue oculto con el boton de 3 rayas */
+@media (min-width: 768px) and (max-width: 991px) {
+    .main-panel > .content {
+        padding: 30px 15px;
+    }
+}
+
+/* Pantallas grandes (monitores de 1600px o mas) */
+@media (min-width: 1600px) {
+    .sidebar .nav li a,
+    .sidebar .nav li a p {
+        font-size: 14px;
+    }
+    .usuario-nombre {
+        font-size: 14px;
+    }
+}
+
+/* Pantallas muy anchas (2200px o mas): el contenido no se estira de mas */
+@media (min-width: 2200px) {
+    .main-panel > .content > * {
+        max-width: 1900px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    body {
+        font-size: 16px;
+    }
+}
+
+/* Celular */
+@media (max-width: 767px) {
+    .card .card-header .card-title {
+        font-size: 1.2rem;
+        word-wrap: break-word;
+    }
+    .container-fluid {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+}
+
+
+/* --- Menu lateral: logo mas chico, opciones compactas y scroll hasta la ultima opcion --- */
+/* El menu es una columna: arriba el logo y abajo la lista que hace scroll */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+}
+.sidebar .logo {
+    flex: 0 0 auto;
+    padding: 8px 0;
+    text-align: center;
+}
+.sidebar .logo img {
+    height: 85px;
+    width: 85px;
+}
+.sidebar .sidebar-wrapper {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 60px;
+}
+/* Opciones verdes mas compactas */
+.sidebar .nav li.menu-seccion .nav li > a {
+    margin-top: 6px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+.sidebar .nav li.menu-seccion > a.menu-seccion-titulo {
+    margin-top: 12px;
+}
+/* Opcion de la pagina donde esta el usuario */
+.sidebar .nav li.actual > a {
+    background-color: #2f8a82;
+    box-shadow: inset 5px 0 0 #8fe3c5, 0 4px 20px 0px rgba(0, 0, 0, 0.14);
+}
+
+/* --- Sin scroll de lado en celular y tablet --- */
+@media (max-width: 991px) {
+    .main-panel {
+        width: 100%;
+        overflow-x: hidden;
+    }
+    .main-panel > .content .card {
+        max-width: 100%;
+    }
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* --- Orientacion --- */
+/* Celular acostado (horizontal): hay poca altura */
+@media (orientation: landscape) and (max-height: 500px) {
+    .navbar.navbar-absolute {
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+    .main-panel > .content {
+        margin-top: 50px;
+    }
+    .sidebar .logo img {
+        height: 55px;
+        width: 55px;
+    }
+    .sidebar .nav li.menu-seccion > a.menu-seccion-titulo {
+        margin-top: 6px;
+    }
+    /* El menu del usuario no se sale de la pantalla */
+    .dropdown-menu {
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+    /* Mapa mas bajito */
+    #mapa {
+        height: 200px !important;
+    }
+}
+/* Celular parado (vertical) */
+@media (orientation: portrait) and (max-width: 767px) {
+    #mapa {
+        height: 260px !important;
+    }
+}
+
+/* ===== Vistas de modulos ===== */
+
+/* --- Calendario --- */
+/* En pantallas chicas el mes se desliza de lado */
+.calendario-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+.calendario-grid {
+    min-width: 700px;
+}
+/* Encabezado: flechas a los lados y el mes en medio */
+.calendario-titulo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+}
+.calendario-titulo a,
+.calendario-titulo a:hover {
+    color: #fff;
+}
+.calendario-titulo .material-icons {
+    font-size: 36px;
+    vertical-align: middle;
+}
+/* 7 columnas siempre del mismo ancho, aunque un dia tenga muchos registros */
+.cal-semana {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.cal-header {
+    background: #E3E9E5;
+    color: #536170;
+    text-align: center;
+    font-weight: bold;
+    padding: 8px 2px;
+    border: 1px solid #fff;
+}
+/* Cuadro de cada dia: misma altura en toda la semana */
+.cal-dia {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 120px;
+    padding: 4px;
+    border: 1px solid #E3E9E5;
+    background: #fff;
+}
+.cal-dia-off {
+    background: #f1f3f2;
+    color: #b5bbb8;
+}
+.cal-hoy {
+    background: #e8f5e9;
+    box-shadow: inset 0 0 0 2px #4caf50;
+}
+.cal-numero {
+    font-weight: bold;
+    margin-bottom: 2px;
+}
+.cal-hoy .cal-numero {
+    color: #2e7d32;
+}
+/* Si hay muchos registros se hace scroll dentro del cuadro */
+.cal-registros {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+/* Texto largo se corta con ... (el texto completo sale al pasar el mouse) */
+.cal-item {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+    margin-bottom: 3px;
+    padding: 4px 5px;
+    font-size: 11px;
+    text-transform: none;
+}
+a.cal-item,
+a.cal-item:hover {
+    color: #fff;
+}
+.cal-leyenda {
+    margin-top: 10px;
+}
+/* Tablet */
+@media (min-width: 768px) and (max-width: 1199px) {
+    .cal-dia { height: 110px; }
+    .cal-header { font-size: 13px; }
+}
+/* Celular: cuadros mas chicos */
+@media (max-width: 767px) {
+    .cal-dia { height: 95px; }
+    .cal-header { font-size: 12px; }
+    .calendario-titulo .card-title { font-size: 1rem; }
+}
+/* Pantallas grandes: cuadros mas altos y letra mas grande */
+@media (min-width: 1600px) {
+    .cal-dia { height: 150px; }
+    .cal-item { font-size: 13px; }
+}
+
+/* Tablet y celular (cuando se oculta el menu lateral) */
+@media (max-width: 991px) {
+    /* Encuesta covid: quitar margenes y anchos fijos */
+    .encuesta-covid table,
+    .encuesta-covid tr {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+    .encuesta-covid .field,
+    .encuesta-covid .botones-encuesta {
+        margin-left: 15px !important;
+        margin-right: 15px;
+        width: auto !important;
+    }
+    .encuesta-covid td.radio {
+        width: auto !important;
+        white-space: nowrap;
+    }
+
+    /* Foto del medico en nueva consulta */
+    .imagen {
+        margin-left: 0 !important;
+        text-align: center;
+    }
+}
+
+/* Celular */
+@media (max-width: 767px) {
+    /* Imagenes nunca mas anchas que la pantalla */
+    .imagen img,
+    .our-team .pic img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    /* Perfil del medico: datos debajo de la foto */
+    .informacion {
+        float: none !important;
+        margin-right: 0 !important;
+    }
+    .our-team .pic {
+        margin: 15px 0 !important;
+    }
+
+    /* Formularios del calendario */
+    .formulario {
+        margin-left: 0 !important;
+    }
+
+    /* Botones de operaciones de las tablas con un poco de espacio */
+    .table td .btn {
+        margin-bottom: 4px;
+    }
+
+    /* Titulos grandes de los reportes */
+    .x_panel h1 {
+        font-size: 1.6rem;
+    }
+    h1 {
+        word-wrap: break-word;
+    }
+}

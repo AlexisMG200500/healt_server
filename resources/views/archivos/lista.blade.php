@@ -2,6 +2,7 @@
 <h4 class="mt-4">Estudios y archivos</h4>
 @include('partials.mensajes')
 
+<div class="table-responsive">
 <table class="table">
     <thead class="text-primary">
         <th>Archivo</th>
@@ -27,6 +28,7 @@
         @endforelse
     </tbody>
 </table>
+</div>
 
 {{-- Roles --}} @if(in_array(session('sessiontipo'), ['administrador','medico']))
 <form action="{{route('archivo_guardar')}}" method="POST" enctype="multipart/form-data">

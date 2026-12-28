@@ -1,44 +1,47 @@
 @extends('plantilla')
 @section('contenido')
-<div class="right_col" role="main">
-    <div class="control">
-      <h1>ALTA TIPO SANGRE</h1>
-<form action = "{{route('guardar_tipo_sangre')}}" method = "POST">
-        {{csrf_field()}}
-      <div class="x_content">
-          <div class="field item form-group">
-            <label class="col-form-label col-md-5 col-sm-5  label-align">Clave tipo sangre:<span
-             class="required">*</span>
-            </label>
-           <div class="col-md-5 col-sm-5">
-             <input type="text" name="id" id="id" value="{{$idsigue}}"  readonly='readonly' class="form-control" placeholder="Introduce clave del tipo de usuario" tabindex="5">
-             @if($errors->first('id'))
-              <p class='text-danger'>{{$errors->first('id')}}</p>
-             @endif
-           </div>
-          </div>
-           <!--nombre -->
-           <div class="field item form-group">
-            <label class="col-form-label col-md-5 col-sm-5  label-align">Tipo:<span
-                class="required">*</span></label>
-            <div class="col-md-5 col-sm-5">
-              <input type="text" name="tipos" id="tipos" value="{{old('tipos')}}" class="form-control" placeholder="" tabindex="5">
-              @if($errors->first('tipos'))
-               <p class='text-danger'>{{$errors->first('tipos')}}</p>
-              @endif
-            </div>
-          </div>
-          <!--Botones -->
-           <div class="field item form-group">
-              <label class="col-form-label col-md-5 col-sm-5 label-align"></label>
-              <div class="col-md-5 col-sm-5 ">
-                  <button type="submit" value="Guardar" class="btn btn-success ">Enviar</button>
-                  <button type="submit" class="btn btn-danger">Cancelar</button>
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12 col-md-11 ml-auto mr-auto">
+      <div class="card">
+        <div class="card-header card-header-primary">
+          <h4 class="card-title">Alta de tipo de sangre</h4>
+          <p class="card-category">Completa este formulario</p>
+        </div>
+        <div class="card-body">
+          <form action = "{{route('guardar_tipo_sangre')}}" method = "POST">
+            {{csrf_field()}}
+            <div class="row">
+              <!--clave -->
+              <div class="col-12 col-md-3">
+                <div class="form-group">
+                  <label class="bmd-label-floating">Clave tipo sangre *</label>
+                  <input type="text" name="id" id="id" value="{{$idsigue}}" readonly='readonly' class="form-control">
+                  @if($errors->first('id'))
+                    <p class='text-danger'>{{$errors->first('id')}}</p>
+                  @endif
+                </div>
+              </div>
+              <!--tipo -->
+              <div class="col-12 col-md-5">
+                <div class="form-group">
+                  <label class="bmd-label-floating">Tipo *</label>
+                  <input type="text" name="tipos" id="tipos" value="{{old('tipos')}}" class="form-control">
+                  @if($errors->first('tipos'))
+                    <p class='text-danger'>{{$errors->first('tipos')}}</p>
+                  @endif
+                </div>
               </div>
             </div>
 
+            <!--Botones -->
+            <button type="submit" value="Guardar" class="btn btn-primary pull-right">Guardar tipo de sangre</button>
+            <a href="{{route('reporte_tipos_sangre')}}" class="btn btn-primary pull-right">Salir</a>
+            <div class="clearfix"></div>
+          </form>
+        </div>
       </div>
     </div>
+  </div>
 </div>
-</form>
 @endsection

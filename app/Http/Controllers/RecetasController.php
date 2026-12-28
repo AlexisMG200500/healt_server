@@ -40,9 +40,11 @@ class RecetasController extends Controller
         // Lista de consultas con su paciente, medico y status (la receta sale de una consulta)
         $consultas = Consulta::join('usuarios','consultas.id_paciente','=','usuarios.id')
         ->join('medicos','consultas.id_medico','=','medicos.id')
+        // El nombre del medico esta en su usuario (alias um)
+        ->join('usuarios as um','medicos.id_usuario','=','um.id')
         ->join('status','consultas.id_status','=','status.id')
         ->select('consultas.*','usuarios.nombre as paciente','usuarios.apellido_paterno as paciente_paterno',
-        'medicos.nombre as medico','medicos.apellido_paterno as medico_paterno',
+        'um.nombre as medico','um.apellido_paterno as medico_paterno',
         'medicos.precio_consulta as precio_consulta','status.status as status')
         ->orderBy('consultas.id','desc');
         // el medico solo hace recetas de sus consultas
@@ -144,10 +146,12 @@ class RecetasController extends Controller
         $consulta = Receta::join('consultas','recetas.id_consulta','=','consultas.id')
         ->join('usuarios','consultas.id_paciente','=','usuarios.id')
         ->join('medicos','consultas.id_medico','=','medicos.id')
+        // El nombre del medico esta en su usuario (alias um)
+        ->join('usuarios as um','medicos.id_usuario','=','um.id')
         // Si la receta tiene pago, id_pago trae su clave (si no, viene null)
         ->leftJoin('pagos','pagos.id_receta','=','recetas.id')
         ->select('recetas.*','usuarios.nombre as paciente','usuarios.apellido_paterno as paciente_paterno',
-        'medicos.nombre as medico','medicos.apellido_paterno as medico_paterno','pagos.id as id_pago')
+        'um.nombre as medico','um.apellido_paterno as medico_paterno','pagos.id as id_pago')
         ->orderBy('recetas.id','desc');
         // Solo sus datos: el paciente ve sus recetas y el medico las de sus consultas
         if(session('sessiontipo') == 'paciente'){
@@ -190,8 +194,10 @@ class RecetasController extends Controller
         $pdfrecetas = Receta::join('consultas','recetas.id_consulta','=','consultas.id')
         ->join('usuarios','consultas.id_paciente','=','usuarios.id')
         ->join('medicos','consultas.id_medico','=','medicos.id')
+        // El nombre del medico esta en su usuario (alias um)
+        ->join('usuarios as um','medicos.id_usuario','=','um.id')
         ->select('recetas.*','usuarios.nombre as paciente','usuarios.apellido_paterno as paciente_paterno',
-        'medicos.nombre as medico','medicos.apellido_paterno as medico_paterno')
+        'um.nombre as medico','um.apellido_paterno as medico_paterno')
         ->get();
 
         $pdf = PDF::loadView('recetas.recetas_pdf', compact('pdfrecetas'));
@@ -220,9 +226,11 @@ class RecetasController extends Controller
         $receta = Receta::join('consultas','recetas.id_consulta','=','consultas.id')
         ->join('usuarios','consultas.id_paciente','=','usuarios.id')
         ->join('medicos','consultas.id_medico','=','medicos.id')
+        // El nombre del medico esta en su usuario (alias um)
+        ->join('usuarios as um','medicos.id_usuario','=','um.id')
         ->select('recetas.*','usuarios.nombre as paciente','usuarios.apellido_paterno as paciente_paterno',
-        'usuarios.apellido_materno as paciente_materno','medicos.nombre as medico',
-        'medicos.apellido_paterno as medico_paterno','medicos.apellido_materno as medico_materno',
+        'usuarios.apellido_materno as paciente_materno','um.nombre as medico',
+        'um.apellido_paterno as medico_paterno','um.apellido_materno as medico_materno',
         'consultas.id_paciente','consultas.id_medico')
         ->where('recetas.id','=',$idreceta)
         ->get();

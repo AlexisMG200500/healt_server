@@ -45,6 +45,7 @@
                                 <th>Tipo de sangre</th>
                                 <th>Telefono</th>
                                 <th>Correo electronico</th>
+                                <th>Domicilio</th>
                                 <th>Operaciones</th>
                             </thead>
 
@@ -59,6 +60,7 @@
                                     <td>{{$c->tipo_sangre}}</td>
                                     <td>{{$c->telefono}}</td>
                                     <td>{{$c->email}}</td>
+                                    <td>{{$c->direccion}}</td>
 
                                     <td>
                                         {{-- Roles --}} @if(session('sessiontipo') == 'administrador')

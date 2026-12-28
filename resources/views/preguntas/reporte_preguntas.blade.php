@@ -1,56 +1,63 @@
 @extends('plantilla')
 @section('contenido')
- <div class="right_col" role="main">
+@include('partials.estilos_tabla')
 
-                <div class="x_panel">
-                    <h1>REPORTE PREGUNTAS ENCUESTA COVID</h1>
-                     <br>
-                  <div align="left">
-                    <a href="{{route('alta_pregunta')}}"><button type="button" class="btn btn-success" >Nueva pregunta</button></a>
-
-
-                  @include('partials.mensajes')
-                 </div>
-
-
-                    <table class="table table-dark">
-                      <thead>
-                        <tr>
-                             <th scope="col">clave</th>
-                             <th scope="col">Orden</th>
-                             <th scope="col">Pregunta</th>
-                             <th scope="col">Operaciones</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                          @foreach($consulta as $c)
-             <tr>
-               <th scope="row">{{$c->id}}</th>
-                <td>{{$c->orden}}</td>
-                <td>{{$c->pregunta}}</td>
-
-               <td>
-                <a href="{{route('modificar_pregunta',['id'=>$c->id])}}">
-                  <button type="button" class="btn btn-info">Modificar</button>
-                </a>
-                 @if($c->deleted_at)
-                <a href="{{route('activar_pregunta',['id'=>$c->id])}}">
-                  <button type="button" class="btn btn-warning">Activar</button>
-                </a>
-                <a href="{{route('borrar_pregunta',['id'=>$c->id])}}">
-                  <button type="button" class="btn btn-danger">Borrar</button>
-                </a>
-                @else
-                <a href="{{route('desactivar_pregunta',['id'=>$c->id])}}">
-                  <button type="button" class="btn btn-danger">Desactivar</button>
-                </a>
-                @endif
-               </td>
-             </tr>
-           @endforeach
-                        </tbody>
-                    </table>
-
-              </div>
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header card-header-primary">
+          <h4 class="card-title ">Reporte Preguntas Encuesta COVID</h4>
         </div>
+        <div>
+          <a href="{{route('alta_pregunta')}}">
+            <button type="button" class="btn btn-primary pull-right">Nueva pregunta</button>
+          </a>
+        </div>
+
+        <!--Sesiones Flash -->
+        @include('partials.mensajes')
+
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table">
+              <thead class=" text-primary">
+                <th> Clave </th>
+                <th> Orden </th>
+                <th> Pregunta </th>
+                <th> Operaciones </th>
+              </thead>
+              <tbody>
+                @foreach($consulta as $c)
+                <tr>
+                  <td>{{$c->id}}</td>
+                  <td>{{$c->orden}}</td>
+                  <td>{{$c->pregunta}}</td>
+                  <td>
+                    <a href="{{route('modificar_pregunta',['id'=>$c->id])}}">
+                      <button type="button" class="btn btn-info btn-sm">Modificar</button>
+                    </a>
+                    @if($c->deleted_at)
+                    <a href="{{route('activar_pregunta',['id'=>$c->id])}}">
+                      <button type="button" class="btn btn-success btn-sm">Activar</button>
+                    </a>
+                    <a href="{{route('borrar_pregunta',['id'=>$c->id])}}">
+                      <button type="button" class="btn btn-danger btn-sm">Borrar</button>
+                    </a>
+                    @else
+                    <a href="{{route('desactivar_pregunta',['id'=>$c->id])}}">
+                      <button type="button" class="btn btn-warning btn-sm">Desactivar</button>
+                    </a>
+                    @endif
+                  </td>
+                </tr>
+                @endforeach
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection

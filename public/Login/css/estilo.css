@@ -186,7 +186,8 @@ html, body{
     font-family: 'Open Sans', sans-serif !important;
   }
 
-  .form-wrapper input[type="time"] {
+  .form-wrapper input[type="time"],
+  .form-wrapper input[type="date"] {
     display: block;
     padding: 10px;
     margin: 10px auto;

@@ -57,7 +57,7 @@ class PagosController extends Controller
         return view('pagos.alta_pago')->with('receta', $receta[0]);
     }
 
-    // Guarda el pago y, si trae cupón, aplica el descuento y lo marca como usado
+    // Guarda el pago y, si trae cupón, aplica el descuento (el cupón queda usado por el pago)
     public function guardar_pago(Request $request)
     {
         // Roles: solo el administrador
@@ -99,7 +99,9 @@ class PagosController extends Controller
             }
             $cupon = $cupon[0];
 
-            if ($cupon->usado == true) {
+            // El cupón ya fue usado si ya hay un pago con ese cupón
+            $usado = Pago::withTrashed()->where('id_cupon', $cupon->id)->get();
+            if (count($usado) > 0) {
                 Session::flash('mensaje2', "El cupón $request->codigo ya fue usado.");
                 return redirect()->back()->withInput();
             }
@@ -125,20 +127,14 @@ class PagosController extends Controller
         $pago->total = $monto - $descuento;
         $pago->metodo = $request->metodo;
         $pago->fecha = date('Y-m-d H:i:s');
+        // Al guardar el pago con id_cupon el cupón ya queda como usado
         $pago->save();
-
-        // El cupón queda usado en la consulta de la receta
-        if ($idcupon != null) {
-            $cupon->usado = true;
-            $cupon->id_consulta = $receta->id_consulta;
-            $cupon->save();
-        }
 
         Session::flash('mensaje', "El pago de la receta $request->id_receta se guardó correctamente.");
         return redirect()->route('reporte_pagos');
     }
 
-    // Borra el pago y, si tenía cupón, lo deja libre otra vez
+    // Borra el pago y, si tenía cupón, este queda libre otra vez
     public function borrar_pago($id)
     {
         // Roles: solo el administrador
@@ -148,13 +144,7 @@ class PagosController extends Controller
         }
         $pago = Pago::withTrashed()->find($id);
 
-        if ($pago->id_cupon != null) {
-            $cupon = Cupon::withTrashed()->find($pago->id_cupon);
-            $cupon->usado = false;
-            $cupon->id_consulta = null;
-            $cupon->save();
-        }
-
+        // Al borrar el pago el cupón queda libre solo (ya no hay pago con ese cupón)
         $pago->forceDelete();
 
         Session::flash('mensaje', "El pago ha sido borrado del sistema correctamente.");
@@ -174,10 +164,12 @@ class PagosController extends Controller
             ->join('consultas', 'recetas.id_consulta', '=', 'consultas.id')
             ->join('usuarios', 'consultas.id_paciente', '=', 'usuarios.id')
             ->join('medicos', 'consultas.id_medico', '=', 'medicos.id')
+            // El nombre del médico está en su usuario (alias um)
+            ->join('usuarios as um', 'medicos.id_usuario', '=', 'um.id')
             ->leftJoin('cupones', 'pagos.id_cupon', '=', 'cupones.id')
             ->select('pagos.*', 'usuarios.nombre as paciente', 'usuarios.apellido_paterno as paciente_paterno',
-                'usuarios.apellido_materno as paciente_materno', 'medicos.nombre as medico',
-                'medicos.apellido_paterno as medico_paterno', 'cupones.codigo as cupon',
+                'usuarios.apellido_materno as paciente_materno', 'um.nombre as medico',
+                'um.apellido_paterno as medico_paterno', 'cupones.codigo as cupon',
                 'cupones.porcentaje as porcentaje', 'consultas.id_paciente')
             ->where('pagos.id', $id)
             ->get();

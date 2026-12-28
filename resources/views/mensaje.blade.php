@@ -24,7 +24,8 @@
             <div class="card">
                 <div class="card-header card-header-primary">
                     <?php 
-                    $sessionusuario=session('sessionusuario');
+                    // sessionnombre no se borra despues de la primera pagina
+                    $sessionusuario=session('sessionmedico') != '' ? session('sessionmedico') : session('sessionnombre');
                     ?>
                     <center>
                         <h3 class="card-title">Bienvenido <?php echo $sessionusuario?></h3>

@@ -77,7 +77,7 @@
         
         <form action="{{route('consulta_medicos')}}" method="GET">
           <div class="field" id="searchform">
-                  <input type="text" id="searchterm" name="criterio" placeholder="Ingresa tu localidad" />
+                  <input type="text" id="searchterm" name="criterio" placeholder="Busca por nombre, dirección o municipio" />
                   <button type="submit" id="search">Buscar!</button>
           </div>
 
@@ -97,7 +97,7 @@
               <thead class=" text-primary">
                 <th>Foto</th>
                 <th>Nombre</th>
-                <th>Localidad</th>
+                <th>Municipio</th>
                 <th>Dirección</th>
                 <th>Telefono</th>
                 <th>Horario</th>             
@@ -107,16 +107,25 @@
               </thead>
 
               <tbody>
+                 @php $dias = [1=>'Lun', 2=>'Mar', 3=>'Mié', 4=>'Jue', 5=>'Vie', 6=>'Sáb', 7=>'Dom']; @endphp
                  @foreach($medicos as $medico)
                   <tr>
                         <td> <img src="{{ asset('archivos/'. $medico->foto)}}" height="70" witd="70">
 
                             </td>
                         <td>{{$medico->apellido_paterno}} {{$medico->apellido_materno}} {{$medico->nombre}}</td>
-                        <td>{{$medico->localidad}}</td>
-                        <td>{{$medico->direccion_clinica}}</td>
+                        <td>{{$medico->municipio}}</td>
+                        <td>{{$medico->direccion}} {{$medico->numero_interior}}</td>
                         <td>{{$medico->telefono}}</td>
-                        <td>{{$medico->hora_entrada}} - {{$medico->hora_salida}}</td>        
+                        <td>
+                    {{-- Horarios por dia (tabla horarios_medico) --}}
+                    @foreach(($horarios[$medico->id] ?? []) as $h)
+                      {{ $dias[$h->dia_semana] ?? '' }} {{ substr($h->hora_inicio,0,5) }}-{{ substr($h->hora_fin,0,5) }}<br>
+                    @endforeach
+                    {{-- Roles --}} @if(session('sessiontipo') == 'administrador')
+                      <a href="{{ route('horarios', $medico->id) }}">Ver horarios</a>
+                    @endif
+                        </td>
                         <td>${{$medico->precio_consulta}}</td>
                         <td>{{$medico->especialidad}}</td>
 

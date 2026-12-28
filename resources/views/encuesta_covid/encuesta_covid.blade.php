@@ -4,7 +4,7 @@
 <div class="container-fluid">
     <div class="row">
         <div class="col-md-11 ml-auto mr-auto">
-            <div class="card">
+            <div class="card encuesta-covid">
                 <div class="card-header card-header-primary">
                     <h4 class="card-title">Encuesta Covid</h4>
                     <p class="card-category">Completa este formulario para tu mayor seguridad durante esta cuarentena.</p>
@@ -87,7 +87,7 @@
 		</tr></tbody></table>
 
                 <!--Botones -->
-                <div style="margin-left: 110px; margin-bottom: 20px;">
+                <div class="botones-encuesta" style="margin-left: 110px; margin-bottom: 20px;">
                     <button type="submit" value="Guardar" class="btn btn-success ">Enviar</button>
                 </div>
 </form>

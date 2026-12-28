@@ -31,7 +31,9 @@ El proyecto se migró de una versión anterior (Laravel antiguo) a una versión 
 | Encuesta COVID | Preguntas administrables, guarda cada respuesta y el resultado (apto / no apto) |
 | Pagos | Pago de cada receta con cupón de descuento opcional y comprobante en PDF |
 | Cupones | Cupones de descuento para los pacientes |
-| Catálogos | Municipios, especialidades, estatus de consulta y tipos de sangre |
+| Catálogos (solo administrador) | Especialidades, municipios, estatus de consulta, tipos de sangre, medicamentos, cupones y preguntas: alta, modificar, activar/desactivar y borrar (no deja borrar si ya se usan) |
+| Mi perfil | El paciente y el administrador editan sus datos; el médico tiene su perfil |
+| Ubicación con Google Maps | El domicilio del paciente y el consultorio del médico se eligen en el mapa: se llenan solos la dirección, el municipio y las coordenadas |
 
 ## Tecnologías
 
@@ -40,6 +42,8 @@ El proyecto se migró de una versión anterior (Laravel antiguo) a una versión 
 - **Blade** para las vistas, con plantillas de Bootstrap
 - **barryvdh/laravel-dompdf** para generar PDF
 - **maatwebsite/excel** para exportar a Excel
+- **Google Maps JavaScript API** (Places y Geocoding) para elegir direcciones
+- Diseño **responsivo** (celular, tablet, computadora y pantallas grandes, en vertical u horizontal) y mensajes de validación en español
 
 ## Base de datos
 
@@ -67,8 +71,15 @@ usuarios ──< consultas >── medicos
                           └──< pagos >── cupones
 
 usuarios ──< encuestas_covid ──< respuestas >── preguntas
-usuarios ──< cupones >── consultas
+usuarios ──< cupones                         (se sabe si un cupón ya se usó porque tiene un pago)
 ```
+
+Sin datos repetidos (redundancia):
+
+- Los datos personales del médico (nombre, apellidos, sexo, fecha de nacimiento, teléfono, correo y contraseña) se guardan solo en `usuarios`; `medicos` guarda solo lo propio del médico (especialidad, cédula, precio, foto y dirección del consultorio con su ubicación en el mapa) y se une con `usuarios` por `id_usuario`.
+- La edad no se guarda: se calcula con la fecha de nacimiento.
+- El horario del médico se guarda por día en `horarios_medico` (ya no hay hora de entrada y salida en `medicos`).
+- El cupón no guarda "usado" ni la consulta: está usado si existe un pago con ese cupón; si se borra el pago, el cupón queda libre otra vez.
 
 ## Instalación
 
@@ -114,6 +125,14 @@ Requisitos: PHP 8.3, Composer, MySQL (por ejemplo con XAMPP) y Node.js.
 
    Y abrir `http://localhost:8000`.
 
+### Google Maps
+
+Para el mapa hay que poner una llave de Google Maps (con Maps JavaScript API, Places y Geocoding activadas) en el `.env`:
+
+```env
+GOOGLE_MAPS_API_KEY=tu_llave
+```
+
 ### Correo (opcional)
 
 La recuperación de contraseña y el aviso de consulta confirmada/cancelada envían un correo. Para que funcione hay que configurar las variables `MAIL_*` del `.env` (servidor SMTP, usuario, contraseña y remitente). Sin configurarlo, el resto del sistema funciona normal.
@@ -125,7 +144,7 @@ Los seeders crean estos usuarios (contraseña `12345` para todos):
 | Tipo | Dónde entrar | Correo |
 |---|---|---|
 | Paciente | `/vista_login` | `usuario1@health.com` … `usuario10@health.com` |
-| Médico | `/login_medico` o `/vista_login` | `medico1@health.com` … `medico10@health.com` |
+| Médico | `/vista_login` | `medico1@health.com` … `medico10@health.com` |
 | Administrador | `/vista_login` | `admin@health.com` |
 
 ### Roles

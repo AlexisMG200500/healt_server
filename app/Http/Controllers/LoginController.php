@@ -54,30 +54,30 @@ class LoginController extends Controller
       if($consulta[0]->tipo_usuario == 'medico'){
         $medico = Medico::where('id_usuario','=',$consulta[0]->id)->get();
         if(count($medico) == 1){
-          Session::put('sessionmedico', $medico[0]->nombre . ' ' .$medico[0]->apellido_paterno . ' ' .$medico[0]->apellido_materno);
-          Session::put('sessionnombre', $medico[0]->nombre);
-          Session::put('sessiontipom', $medico[0]->tipo);
-          Session::put('sessionemail', $medico[0]->email);
+          // El nombre y el correo salen de su cuenta de usuarios
+          Session::put('sessionmedico', $consulta[0]->nombre . ' ' .$consulta[0]->apellido_paterno . ' ' .$consulta[0]->apellido_materno);
+          Session::put('sessionnombre', $consulta[0]->nombre);
+          Session::put('sessiontipom', 'medico');
+          Session::put('sessionemail', $consulta[0]->email);
           Session::put('sessionidmedico', $medico[0]->id); // para ver solo sus consultas
           return redirect('perfil');
         }
       }
 
-      return redirect('principal')->with('sessionusuario',$sessionusuario);
+      // Sin ->with(): with() borraba la sesion sessionusuario despues de la primera pagina
+      return redirect('principal');
     }else{
       return redirect('vista_login')->with('status', 'El Usuario y/o contraseñas es incorrecto');
     }
   }
 
   public function logout(Request $request){
-    // Antes de borrar la sesion, ver si era medico para mandarlo a su login
-    $eraMedico = session('sessionmedico') != '';
     Session::forget('sessionusuario');
     Session::forget('sessiontipo');
     Session::forget('sessionidusuario');
     Session::flush();
     $request->session()->regenerate();
-    return redirect($eraMedico ? 'login_medico' : 'vista_login')->with('status', 'La sesion fue cerrada correctamente');
+    return redirect('vista_login')->with('status', 'La sesion fue cerrada correctamente');
   }
 
   /// Restaurar contraseña ///

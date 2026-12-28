@@ -17,55 +17,15 @@ use App\Exports\MedicosExport;
 use App\Models\TipoSangre;
 use App\Models\Antecedente;
 use App\Models\Consulta;
+use App\Models\HorarioMedico;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 
 class LoginMedicosController extends Controller
 {
-  public function login_medico(){
-    return view('login.login_medicos');
-  }
+  // El login es uno solo para todos (LoginController@valida)
 
-  public function valida_medico(Request $request){
-    $email = $request->email;      
-    $password = $request->password;
-    
-    $validated = $request->validate([
-      'email'=>'required|email',
-      'password'=>'required',
-    ]);
-
-    $email = $validated['email'];
-    $password = $validated['password'];
-
-    // La contraseña del medico esta en su cuenta de la tabla usuarios (tipo medico)
-    $cuenta = Usuario::where('email','=',$email)->where('tipo_usuario','=','medico')->get();
-
-    if(count($cuenta) == 0 || !Hash::check($password, $cuenta[0]->password)) {
-      Session::flash('error', 'El usuario no existe o la contraseña no es correcta');
-      return redirect()->route('login_medico');
-    }
-
-    // Datos del medico ligado a esa cuenta
-    $consulta = Medico::where('id_usuario','=',$cuenta[0]->id)->get();
-
-    if(count($consulta) == 0) {
-      Session::flash('error', 'El usuario no existe o la contraseña no es correcta');
-      return redirect()->route('login_medico');
-    }else{
-      Session::put('sessionmedico', $consulta[0]->nombre . ' ' .$consulta[0]->apellido_paterno . ' ' .$consulta[0]->apellido_materno);
-      Session::put('sessionnombre', $consulta[0]->nombre);
-      Session::put('sessiontipom', $consulta[0]->tipo);
-      Session::put('sessionemail',$consulta[0]->email);
-      Session::put('sessionidmedico', $consulta[0]->id); // para ver solo sus consultas
-      Session::put('sessiontipo', $cuenta[0]->tipo_usuario);
-      Session::put('sessionidusuario', $cuenta[0]->id);
-      // return $consulta;
-      return redirect('perfil');
-    }
-  }
-  
   public function perfil(){
       // Roles: solo el medico
       if(session('sessiontipo') != 'medico'){
@@ -77,9 +37,11 @@ class LoginMedicosController extends Controller
     $sessiontipom = session('sessiontipom');
     $sessionemail = session('sessionemail');
 
-    $consulta = Medico::select('medicos.id as id_medico', 'medicos.nombre', 'medicos.apellido_paterno',
-    'medicos.apellido_materno', 'medicos.sexo', 'medicos.telefono', 'medicos.email','medicos.foto','especialidades.especialidad')
-    ->where('medicos.email','=',$sessionemail)
+    // Los datos personales del medico estan en su cuenta de usuarios
+    $consulta = Medico::select('medicos.id as id_medico', 'usuarios.nombre', 'usuarios.apellido_paterno',
+    'usuarios.apellido_materno', 'usuarios.sexo', 'usuarios.telefono', 'usuarios.email','usuarios.fecha_nacimiento','medicos.foto','especialidades.especialidad')
+    ->join('usuarios','medicos.id_usuario','=','usuarios.id')
+    ->where('usuarios.email','=',$sessionemail)
     ->join('especialidades','especialidades.id','=','medicos.id_especialidad')
     ->get();
 
@@ -141,8 +103,9 @@ class LoginMedicosController extends Controller
       'telefono'=>'required|regex:/^[0-9{10}]+$/',
       'id_tipo_sangre'=>'required',
       'password'=>'required',
-      'id_municipio'=>'required'
-    ]); 
+      'id_municipio'=>'required',
+      'direccion'=>'nullable' // domicilio elegido en el mapa
+    ]);
 
     $usuario = Usuario::find($request->id);
     $usuario->nombre = $request->nombre;
@@ -154,6 +117,10 @@ class LoginMedicosController extends Controller
     $usuario->id_tipo_sangre = $request->id_tipo_sangre;
     $usuario->id_municipio = $request->id_municipio;
     $usuario->email = $request->email;
+    // Domicilio del mapa de Google
+    $usuario->direccion = $request->direccion;
+    $usuario->latitud = $request->latitud;
+    $usuario->longitud = $request->longitud;
     // Solo se encripta si escribieron una contraseña nueva
     // (si no la cambiaron, llega la misma ya encriptada y se deja igual)
     if($request->password != $usuario->password){
@@ -163,7 +130,7 @@ class LoginMedicosController extends Controller
 
     Session::flash('mensaje','Usuario Modificado');
 
-    return redirect()->route('perfil');
+    return redirect()->route('consulta_usuarios');
 
   }
 
@@ -249,14 +216,22 @@ class LoginMedicosController extends Controller
           return redirect('principal');
       }
     $medicos = Medico::join('especialidades', 'medicos.id_especialidad', '=', 'especialidades.id')
-    ->select('medicos.*','especialidades.especialidad')->get();
+    ->leftJoin('municipios', 'medicos.id_municipio', '=', 'municipios.id') // municipio puede venir vacio
+    ->join('usuarios', 'medicos.id_usuario', '=', 'usuarios.id') // datos personales del medico
+    ->select('medicos.*','especialidades.especialidad','municipios.municipio',
+      'usuarios.nombre','usuarios.apellido_paterno','usuarios.apellido_materno','usuarios.sexo',
+      'usuarios.telefono','usuarios.email','usuarios.fecha_nacimiento')
+    ->orderBy('usuarios.apellido_paterno')->orderBy('usuarios.nombre')->get();
+    // Horarios por dia de cada medico (tabla horarios_medico)
+    $horarios = HorarioMedico::orderBy('dia_semana')->orderBy('hora_inicio')->get()->groupBy('id_medico');
     // return $medicos;
-    return view('medicos.reporte_medicos')->with('medicos',$medicos);
+    return view('medicos.reporte_medicos')->with('medicos',$medicos)->with('horarios',$horarios);
   }
 
   public function alta_medicos(){
     $especialidades = Especialidad::orderBy('especialidad','asc')->get();
-    return view('login.alta_medico')->with('especialidades',$especialidades);      
+    $municipios = Municipio::orderBy('municipio')->get();
+    return view('login.alta_medico')->with('especialidades',$especialidades)->with('municipios',$municipios);      
   }
 
   public function guardar_medico(Request $request){
@@ -266,10 +241,14 @@ class LoginMedicosController extends Controller
       'apellido_materno'=>'required', // tambien se guarda en su cuenta de usuarios
       'telefono'=>'required',
       'email'=>'required|email|unique:usuarios,email', // el correo no se puede repetir (ni con pacientes)
+      'fecha_nacimiento'=>'required|date', // con esta fecha se calcula la edad
       'password'=>'required',
       'id_especialidad'=>'required',
       'sexo'=>'required|in:M,F', // solo cabe 1 letra en la columna sexo
       'precio_consulta'=>'required|numeric', // costo de la consulta
+      'direccion'=>'required', // se llena con el mapa
+      'latitud'=>'nullable|numeric',
+      'longitud'=>'nullable|numeric',
     ]);
     
     $file = $request->file('foto');
@@ -282,11 +261,12 @@ class LoginMedicosController extends Controller
       $img2 = 'sinfoto.jpg';
     }
 
-    // Primero se crea su cuenta en usuarios (ahi queda la contraseña)
+    // Primero se crea su cuenta en usuarios (ahi quedan sus datos personales y la contraseña)
     $usuario = new Usuario();
     $usuario->nombre = $request->nombre;
     $usuario->apellido_paterno = $request->apellido_paterno;
     $usuario->apellido_materno = $request->apellido_materno;
+    $usuario->fecha_nacimiento = $request->fecha_nacimiento;
     $usuario->sexo = $request->sexo;
     $usuario->telefono = $request->telefono;
     $usuario->email = $request->email;
@@ -296,25 +276,20 @@ class LoginMedicosController extends Controller
 
     $medico = new Medico();
     $medico->id_usuario = $usuario->id; // se liga con su cuenta
-    $medico->nombre = $request->nombre; 
-    $medico->apellido_paterno = $request->apellido_paterno; 
-    $medico->apellido_materno = $request->apellido_materno; 
-    $medico->localidad = $request->localidad; 
-    $medico->telefono = $request->telefono; 
-    $medico->sexo = $request->sexo; 
+    // En medicos solo quedan los datos del consultorio (los horarios van en "Horarios")
     $medico->cedula = $request->cedula; 
-    $medico->hora_entrada = $request->hora_entrada; 
-    $medico->hora_salida= $request->hora_salida; 
     $medico->precio_consulta = $request->precio_consulta; 
-    $medico->direccion_clinica = $request->direccion_clinica; 
-    $medico->email = $request->email; 
+    // Direccion completa que llena el mapa de Google
+    $medico->direccion = $request->direccion; 
+    $medico->numero_interior = $request->numero_interior; 
+    $medico->id_municipio = $request->id_municipio; 
     $medico->id_especialidad = $request->id_especialidad; 
     $medico->latitud = $request->latitud; 
-    $medico->longitud = $request->longitud; 
+    $medico->longitud = $request->longitud;
     $medico->foto = $img2;
     $medico->save();
     Session::flash('mensaje','Medico creado');
-    return redirect()->route('login_medico');
+    return redirect()->route('vista_login'); // un solo login para todos
   }
 
   public function medicos_pdf(){
@@ -325,10 +300,16 @@ class LoginMedicosController extends Controller
       }
     $medicos = Medico::withTrashed()
     ->join('especialidades','medicos.id_especialidad','=','especialidades.id')
-    ->select('medicos.*','especialidades.especialidad')
+    ->join('usuarios','medicos.id_usuario','=','usuarios.id') // datos personales del medico
+    ->select('medicos.*','especialidades.especialidad',
+      'usuarios.nombre','usuarios.apellido_paterno','usuarios.apellido_materno','usuarios.sexo',
+      'usuarios.telefono','usuarios.email','usuarios.fecha_nacimiento')
+    ->orderBy('usuarios.apellido_paterno')->orderBy('usuarios.nombre')
     ->get();
+    // Horarios por dia de cada medico (tabla horarios_medico)
+    $horarios = HorarioMedico::orderBy('dia_semana')->orderBy('hora_inicio')->get()->groupBy('id_medico');
 
-    $pdf = PDF::loadView('medicos.medicos_pdf',compact('medicos'));
+    $pdf = PDF::loadView('medicos.medicos_pdf',compact('medicos','horarios'));
     return $pdf->stream('pdf_medicos.pdf');    
   }
 
@@ -341,38 +322,5 @@ class LoginMedicosController extends Controller
     return $this->excel->download(new MedicosExport, 'Medicos.xlsx');
   }
 
-  // ! Recuperar contraseña de medicos
-  public function recuperar_contrasena_medico(){
-    return view('login.recuperar_contrasena_medico');
-  }
-
-  public function restaurar_contrasena_medico(Request $req){
-    $email  = $req['email'];
-    $asunto = "Recuperación de contraseña";
-
-    // La contraseña del medico esta en su cuenta de usuarios (tipo medico)
-    $medico = Usuario::where('email', $email)->where('tipo_usuario', 'medico')->first();
-    if($medico != null){
-      $letras = "abcdefghijklmnopqrstuvwxyz0123456789";
-      $nuevopw = substr(str_shuffle($letras),0,8);
-      $medico->password = Hash::make($nuevopw);
-      $medico->save();
-
-      // Envio de email con la nueva contraseña (los datos del correo salen del .env)
-      $datos = array('destinatario'=>$email, 'nuevopw'=>$nuevopw);
-
-      Mail::send('login.correo_restaurar_contrasena', $datos, function($msj) use($email, $asunto){
-        $msj->from(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME'));
-        $msj->subject($asunto);
-        $msj->to($email);
-      });
-
-      Session::flash('mensaje','Revise su correo electronico');
-      return redirect()->route('login_medico');
-    }else{
-      return redirect('recuperar_contrasena_medico')->with('estado', 'El correo no se encuentra en nuestros registros');
-    }
-  }
-  
-
+  // Recuperar contraseña es una sola para todos (LoginController@restaurar_contrasena)
 }

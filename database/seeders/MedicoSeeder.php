@@ -27,6 +27,10 @@ class MedicoSeeder extends Seeder
             [19.2667000, -99.5333000], // San Mateo Atenco
         ];
 
+        // Nombre de cada municipio (mismo orden) para armar la direccion
+        $municipios = ['Toluca', 'Metepec', 'Zinacantepec', 'Lerma', 'Tenancingo', 'Ixtapan de la Sal',
+            'Valle de Bravo', 'Atlacomulco', 'Tenango del Valle', 'San Mateo Atenco'];
+
         for ($i = 0; $i < 10; $i++) {
             // Primero la cuenta del médico (con ella inicia sesión)
             $usuario = Usuario::create([
@@ -39,26 +43,18 @@ class MedicoSeeder extends Seeder
                 'password' => $password,
                 'tipo_usuario' => 'medico',
                 'id_municipio' => $i + 1,
+                // la edad del medico se calcula con su fecha de nacimiento
+                'fecha_nacimiento' => now()->subYears(30 + $i * 3)->toDateString(),
             ]);
 
             Medico::create([
                 'id_usuario' => $usuario->id,
-                'nombre' => DatosDemo::NOMBRES[$i],
-                'apellido_paterno' => DatosDemo::APELLIDOS_PATERNOS[$i],
-                'apellido_materno' => DatosDemo::APELLIDOS_MATERNOS[$i],
-                'sexo' => DatosDemo::SEXOS[$i],
-                'edad' => 30 + $i * 3,
-                'telefono' => DatosDemo::telefono($i),
-                'email' => 'medico'.($i + 1).'@health.com',
-                'calle' => DatosDemo::CALLES[$i],
-                'numero_exterior' => (string) (100 + $i * 15),
+                // la direccion completa como la regresaria Google Maps
+                'direccion' => DatosDemo::CALLES[$i].' '.(100 + $i * 15).', '.DatosDemo::COLONIAS[$i].', '.$municipios[$i].', Méx., México',
                 'numero_interior' => $i % 2 === 0 ? 'S/N' : 'Int. '.($i + 1),
                 'id_municipio' => $i + 1,
-                'colonia' => DatosDemo::COLONIAS[$i],
                 'id_especialidad' => $i + 1,
                 'cedula' => (string) (10234560 + $i),
-                'hora_entrada' => $i < 5 ? '08:00:00' : '14:00:00',
-                'hora_salida' => $i < 5 ? '14:00:00' : '20:00:00',
                 'precio_consulta' => 400 + $i * 50,
                 'latitud' => $coordenadas[$i][0],
                 'longitud' => $coordenadas[$i][1],

@@ -1,105 +1,84 @@
 @extends('plantilla')
 
 @section('contenido')
-<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.2/css/all.css" integrity="sha384-oS3vJWv+0UjzBfQzYUhtDYW+Pj2yciDJxpsK1OYPAYjqT085Qq/1cq5FLXAZQ7Ay" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css?family=Exo&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
-
-<style>
-    body{
-      font-family: 'Exo', sans-serif;
-    }
-    .header-col{
-      background: #E3E9E5;
-      color:#536170;
-      text-align: center;
-      font-size: 20px;
-      font-weight: bold;
-    }
-    .header-calendar{
-      background: #58A69E;
-      color:white;
-    }
-    .box-day{
-      border:1px solid #E3E9E5;
-      height:150px;
-    }
-    .box-dayoff{
-      border:1px solid #E3E9E5;
-      height:150px;
-      background-color: #ccd1ce;
-    }
-    h1{
-      margin-top:-60px;
-    }
-    </style>
-
-<div class="container">
-      <div style="height:50px"></div>
-      <h1>CALENDARIO DE CONSULTAS</h1>
-      <p class="lead">
-    
-
-
-      <hr>
-
-      <div class="row header-calendar"  >
-
-        <div class="col" style="display: flex; justify-content: space-between; padding: 10px;">
-          <a  href="{{ asset('/calendario_mes/') }}/<?= $data['last']; ?>" style="margin:10px;">
-            <i class="fas fa-chevron-circle-left" style="font-size:30px;color:white;"></i>
+<!-- Los estilos del calendario estan en public/css/responsivo.css (seccion Calendario) -->
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <!-- Encabezado: mes anterior, mes actual y mes siguiente -->
+        <div class="card-header card-header-primary calendario-titulo">
+          <a href="{{ asset('/calendario_mes/') }}/<?= $data['last']; ?>" title="Mes anterior">
+            <i class="material-icons">chevron_left</i>
           </a>
-          <h2 style="font-weight:bold;margin:10px;"><?= $mespanish; ?> <small><?= $data['year']; ?></small></h2>
-          <a  href="{{ asset('/calendario_mes/') }}/<?= $data['next']; ?>" style="margin:10px;">
-            <i class="fas fa-chevron-circle-right" style="font-size:30px;color:white;"></i>
+          <div>
+            <h4 class="card-title">CALENDARIO DE CONSULTAS</h4>
+            <p class="card-category"><?= $mespanish; ?> <?= $data['year']; ?></p>
+          </div>
+          <a href="{{ asset('/calendario_mes/') }}/<?= $data['next']; ?>" title="Mes siguiente">
+            <i class="material-icons">chevron_right</i>
           </a>
         </div>
-
-      </div>
-      <div class="row">
-        <div class="col header-col">Lunes</div>
-        <div class="col header-col">Martes</div>
-        <div class="col header-col">Miercoles</div>
-        <div class="col header-col">Jueves</div>
-        <div class="col header-col">Viernes</div>
-        <div class="col header-col">Sabado</div>
-        <div class="col header-col">Domingo</div>
-      </div>
-      <!-- inicio de semana -->
-      @foreach ($data['calendar'] as $weekdata)
-        <div class="row">
-          <!-- ciclo de dia por semana -->
-          @foreach  ($weekdata['datos'] as $dayweek)
-
-          @if  ($dayweek['mes']==$mes)
-            <div class="col box-day">
-              {{ $dayweek['dia']  }}
-              <!-- evento -->
-              @foreach  ($dayweek['consulta'] as $event) 
-                  <a class="badge badge-primary" href="{{ asset('/evento_detalles/') }}/{{ $event->id }}">
-                    {{ $event->paciente_nombre }} {{ $event->paciente_apellido_paterno }} {{ $event->paciente_apellido_materno }} <br>
-                    {{ \Carbon\Carbon::parse($event->fecha)->format('d/m/Y') }} <br>
-                    {{ \Carbon\Carbon::parse($event->fecha)->format('H:i') }}
-                  </a>
-              @endforeach
-              <!-- eventos del calendario -->
-              @foreach  ($dayweek['evento'] as $ev)
-                  <span class="badge badge-success">
-                    {{ $ev->titulo }} <br>
-                    {{ \Carbon\Carbon::parse($ev->fecha_inicio)->format('H:i') }}
-                  </span>
+        <div class="card-body">
+          <!-- En celular el mes se desliza de lado -->
+          <div class="calendario-scroll">
+            <div class="calendario-grid">
+              <!-- Nombres de los dias -->
+              <div class="cal-semana">
+                <div class="cal-header">Lunes</div>
+                <div class="cal-header">Martes</div>
+                <div class="cal-header">Miercoles</div>
+                <div class="cal-header">Jueves</div>
+                <div class="cal-header">Viernes</div>
+                <div class="cal-header">Sabado</div>
+                <div class="cal-header">Domingo</div>
+              </div>
+              <!-- inicio de semana -->
+              @foreach ($data['calendar'] as $weekdata)
+                <div class="cal-semana">
+                  <!-- ciclo de dia por semana -->
+                  @foreach ($weekdata['datos'] as $dayweek)
+                    @if ($dayweek['mes']==$mes)
+                      <div class="cal-dia {{ $dayweek['fecha'] == date('Y-m-d') ? 'cal-hoy' : '' }}">
+                        <div class="cal-numero">{{ $dayweek['dia'] }}</div>
+                        <!-- registros del dia: si son muchos se hace scroll dentro del cuadro -->
+                        <div class="cal-registros">
+                          <!-- consultas -->
+                          @foreach ($dayweek['consulta'] as $event)
+                            @php $nombre = $event->paciente_nombre.' '.$event->paciente_apellido_paterno.' '.$event->paciente_apellido_materno; @endphp
+                            <a class="badge badge-primary cal-item" href="{{ asset('/evento_detalles/') }}/{{ $event->id }}"
+                               title="{{ $nombre }} - {{ \Carbon\Carbon::parse($event->fecha)->format('d/m/Y H:i') }}">
+                              {{ \Carbon\Carbon::parse($event->fecha)->format('H:i') }} {{ $nombre }}
+                            </a>
+                          @endforeach
+                          <!-- eventos del calendario -->
+                          @foreach ($dayweek['evento'] as $ev)
+                            <span class="badge badge-warning cal-item"
+                                  title="{{ $ev->titulo }} - {{ \Carbon\Carbon::parse($ev->fecha_inicio)->format('d/m/Y H:i') }}">
+                              {{ \Carbon\Carbon::parse($ev->fecha_inicio)->format('H:i') }} {{ $ev->titulo }}
+                            </span>
+                          @endforeach
+                        </div>
+                      </div>
+                    @else
+                      <!-- dia de otro mes -->
+                      <div class="cal-dia cal-dia-off">
+                        <div class="cal-numero">{{ $dayweek['dia'] }}</div>
+                      </div>
+                    @endif
+                  @endforeach
+                </div>
               @endforeach
             </div>
-          @else
-          <div class="col box-dayoff">
           </div>
-          @endif
-
-
-          @endforeach
+          <!-- Colores -->
+          <p class="cal-leyenda">
+            <span class="badge badge-primary">Consulta</span>
+            <span class="badge badge-warning">Evento</span>
+          </p>
         </div>
-      @endforeach
-
-    </div> <!-- /container -->
-
+      </div>
+    </div>
+  </div>
+</div>
 @stop

@@ -17,6 +17,9 @@ use App\Http\Controllers\ArchivosController;
 use App\Http\Controllers\HorariosController;
 use App\Http\Controllers\MedicamentosController;
 use App\Http\Controllers\CuponesController;
+use App\Http\Controllers\StatusController;
+use App\Http\Controllers\MunicipiosController;
+use App\Http\Controllers\EspecialidadesController;
 
 
 /* Route::get('/', function () {
@@ -33,10 +36,7 @@ Route::get('recuperar_contrasena',[LoginController::class,'recuperar_contrasena'
 Route::get('restaurar_contrasena',[LoginController::class,'restaurar_contrasena'])->name('restaurar_contrasena');
 Route::get('alta_usuarios',[UsuariosController::class,'alta_usuarios'])->name('alta_usuarios');
 Route::post('guarda_usuarios',[UsuariosController::class,'guarda_usuarios'])->name('guarda_usuarios');
-Route::get('plantilla',[LoginController::class,'plantilla'])->name('plantilla');
 
-Route::get('login_medico',[LoginMedicosController::class,'login_medico'])->name('login_medico');
-Route::post('valida_medico',[LoginMedicosController::class,'valida_medico'])->name('valida_medico');
 Route::get('perfil',[LoginMedicosController::class,'perfil'])->name('perfil');
 Route::get('cerrar_sesion',[LoginMedicosController::class,'cerrar_sesion'])->name('cerrar_sesion');
 
@@ -77,6 +77,10 @@ Route::get('desactivar_paciente/{idusuario}',[UsuariosController::class,'desacti
 Route::get('activar_paciente/{idusuario}',[UsuariosController::class,'activar_paciente'])->name('activar_paciente');
 Route::get('borrar_paciente/{idusuario}',[UsuariosController::class,'borrar_paciente'])->name('borrar_paciente');
 
+// ! Mi perfil (paciente y administrador)
+Route::get('mi_perfil',[UsuariosController::class,'mi_perfil'])->name('mi_perfil');
+Route::post('guardar_mi_perfil',[UsuariosController::class,'guardar_mi_perfil'])->name('guardar_mi_perfil');
+
 // ! Encuesta COVID
 Route::get('encuesta_covid', [EncuestaController::class,'encuesta_covid'])->name('encuesta_covid');
 
@@ -107,8 +111,6 @@ Route::get('desactivar_medicos/{idmedico}', [MedicosController::class,'desactiva
 Route::get('activar_medicos/{idmedico}', [MedicosController::class,'activar_medicos'])->name('activar_medicos');
 Route::get('eliminar_medicos/{idmedico}', [MedicosController::class,'eliminar_medicos'])->name('eliminar_medicos');
 Route::get('descarga_imagen/{img}', [MedicosController::class,'descarga_imagen'])->name('descarga_imagen');
-Route::get('recuperar_contrasena_medico', [LoginMedicosController::class,'recuperar_contrasena_medico'])->name('recuperar_contrasena_medico');
-Route::get('restaurar_contrasena_medico', [LoginMedicosController::class,'restaurar_contrasena_medico'])->name('restaurar_contrasena_medico');
 
 // ! Citas y eventos
 // Crear eventos del calendario
@@ -184,6 +186,36 @@ Route::get('activar_pregunta/{id}',[PreguntasController::class,'activar_pregunta
 Route::get('borrar_pregunta/{id}',[PreguntasController::class,'borrar_pregunta'])->name('borrar_pregunta');
 Route::get('modificar_pregunta/{id}',[PreguntasController::class,'modificar_pregunta'])->name('modificar_pregunta');
 Route::post('guardar_cambios_pregunta',[PreguntasController::class,'guardar_cambios_pregunta'])->name('guardar_cambios_pregunta');
+
+// ! Catalogo de municipios (solo administrador)
+Route::get('reporte_municipios',[MunicipiosController::class,'reporte_municipios'])->name('reporte_municipios');
+Route::get('alta_municipio',[MunicipiosController::class,'alta_municipio'])->name('alta_municipio');
+Route::post('guardar_municipio',[MunicipiosController::class,'guardar_municipio'])->name('guardar_municipio');
+Route::get('modificar_municipio/{id}',[MunicipiosController::class,'modificar_municipio'])->name('modificar_municipio');
+Route::post('guardar_cambios_municipio',[MunicipiosController::class,'guardar_cambios_municipio'])->name('guardar_cambios_municipio');
+Route::get('desactivar_municipio/{id}',[MunicipiosController::class,'desactivar_municipio'])->name('desactivar_municipio');
+Route::get('activar_municipio/{id}',[MunicipiosController::class,'activar_municipio'])->name('activar_municipio');
+Route::get('borrar_municipio/{id}',[MunicipiosController::class,'borrar_municipio'])->name('borrar_municipio');
+
+// ! Catalogo de especialidades (solo administrador)
+Route::get('reporte_especialidades',[EspecialidadesController::class,'reporte_especialidades'])->name('reporte_especialidades');
+Route::get('alta_especialidad',[EspecialidadesController::class,'alta_especialidad'])->name('alta_especialidad');
+Route::post('guardar_especialidad',[EspecialidadesController::class,'guardar_especialidad'])->name('guardar_especialidad');
+Route::get('modificar_especialidad/{id}',[EspecialidadesController::class,'modificar_especialidad'])->name('modificar_especialidad');
+Route::post('guardar_cambios_especialidad',[EspecialidadesController::class,'guardar_cambios_especialidad'])->name('guardar_cambios_especialidad');
+Route::get('desactivar_especialidad/{id}',[EspecialidadesController::class,'desactivar_especialidad'])->name('desactivar_especialidad');
+Route::get('activar_especialidad/{id}',[EspecialidadesController::class,'activar_especialidad'])->name('activar_especialidad');
+Route::get('borrar_especialidad/{id}',[EspecialidadesController::class,'borrar_especialidad'])->name('borrar_especialidad');
+
+// ! Catalogo de estatus de consulta (solo administrador)
+Route::get('reporte_status',[StatusController::class,'reporte_status'])->name('reporte_status');
+Route::get('alta_status',[StatusController::class,'alta_status'])->name('alta_status');
+Route::post('guardar_status',[StatusController::class,'guardar_status'])->name('guardar_status');
+Route::get('modificar_status/{id}',[StatusController::class,'modificar_status'])->name('modificar_status');
+Route::post('guardar_cambios_status',[StatusController::class,'guardar_cambios_status'])->name('guardar_cambios_status');
+Route::get('desactivar_status/{id}',[StatusController::class,'desactivar_status'])->name('desactivar_status');
+Route::get('activar_status/{id}',[StatusController::class,'activar_status'])->name('activar_status');
+Route::get('borrar_status/{id}',[StatusController::class,'borrar_status'])->name('borrar_status');
 
 // ! Calendario
 Route::name('calendario')->get('calendario',[EventosController::class, 'calendario']);

@@ -15,6 +15,16 @@ class UsuarioSeeder extends Seeder
         // id de tipos_sangre (orden de TipoSangreSeeder: 1=A+ 2=A- 3=B+ 4=B- 5=AB+ 6=AB- 7=O+ 8=O-)
         $tiposSangre = [7, 8, 1, 2, 3, 4, 5, 6, 7, 1];
 
+        // Municipio y coordenadas aproximadas (mismo orden que MunicipioSeeder) para el domicilio
+        $municipios = ['Toluca', 'Metepec', 'Zinacantepec', 'Lerma', 'Tenancingo', 'Ixtapan de la Sal',
+            'Valle de Bravo', 'Atlacomulco', 'Tenango del Valle', 'San Mateo Atenco'];
+        $coordenadas = [
+            [19.2900000, -99.6500000], [19.2600000, -99.6000000], [19.2900000, -99.7300000],
+            [19.2900000, -99.5100000], [18.9650000, -99.5900000], [18.8500000, -99.6800000],
+            [19.1950000, -100.1300000], [19.8000000, -99.8700000], [19.1100000, -99.5900000],
+            [19.2700000, -99.5300000],
+        ];
+
         for ($i = 0; $i < 10; $i++) {
             $fechaNacimiento = now()->subYears(20 + $i * 4)->subDays($i * 15);
 
@@ -30,6 +40,9 @@ class UsuarioSeeder extends Seeder
                 'password' => $password,
                 'tipo_usuario' => 'paciente',
                 'id_municipio' => $i + 1,
+                'direccion' => DatosDemo::CALLES[$i].' '.(20 + $i * 7).', '.DatosDemo::COLONIAS[$i].', '.$municipios[$i].', Méx., México',
+                'latitud' => $coordenadas[$i][0],
+                'longitud' => $coordenadas[$i][1],
             ]);
         }
 

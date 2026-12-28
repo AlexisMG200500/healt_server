@@ -17,8 +17,10 @@ class HorariosController extends Controller
             Session::flash('mensajeerror', 'No tienes permiso para entrar a esa seccion.');
             return redirect('principal');
         }
+        // el nombre del medico viene de su cuenta en usuarios
         $medicos = Medico::join('especialidades', 'especialidades.id', '=', 'medicos.id_especialidad')
-            ->select('medicos.*', 'especialidades.especialidad')
+            ->join('usuarios', 'medicos.id_usuario', '=', 'usuarios.id')
+            ->select('medicos.*', 'especialidades.especialidad', 'usuarios.nombre', 'usuarios.apellido_paterno', 'usuarios.apellido_materno')
             ->orderBy('medicos.id')
             ->get();
 
@@ -38,7 +40,10 @@ class HorariosController extends Controller
             Session::flash('mensajeerror', 'No tienes permiso para ver ese registro.');
             return redirect('perfil');
         }
-        $medico = Medico::where('id', $id)->get();
+        // nombre del medico desde su cuenta en usuarios
+        $medico = Medico::join('usuarios', 'medicos.id_usuario', '=', 'usuarios.id')
+            ->select('medicos.*', 'usuarios.nombre', 'usuarios.apellido_paterno', 'usuarios.apellido_materno')
+            ->where('medicos.id', $id)->get();
 
         $consulta = HorarioMedico::where('id_medico', $id)
             ->orderBy('dia_semana')
@@ -67,7 +72,10 @@ class HorariosController extends Controller
             Session::flash('mensajeerror', 'No tienes permiso para ver ese registro.');
             return redirect('perfil');
         }
-        $medico = Medico::where('id', $id)->get();
+        // nombre del medico desde su cuenta en usuarios
+        $medico = Medico::join('usuarios', 'medicos.id_usuario', '=', 'usuarios.id')
+            ->select('medicos.*', 'usuarios.nombre', 'usuarios.apellido_paterno', 'usuarios.apellido_materno')
+            ->where('medicos.id', $id)->get();
         $dias = [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado', 7 => 'Domingo'];
 
         return view('horarios.alta_horario')
